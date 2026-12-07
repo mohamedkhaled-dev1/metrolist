@@ -1945,6 +1945,7 @@ internal class IosPlaybackController(
         if (!isQualifiedLocalPlay(playTimeMs, Settings.shared.historyDuration, Settings.shared.pauseListenHistory)) return
         try {
             val playedAt = Clock.System.now()
+            val utcOffsetMinutes = localUtcOffsetMinutes(playedAt.toEpochMilliseconds())
             database.withDatabaseTransaction {
                 val dao = database.dao()
                 dao.upsertHistorySong(song)
@@ -1955,7 +1956,7 @@ internal class IosPlaybackController(
                         timestamp = playedAt.toLocalDateTime(TimeZone.UTC),
                         playTime = playTimeMs,
                         source = "LOCAL",
-                        utcOffsetMinutes = localUtcOffsetMinutes(playedAt.toEpochMilliseconds()),
+                        utcOffsetMinutes = utcOffsetMinutes,
                     ),
                 )
             }
