@@ -839,6 +839,10 @@ object PlayerState {
             fetch = { fetchPlaybackResource(it) },
             onSongChanged = { song, resource, previousSongId ->
                 if (previousSongId == song.id && externalReportingEnabled) {
+                    // A repeated song fading into itself still keeps its outgoing occurrence's session.
+                    player.fadingOutSongId.value?.takeIf { it == song.id }?.let {
+                        scrobbleManager.detachFadingOutSession(it, player.fadingOutRendering.value)
+                    }
                     scrobbleManager.onPlayerStateChanged(player.isPlaying.value, song, newPlayback = true)
                 }
                 updateCurrentTrack(song, startArtworkFetch = true)
@@ -2032,8 +2036,15 @@ object PlayerState {
         scope.launch {
             player.fadingOutSongId.collect {
                 if (it != null) return@collect
-                finalizeHistoryTail()
-                scrobbleManager.finishFadingOutSession(player.fadeOutPlayedMs)
+                // Both finished sessions are taken before the history write suspends.
+                scrobbleManager.finishFadingOutSession()
+                history.takeTail()?.let { tail -> recordHistoryTail(tail) }
+            }
+        }
+        scope.launch {
+            player.fadingOutRendering.collect { rendering ->
+                history.onFadingOutRenderingChanged(rendering)
+                scrobbleManager.setFadingOutRendering(rendering)
             }
         }
         scope.launch {
@@ -2167,9 +2178,9 @@ object PlayerState {
                 playing to song
             }.collectLatest { (playing, song) ->
                 if (externalReportingEnabled) {
-                    player.fadingOutSongId.value
-                        ?.takeIf { it != song?.id }
-                        ?.let(scrobbleManager::detachFadingOutSession)
+                    player.fadingOutSongId.value?.takeIf { it != song?.id }?.let {
+                        scrobbleManager.detachFadingOutSession(it, player.fadingOutRendering.value)
+                    }
                     scrobbleManager.onPlayerStateChanged(playing, song)
                 }
                 if (playing && song != null) {
@@ -4925,13 +4936,13 @@ object PlayerState {
             pauseHistory = Settings.shared.pauseListenHistory,
             close = close,
             keepAsTail = nextSong != null && player.fadingOutSongId.value?.let { it == history.currentSongId } == true,
-            tailPlayedMs = player.fadeOutPlayedMs,
         )
     }
 
-    private suspend fun finalizeHistoryTail() {
-        history.finalizeTail(
-            tailPlayedMs = player.fadeOutPlayedMs,
+    private suspend fun recordHistoryTail(tail: Pair<SongItem, Long>) {
+        history.recordPreviousSong(
+            song = tail.first,
+            elapsedMs = tail.second,
             reportingEnabled = externalReportingEnabled,
             minDurationMs = (Settings.shared.historyDuration * 1000).toLong(),
             pauseHistory = Settings.shared.pauseListenHistory,
