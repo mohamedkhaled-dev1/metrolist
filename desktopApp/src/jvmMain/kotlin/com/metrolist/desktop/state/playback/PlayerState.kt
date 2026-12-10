@@ -2030,6 +2030,9 @@ object PlayerState {
             snapshotFlow { Settings.shared.pauseListenHistory }.collect(history::onHistoryPausedChanged)
         }
         scope.launch {
+            player.fadingOutSongId.collect { if (it == null) finalizeHistoryTail() }
+        }
+        scope.launch {
             player.isPlaying.collectLatest {
                 if (castManager.state.value.isConnected) return@collectLatest
                 isPlaying = it
@@ -4912,6 +4915,15 @@ object PlayerState {
             minDurationMs = (Settings.shared.historyDuration * 1000).toLong(),
             pauseHistory = Settings.shared.pauseListenHistory,
             close = close,
+            keepAsTail = nextSong != null && player.fadingOutSongId.value?.let { it == history.currentSongId } == true,
+        )
+    }
+
+    private suspend fun finalizeHistoryTail() {
+        history.finalizeTail(
+            reportingEnabled = externalReportingEnabled,
+            minDurationMs = (Settings.shared.historyDuration * 1000).toLong(),
+            pauseHistory = Settings.shared.pauseListenHistory,
         )
     }
 
