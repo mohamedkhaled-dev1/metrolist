@@ -343,6 +343,8 @@ fun MobileApp(
     onRemovePlaylistDownloads: suspend (String, List<String>) -> Int,
     iosSettingsPageContent: @Composable (SettingsPageId, onDownloads: () -> Unit) -> Unit,
     formatHistoryMonth: (Long) -> String,
+    onListenTogetherScanInvitationFromCamera: (() -> Unit)? = null,
+    onListenTogetherImportInvitationImage: (() -> Unit)? = null,
     oauthCallbackUrls: Flow<String> = emptyFlow(),
     initialSettingsPage: SettingsPageId? = null,
     loginContent: @Composable (
@@ -1366,12 +1368,14 @@ fun MobileApp(
                             is MobileRoute.ListenTogether -> {
                                 MobileListenTogetherScreen(
                                     manager = listenTogetherManager,
-                                    initialRoomCode = route.initialRoomCode,
+                                    initialInvitation = route.initialInvitation,
                                     initialBlockedUsers = route.initialBlockedUsers,
                                     onBack = ::back,
                                     onCopyText = { _, text -> scope.launch { clipboard.setText(text) } },
                                     onShareText = playerServices::shareText,
                                     onMessage = onSwipeFeedback,
+                                    onScanInvitationFromCamera = onListenTogetherScanInvitationFromCamera,
+                                    onImportInvitationImage = onListenTogetherImportInvitationImage,
                                     bottomInset = padding.calculateBottomPadding(),
                                 )
                             }
