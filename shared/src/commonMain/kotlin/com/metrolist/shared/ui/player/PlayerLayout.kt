@@ -507,13 +507,13 @@ internal fun TabletPlayerContent(
 
                             Text(
                                 text = currentSong?.title ?: stringResource(Res.string.unknown),
-                                style = MaterialTheme.typography.headlineMedium,
-                                fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.headlineMedium.copy(fontSize = 30.sp, lineHeight = 36.sp),
+                                fontWeight = FontWeight.ExtraBold,
                                 color = textBackgroundColor,
                                 maxLines = 1,
                                 softWrap = false,
                                 overflow = TextOverflow.Ellipsis,
-                                textAlign = TextAlign.Center,
+                                textAlign = TextAlign.Start,
                                 modifier =
                                     Modifier
                                         .fillMaxWidth()
@@ -539,7 +539,7 @@ internal fun TabletPlayerContent(
                                 iterations = if (LocalPlayerContentActive.current) 1 else 0,
                                 style = MaterialTheme.typography.titleMedium,
                                 color = textBackgroundColor.copy(alpha = 0.72f),
-                                centered = true,
+                                centered = false,
                                 modifier =
                                     Modifier
                                         .fillMaxWidth()
