@@ -46,6 +46,15 @@ jobs:
             "-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
             -PversionCodeOverride="$VERSION_CODE" -PappVersion="$VERSION_NAME"
 
+      - name: Verify the APK signature
+        run: |
+          APK=$(ls androidApp/build/outputs/apk/debug/*.apk | head -1)
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort | tail -1)
+          echo "apksigner: $APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
+          "$APKSIGNER" verify "$APK"
+          echo "Signature verified on the built APK." >> "$GITHUB_STEP_SUMMARY"
+
       - name: Fingerprint the APK this build produced
         run: |
           APK=$(ls androidApp/build/outputs/apk/debug/*.apk | head -1)
