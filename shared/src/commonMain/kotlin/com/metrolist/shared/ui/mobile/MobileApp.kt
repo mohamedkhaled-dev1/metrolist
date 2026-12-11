@@ -462,11 +462,16 @@ fun MobileApp(
     val inListenTogetherRoom by listenTogetherManager.isInRoom.collectAsState()
     val isListenTogetherGuest = inListenTogetherRoom && listenTogetherRole == ListenTogetherRoomRole.GUEST
     val homeListState = rememberLazyListState()
+    val downloadsTitle = stringResource(Res.string.downloaded)
+    // Downloads keeps its own tab entry so the bar can show it beside Library.
+    val downloadsTabRoute = remember(downloadsTitle) { MobileRoute.SongCollection("downloaded", downloadsTitle) }
     val visibleTabRoutes =
         buildList {
             if (Settings.shared.showBottomNavHome) add(MobileRoute.Home)
             if (Settings.shared.showBottomNavSearch) add(MobileRoute.Search)
             if (Settings.shared.showBottomNavLibrary) add(MobileRoute.Library)
+            if (Settings.shared.showBottomNavHistory) add(MobileRoute.History)
+            if (Settings.shared.showBottomNavDownloads) add(downloadsTabRoute)
             if (isEmpty()) add(MobileRoute.EasterEgg)
         }
     val defaultTab =
@@ -476,7 +481,6 @@ fun MobileApp(
             else -> MobileRoute.Home
         }.takeIf { it in visibleTabRoutes } ?: visibleTabRoutes.first()
     var selectedTab by remember { mutableStateOf(defaultTab) }
-    val downloadsTitle = stringResource(Res.string.downloaded)
     val routeStack =
         remember {
             mutableStateListOf<MobileRouteEntry>().apply {
@@ -848,6 +852,18 @@ fun MobileApp(
                 stringResource(Res.string.library),
                 MetrolistIcons.Outlined.LibraryMusic,
                 MetrolistIcons.Filled.LibraryMusic,
+            ),
+            AdaptiveNavigationItem<MobileRoute>(
+                MobileRoute.History,
+                stringResource(Res.string.history),
+                MetrolistIcons.Outlined.History,
+                MetrolistIcons.Outlined.History,
+            ),
+            AdaptiveNavigationItem<MobileRoute>(
+                downloadsTabRoute,
+                stringResource(Res.string.downloaded),
+                MetrolistIcons.Outlined.Download,
+                MetrolistIcons.Outlined.Download,
             ),
             AdaptiveNavigationItem<MobileRoute>(
                 MobileRoute.EasterEgg,
