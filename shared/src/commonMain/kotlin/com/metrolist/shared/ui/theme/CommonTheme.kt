@@ -8,6 +8,7 @@
 package com.metrolist.shared.ui.theme
 
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
@@ -95,7 +96,8 @@ fun MetrolistTheme(
     playerDarkColorScheme: ColorScheme? = null,
     content: @Composable () -> Unit,
 ) {
-    val baseColorScheme = colorScheme ?: rememberDynamicColorScheme(seedColor, darkTheme, seedFromArtwork)
+    // Dark mode is always the fixed restyle scheme: no artwork or wallpaper seed reaches the app UI.
+    val baseColorScheme = if (darkTheme) RestyleColorScheme else colorScheme ?: rememberDynamicColorScheme(seedColor, false, seedFromArtwork)
     val darkPlayerColorScheme = playerDarkColorScheme ?: rememberDynamicColorScheme(seedColor, true, seedFromArtwork)
 
     val colorScheme =
@@ -109,7 +111,7 @@ fun MetrolistTheme(
 
     val restyledColorScheme =
         remember(colorScheme, darkTheme) {
-            if (darkTheme) colorScheme.metrolistRestyle() else colorScheme
+            if (darkTheme) RestyleColorScheme else colorScheme
         }
 
     val motionScheme = remember { MotionScheme.expressive() }
@@ -133,14 +135,57 @@ fun MetrolistTheme(
 val RestyleBackground = Color(0xFF000000)
 val RestyleSurface = Color(0xFF1C1C1E)
 val RestyleSurfaceRaised = Color(0xFF2C2C2E)
+val RestyleSurfaceHighest = Color(0xFF3A3A3C)
 val RestyleAccent = Color(0xFFFA2D48)
 val RestyleOnSurface = Color(0xFFFFFFFF)
-val RestyleOnSurfaceMuted = Color(0xFFEBEBF5)
+val RestyleOnSurfaceMuted = Color(0xFFB0B0B8)
 
 /**
- * Applies the restyle palette over the generated scheme. Artwork-derived containers are kept
- * so playback screens still tint from cover art.
+ * The restyle scheme. Every role is fixed so nothing is derived from artwork or wallpaper:
+ * the app is neutral near-black with one red accent, and only the player screen tints from
+ * cover art (it draws its own artwork backdrop).
  */
+val RestyleColorScheme: ColorScheme =
+    darkColorScheme(
+        primary = RestyleAccent,
+        onPrimary = Color.White,
+        primaryContainer = RestyleAccent,
+        onPrimaryContainer = Color.White,
+        inversePrimary = RestyleAccent,
+        secondary = RestyleSurfaceRaised,
+        onSecondary = Color.White,
+        secondaryContainer = RestyleSurfaceRaised,
+        onSecondaryContainer = Color.White,
+        tertiary = RestyleSurfaceRaised,
+        onTertiary = Color.White,
+        tertiaryContainer = RestyleSurfaceRaised,
+        onTertiaryContainer = Color.White,
+        background = RestyleBackground,
+        onBackground = RestyleOnSurface,
+        surface = RestyleBackground,
+        onSurface = RestyleOnSurface,
+        surfaceVariant = RestyleSurfaceRaised,
+        onSurfaceVariant = RestyleOnSurfaceMuted,
+        surfaceTint = RestyleAccent,
+        surfaceBright = RestyleSurfaceHighest,
+        surfaceDim = RestyleBackground,
+        surfaceContainerLowest = RestyleBackground,
+        surfaceContainerLow = RestyleSurface,
+        surfaceContainer = RestyleSurface,
+        surfaceContainerHigh = RestyleSurfaceRaised,
+        surfaceContainerHighest = RestyleSurfaceHighest,
+        inverseSurface = Color(0xFFF2F2F7),
+        inverseOnSurface = Color(0xFF1C1C1E),
+        error = Color(0xFFFF453A),
+        onError = Color.Black,
+        errorContainer = Color(0xFF5A1113),
+        onErrorContainer = Color(0xFFFFDAD6),
+        outline = Color(0xFF48484A),
+        outlineVariant = Color(0xFF2C2C2E),
+        scrim = Color.Black,
+    )
+
+/** Kept for callers that want the restyle applied on top of an existing scheme. */
 fun ColorScheme.metrolistRestyle(): ColorScheme =
     copy(
         primary = RestyleAccent,
@@ -149,15 +194,15 @@ fun ColorScheme.metrolistRestyle(): ColorScheme =
         onPrimaryContainer = Color.White,
         background = RestyleBackground,
         onBackground = RestyleOnSurface,
-        surface = RestyleSurface,
+        surface = RestyleBackground,
         onSurface = RestyleOnSurface,
         surfaceVariant = RestyleSurfaceRaised,
         onSurfaceVariant = RestyleOnSurfaceMuted,
         surfaceContainerLowest = RestyleBackground,
-        surfaceContainerLow = RestyleBackground,
+        surfaceContainerLow = RestyleSurface,
         surfaceContainer = RestyleSurface,
         surfaceContainerHigh = RestyleSurfaceRaised,
-        surfaceContainerHighest = RestyleSurfaceRaised,
+        surfaceContainerHighest = RestyleSurfaceHighest,
         secondaryContainer = RestyleSurfaceRaised,
         onSecondaryContainer = RestyleOnSurface,
     )
