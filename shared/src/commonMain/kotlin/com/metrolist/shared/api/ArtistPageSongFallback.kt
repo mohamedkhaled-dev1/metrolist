@@ -6,6 +6,7 @@
 package com.metrolist.shared.api
 
 import com.metrolist.innertubex.models.YouTubeClient
+import com.metrolist.innertubex.models.response.BrowseResponse
 import com.metrolist.shared.model.ArtistPageResult
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.state.GlobalYouTube
