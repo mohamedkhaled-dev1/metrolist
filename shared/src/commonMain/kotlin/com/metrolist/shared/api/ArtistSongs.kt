@@ -8,6 +8,7 @@ import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.settings.BlockedContent
 
 internal suspend fun loadArtistSongs(
+    artistId: String,
     page: ArtistPageResult,
     loadItems: suspend (String, String?) -> List<YTItem>,
 ): List<SongItem> {
@@ -21,6 +22,12 @@ internal suspend fun loadArtistSongs(
                 .firstOrNull { (_, items) ->
                     items.isNotEmpty() && items.all { it is SongItem && !it.isVideoSong && !it.isPodcast }
                 }?.key
+            // YouTube sometimes types the whole top-tracks shelf as video songs. Accept it rather than
+            // returning nothing; withoutUncreditedArtistVideos below keeps only tracks this artist is credited on.
+            ?: page.sections.entries
+                .firstOrNull { (_, items) ->
+                    items.isNotEmpty() && items.all { it is SongItem && !it.isPodcast }
+                }?.key
             ?: return emptyList()
     val loaded =
         page.sectionBrowseIds[section]
@@ -30,7 +37,9 @@ internal suspend fun loadArtistSongs(
     val songs =
         loaded
             .filterIsInstance<SongItem>()
-            .filterNot { it.isVideoSong || it.isPodcast }
+            .filterNot { it.isPodcast }
+            .withoutUncreditedArtistVideos(artistId)
+            .filterIsInstance<SongItem>()
             .distinctBy { it.id }
     return BlockedContent.filterSongs(songs)
 }
