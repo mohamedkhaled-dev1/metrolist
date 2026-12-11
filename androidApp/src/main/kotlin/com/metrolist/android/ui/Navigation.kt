@@ -263,6 +263,8 @@ private fun visibleNavigationItems(): List<Screen> =
         if (Settings.shared.showBottomNavHome) add(Screen.Home)
         if (Settings.shared.showBottomNavSearch) add(Screen.Search)
         if (Settings.shared.showBottomNavLibrary) add(Screen.Library)
+        add(Screen.History)
+        add(Screen.Downloads)
         if (isEmpty()) add(Screen.EasterEgg)
     }
 
