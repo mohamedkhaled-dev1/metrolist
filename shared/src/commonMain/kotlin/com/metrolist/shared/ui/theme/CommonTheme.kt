@@ -133,16 +133,16 @@ fun MetrolistTheme(
 
 // Bumped whenever the restyle scheme changes; CI greps the published APK's DEX for this literal to prove
 // the shipped bytes actually contain this theme.
-const val MetrolistRestyleMarker = "metrolist-restyle-scheme-v2"
+const val MetrolistRestyleMarker = "metrolist-restyle-scheme-v3"
 
 // Restyle palette: pure black page, near-black surfaces, one warm red accent.
-val RestyleBackground = Color(0xFF000000)
-val RestyleSurface = Color(0xFF1C1C1E)
-val RestyleSurfaceRaised = Color(0xFF2C2C2E)
-val RestyleSurfaceHighest = Color(0xFF3A3A3C)
-val RestyleAccent = Color(0xFFFA2D48)
+val RestyleBackground = Color(0xFF0B0B0C)
+val RestyleSurface = Color(0xFF121215)
+val RestyleSurfaceRaised = Color(0xFF18181C)
+val RestyleSurfaceHighest = Color(0xFF232325)
+val RestyleAccent = Color(0xFFF56B3B)
 val RestyleOnSurface = Color(0xFFFFFFFF)
-val RestyleOnSurfaceMuted = Color(0xFFB0B0B8)
+val RestyleOnSurfaceMuted = Color(0xFFA0A0A6)
 
 /**
  * The restyle scheme. Every role is fixed so nothing is derived from artwork or wallpaper:
