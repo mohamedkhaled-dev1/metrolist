@@ -73,6 +73,21 @@ jobs:
             echo "- bytes: ${SIZE}"
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Prove the theme is inside the shipped bytes
+        run: |
+          rm -rf /tmp/dexcheck && mkdir -p /tmp/dexcheck
+          unzip -o -q "$APK_PATH" 'classes*.dex' -d /tmp/dexcheck
+          ls /tmp/dexcheck
+          if ! grep -a -q "metrolist-restyle-scheme-v3" /tmp/dexcheck/*.dex; then
+            echo "::error::Restyle marker is missing from the APK's DEX"
+            exit 1
+          fi
+          if ! grep -a -q "RestyleColorScheme" /tmp/dexcheck/*.dex; then
+            echo "::error::RestyleColorScheme is missing from the APK's DEX"
+            exit 1
+          fi
+          echo "DEX contains the restyle marker and the restyle colour scheme." >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
