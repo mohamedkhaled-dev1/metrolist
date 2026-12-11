@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.metrolist.shared.api.YouTubeRepository
+import com.metrolist.shared.api.withSongsFromPublicArtistPage
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.model.AlbumPage
 import com.metrolist.shared.model.ArtistItem
@@ -92,7 +93,7 @@ internal class MobileDetailState(
             flow {
                 val revision = subscription.revision
                 emit(
-                    repository.getArtist(id).also { page ->
+                    repository.getArtist(id).withSongsFromPublicArtistPage(id).also { page ->
                         check(page.sections.isNotEmpty()) { "Artist load failed" }
                         val subscribed =
                             database.resolveArtistSubscribed(
