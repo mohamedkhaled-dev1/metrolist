@@ -9,6 +9,7 @@ import com.metrolist.innertubex.models.YouTubeClient
 import com.metrolist.shared.model.ArtistPageResult
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.state.GlobalYouTube
+import kotlinx.coroutines.CancellationException
 
 /**
  * Some accounts are served an artist page that carries no song shelf at all, so the page renders with no
@@ -17,15 +18,16 @@ import com.metrolist.shared.state.GlobalYouTube
  */
 suspend fun ArtistPageResult.withSongsFromPublicArtistPage(channelId: String): ArtistPageResult {
     if (sections.values.any { items -> items.any { it is SongItem } }) return this
+
     val publicPage =
-        runCatching {
-            YouTubeArtistParser.parseArtist(
-                GlobalYouTube.innerTube
-                    .browse(YouTubeClient.WEB_REMIX, browseId = channelId)
-                    .bodyLimited<BrowseResponse>(FEED_RESPONSE_LIMIT),
-                channelId,
-            )
-        }.getOrNull() ?: return this
+        try {
+            val response = GlobalYouTube.innerTube.browse(YouTubeClient.WEB_REMIX, browseId = channelId)
+            YouTubeArtistParser.parseArtist(response.bodyLimited<BrowseResponse>(FEED_RESPONSE_LIMIT), channelId)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            return this
+        }
     if (publicPage.sections.isEmpty()) return this
 
     val mergedSections = LinkedHashMap(sections)
