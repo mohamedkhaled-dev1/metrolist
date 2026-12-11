@@ -71,6 +71,7 @@ fun PlaybackProgressSlider(
     bufferedFraction: Float = 0f,
     animate: Boolean = true,
     trackThicknessDp: Float = Settings.shared.sliderTrackThicknessDp,
+    thumbRadiusDp: Float = 8f,
     valueProvider: () -> Float = { value },
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -220,7 +221,7 @@ fun PlaybackProgressSlider(
                         label = "amplitude",
                     )
                     val stroke = with(LocalDensity.current) { Stroke(width = trackThickness.toPx(), cap = StrokeCap.Round) }
-                    val thumbRadius = maxOf(8.dp, trackThickness)
+                    val thumbRadius = maxOf(thumbRadiusDp.dp, trackThickness)
                     val waveHeight =
                         WavyProgressIndicatorDefaults.LinearContainerHeight *
                             (trackThickness / MaterialWavyStrokeWidth)
