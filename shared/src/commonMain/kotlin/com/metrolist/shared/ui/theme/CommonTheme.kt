@@ -110,7 +110,7 @@ fun MetrolistTheme(
         }
 
     val restyledColorScheme =
-        remember(colorScheme, darkTheme) {
+        remember(colorScheme, darkTheme, MetrolistRestyleMarker) {
             if (darkTheme) RestyleColorScheme else colorScheme
         }
 
@@ -130,6 +130,10 @@ fun MetrolistTheme(
     }
 }
 
+
+// Bumped whenever the restyle scheme changes; CI greps the published APK's DEX for this literal to prove
+// the shipped bytes actually contain this theme.
+const val MetrolistRestyleMarker = "metrolist-restyle-scheme-v2"
 
 // Restyle palette: pure black page, near-black surfaces, one warm red accent.
 val RestyleBackground = Color(0xFF000000)
