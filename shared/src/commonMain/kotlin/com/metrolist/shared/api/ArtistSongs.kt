@@ -8,8 +8,13 @@ import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.settings.BlockedContent
 
 internal suspend fun loadArtistSongs(
-    artistId: String,
     page: ArtistPageResult,
+    loadItems: suspend (String, String?) -> List<YTItem>,
+): List<SongItem> = loadArtistSongs(page, artistId = null, loadItems = loadItems)
+
+internal suspend fun loadArtistSongs(
+    page: ArtistPageResult,
+    artistId: String?,
     loadItems: suspend (String, String?) -> List<YTItem>,
 ): List<SongItem> {
     val section =
@@ -28,7 +33,7 @@ internal suspend fun loadArtistSongs(
                 .firstOrNull { (_, items) ->
                     items.isNotEmpty() && items.all { it is SongItem && !it.isPodcast }
                 }?.key
-            ?: error("Artist $artistId has no song shelf")
+            ?: error("Artist ${artistId ?: "unknown"} has no song shelf")
     val loaded =
         page.sectionBrowseIds[section]
             ?.let { (id, params) ->
@@ -38,11 +43,11 @@ internal suspend fun loadArtistSongs(
         loaded
             .filterIsInstance<SongItem>()
             .filterNot { it.isPodcast }
-            .withoutUncreditedArtistVideos(artistId)
+            .let { if (artistId == null) it else it.withoutUncreditedArtistVideos(artistId) }
             .filterIsInstance<SongItem>()
             .distinctBy { it.id }
     val playable = BlockedContent.filterSongs(songs)
-    check(playable.isNotEmpty()) { "Artist $artistId has no playable songs in $section" }
+    check(playable.isNotEmpty()) { "Artist ${artistId ?: "unknown"} has no playable songs in $section" }
     return playable
 }
 
