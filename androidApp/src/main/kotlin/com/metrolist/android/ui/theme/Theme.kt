@@ -49,6 +49,7 @@ import com.metrolist.shared.ui.theme.orIfIllegible
 import com.metrolist.shared.ui.theme.pureBlack
 import com.metrolist.shared.ui.theme.shouldUseSystemDynamicColors
 import com.metrolist.shared.ui.theme.themeColorScheme
+import com.metrolist.shared.ui.theme.RestyleColorScheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import timber.log.Timber
@@ -150,10 +151,11 @@ fun MetrolistTheme(
             }
         }
 
+    // Dark mode uses the fixed restyle scheme: no artwork or wallpaper seed reaches the UI.
     val colorScheme =
         remember(baseColorScheme, pureBlack, darkTheme) {
-            if (darkTheme && pureBlack) {
-                baseColorScheme.pureBlack()
+            if (darkTheme) {
+                RestyleColorScheme
             } else {
                 baseColorScheme
             }
