@@ -193,6 +193,8 @@ import com.metrolist.shared.constants.ResumeOnOpenModeKey
 import com.metrolist.shared.constants.SeekDurationSecondsKey
 import com.metrolist.shared.constants.SentryEnabledKey
 import com.metrolist.shared.constants.ShowBottomNavHomeKey
+import com.metrolist.shared.constants.ShowBottomNavDownloadsKey
+import com.metrolist.shared.constants.ShowBottomNavHistoryKey
 import com.metrolist.shared.constants.ShowBottomNavLibraryKey
 import com.metrolist.shared.constants.ShowBottomNavSearchKey
 import com.metrolist.shared.constants.ShowExpressiveMiniPlayerLikeButtonKey
@@ -670,6 +672,8 @@ class Settings(
     var showBottomNavHome by preference(ShowBottomNavHomeKey, true)
     var showBottomNavSearch by preference(ShowBottomNavSearchKey, true)
     var showBottomNavLibrary by preference(ShowBottomNavLibraryKey, true)
+    var showBottomNavHistory by preference(ShowBottomNavHistoryKey, true)
+    var showBottomNavDownloads by preference(ShowBottomNavDownloadsKey, true)
     var speedDialArtworkRefreshTimes by blobPreference(SpeedDialArtworkRefreshTimesKey)
     var speedDialSurprisePinned by preference(SpeedDialSurprisePinnedKey, false)
 
