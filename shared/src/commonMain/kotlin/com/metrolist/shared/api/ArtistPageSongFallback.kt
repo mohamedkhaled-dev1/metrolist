@@ -36,6 +36,8 @@ suspend fun ArtistPageResult.withSongsFromPublicArtistPage(channelId: String): A
         if (mergedSections[title].isNullOrEmpty()) mergedSections[title] = items
     }
     val mergedBrowseIds = LinkedHashMap(sectionBrowseIds)
-    publicPage.sectionBrowseIds.forEach { (title, target) -> mergedBrowseIds.putIfAbsent(title, target) }
+    publicPage.sectionBrowseIds.forEach { (title, target) ->
+        if (!mergedBrowseIds.containsKey(title)) mergedBrowseIds[title] = target
+    }
     return ArtistPageResult(mergedSections, mergedBrowseIds)
 }
