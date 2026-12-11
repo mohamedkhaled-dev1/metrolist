@@ -104,8 +104,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleStartEffect
@@ -974,7 +976,13 @@ fun MobileApp(
                                                     ""
                                                 }
                                             },
-                                        style = MaterialTheme.typography.titleLargeEmphasized,
+                                        style =
+                                            MaterialTheme.typography.titleLargeEmphasized.copy(
+                                                fontSize = 34.sp,
+                                                lineHeight = 40.sp,
+                                                fontWeight = FontWeight.ExtraBold,
+                                                letterSpacing = (-0.5).sp,
+                                            ),
                                     )
                                 },
                                 subtitle = {
