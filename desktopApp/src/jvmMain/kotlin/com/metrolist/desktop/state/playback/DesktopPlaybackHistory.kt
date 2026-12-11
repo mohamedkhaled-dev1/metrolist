@@ -22,7 +22,11 @@ internal class DesktopPlaybackHistory(
         private set
     var currentSong: SongItem? = null
         private set
-    private val clock = ListeningHistoryClock(nowMs)
+    private var clock = ListeningHistoryClock(nowMs)
+
+    // The outgoing song keeps its own session while it fades out under the promoted track.
+    private var tailSong: SongItem? = null
+    private var tailClock: ListeningHistoryClock? = null
     private var playing = false
     private var closed = false
     private val finalization = Mutex()
@@ -38,6 +42,7 @@ internal class DesktopPlaybackHistory(
     fun onHistoryPausedChanged(paused: Boolean) {
         if (closed) return
         clock.update(playing, paused)
+        tailClock?.setHistoryPaused(paused)
     }
 
     fun reset(
@@ -72,16 +77,40 @@ internal class DesktopPlaybackHistory(
         minDurationMs: Long,
         pauseHistory: Boolean,
         close: Boolean = false,
+        // The fading-out player's played-audio reading when the outgoing song keeps fading out as a tail.
+        tailPlayedMs: (() -> Long)? = null,
     ) = finalization.withLock {
         if (closed) return@withLock
         val song = currentSong
         val elapsed = elapsedMs() ?: 0L
+        val tail = if (close) takeTail() else null
+        if (tailPlayedMs != null && !close && song != null && tailSong == null) {
+            tailSong = song
+            // The wall clock stops where the player reading starts, so no interval is counted twice.
+            tailClock = clock.also { it.followPlayed(tailPlayedMs) }
+            clock = ListeningHistoryClock(nowMs)
+            reset(nextSong?.id, nextSong)
+            onPlayingChanged(isPlaying)
+            return@withLock
+        }
         reset(nextSong?.id, nextSong)
         onPlayingChanged(isPlaying)
         closed = close
         withContext(NonCancellable) {
+            tail?.let { (tailSong, tailElapsed) ->
+                recordPreviousSong(tailSong, tailElapsed, reportingEnabled, minDurationMs, pauseHistory)
+            }
             recordPreviousSong(song, elapsed, reportingEnabled, minDurationMs, pauseHistory)
         }
+    }
+
+    /** Detaches the finished tail session without suspending, so a following fade cannot replace it first. */
+    fun takeTail(): Pair<SongItem, Long>? {
+        val song = tailSong ?: return null
+        val elapsed = tailClock?.elapsedMs() ?: 0L
+        tailSong = null
+        tailClock = null
+        return song to elapsed
     }
 
     suspend fun recordPreviousSong(
