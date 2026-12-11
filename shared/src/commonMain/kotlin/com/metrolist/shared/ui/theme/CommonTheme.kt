@@ -107,8 +107,13 @@ fun MetrolistTheme(
             }
         }
 
+    val restyledColorScheme =
+        remember(colorScheme, darkTheme) {
+            if (darkTheme) colorScheme.metrolistRestyle() else colorScheme
+        }
+
     val motionScheme = remember { MotionScheme.expressive() }
-    val animatedColorScheme = animateColorScheme(colorScheme, motionScheme)
+    val animatedColorScheme = animateColorScheme(restyledColorScheme, motionScheme)
 
     CompositionLocalProvider(LocalPlayerDarkThemeColorScheme provides darkPlayerColorScheme) {
         IosAppearanceProvider {
@@ -122,6 +127,40 @@ fun MetrolistTheme(
         }
     }
 }
+
+
+// Restyle palette: pure black page, near-black surfaces, one warm red accent.
+val RestyleBackground = Color(0xFF000000)
+val RestyleSurface = Color(0xFF1C1C1E)
+val RestyleSurfaceRaised = Color(0xFF2C2C2E)
+val RestyleAccent = Color(0xFFFA2D48)
+val RestyleOnSurface = Color(0xFFFFFFFF)
+val RestyleOnSurfaceMuted = Color(0xFFEBEBF5)
+
+/**
+ * Applies the restyle palette over the generated scheme. Artwork-derived containers are kept
+ * so playback screens still tint from cover art.
+ */
+fun ColorScheme.metrolistRestyle(): ColorScheme =
+    copy(
+        primary = RestyleAccent,
+        onPrimary = Color.White,
+        primaryContainer = RestyleAccent,
+        onPrimaryContainer = Color.White,
+        background = RestyleBackground,
+        onBackground = RestyleOnSurface,
+        surface = RestyleSurface,
+        onSurface = RestyleOnSurface,
+        surfaceVariant = RestyleSurfaceRaised,
+        onSurfaceVariant = RestyleOnSurfaceMuted,
+        surfaceContainerLowest = RestyleBackground,
+        surfaceContainerLow = RestyleBackground,
+        surfaceContainer = RestyleSurface,
+        surfaceContainerHigh = RestyleSurfaceRaised,
+        surfaceContainerHighest = RestyleSurfaceRaised,
+        secondaryContainer = RestyleSurfaceRaised,
+        onSecondaryContainer = RestyleOnSurface,
+    )
 
 @Composable
 fun rememberDynamicColorScheme(
