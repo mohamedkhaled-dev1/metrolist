@@ -95,10 +95,10 @@ fun MetrolistTypography(localeList: LocaleList = currentAppLocaleList()): Typogr
             TextStyle(
                 fontFamily = font,
                 fontWeight = FontWeight.Bold,
-                fontSize = 24.sp,
+                fontSize = 22.sp,
                 localeList = localeList,
-                lineHeight = 32.sp,
-                letterSpacing = 0.sp,
+                lineHeight = 28.sp,
+                letterSpacing = (-0.2).sp,
             ),
         titleLarge =
             TextStyle(
