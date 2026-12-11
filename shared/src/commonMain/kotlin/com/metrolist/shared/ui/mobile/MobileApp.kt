@@ -53,6 +53,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -289,6 +290,7 @@ import com.metrolist.shared.ui.settings.rememberIosAppIconActions
 import com.metrolist.shared.ui.settings.rememberIosFontActions
 import com.metrolist.shared.ui.settings.rememberIosLogExportAction
 import com.metrolist.shared.ui.theme.MdSpacing
+import com.metrolist.shared.ui.theme.RestyleAccent
 import com.metrolist.shared.ui.theme.MetrolistTheme
 import com.metrolist.shared.ui.theme.rememberArtworkSeedColor
 import com.metrolist.shared.ui.theme.resolveThemeSeedColor
@@ -473,8 +475,8 @@ fun MobileApp(
             if (Settings.shared.showBottomNavHome) add(MobileRoute.Home)
             if (Settings.shared.showBottomNavSearch) add(MobileRoute.Search)
             if (Settings.shared.showBottomNavLibrary) add(MobileRoute.Library)
-            if (Settings.shared.showBottomNavHistory) add(MobileRoute.History)
-            if (Settings.shared.showBottomNavDownloads) add(downloadsTabRoute)
+            add(MobileRoute.History)
+            add(downloadsTabRoute)
             if (isEmpty()) add(MobileRoute.EasterEgg)
         }
     val defaultTab =
@@ -935,6 +937,15 @@ fun MobileApp(
                 navigationSuiteType = adaptiveLayout.navigationSuiteType,
                 navigationItemVerticalArrangement = Arrangement.Center,
                 containerColor = MaterialTheme.colorScheme.surface,
+                navigationSuiteColors =
+                    NavigationSuiteDefaults.colors(
+                        containerColor = MaterialTheme.colorScheme.background,
+                        indicatorColor = Color.Transparent,
+                        iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        selectedIconColor = RestyleAccent,
+                        textColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        selectedTextColor = RestyleAccent,
+                    ),
             ) {
                 Scaffold(
                     snackbarHost = {
