@@ -79,6 +79,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.geometry.Offset
@@ -440,6 +441,13 @@ internal fun TabletPlayerContent(
                                     modifier =
                                         Modifier
                                             .requiredSize(artworkSize)
+                                            .shadow(
+                                                elevation = 28.dp,
+                                                shape = RoundedCornerShape(PlayerArtworkCornerRadius),
+                                                clip = false,
+                                                ambientColor = Color.Black.copy(alpha = 0.55f),
+                                                spotColor = Color.Black.copy(alpha = 0.65f),
+                                            )
                                             .artworkSeekGestures(
                                                 seekEnabled = !isListenTogetherGuest,
                                                 stepMs = artworkSeekStepMs,
