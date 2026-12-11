@@ -471,36 +471,48 @@ fun SpeedDialGridItem(
             )
         }
 
-        Row(
+        Column(
             modifier =
                 Modifier
                     .align(Alignment.BottomStart)
                     .fillMaxWidth()
                     .onSizeChanged { captionHeightPx = it.height }
                     .padding(7.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            if (item is SongItem) {
-                SongStatusBadges(item)
-            } else if (item is AlbumItem && item.isExplicit) {
-                ExplicitBadge()
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                if (item is SongItem) {
+                    SongStatusBadges(item)
+                } else if (item is AlbumItem && item.isExplicit) {
+                    ExplicitBadge()
+                }
+                Text(
+                    text = (item as? SongItem)?.let { SongMetadataState.displayed(it) }?.title ?: displayItem.title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color.White,
+                    maxLines = if (multilineSongTitle) 3 else 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                profileContentDescription?.let {
+                    Icon(
+                        MetrolistIcons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = stringResource(it),
+                        tint = Color.White,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
             }
-            Text(
-                text = (item as? SongItem)?.let { SongMetadataState.displayed(it) }?.title ?: displayItem.title,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Medium,
-                color = Color.White,
-                maxLines = if (multilineSongTitle) 3 else 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            profileContentDescription?.let {
-                Icon(
-                    MetrolistIcons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = stringResource(it),
-                    tint = Color.White,
-                    modifier = Modifier.size(16.dp),
+            speedDialSubtitle(displayItem)?.let { subtitle ->
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Color.White.copy(alpha = 0.72f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
@@ -516,6 +528,34 @@ fun SpeedDialGridItem(
                     .border(3.dp, MaterialTheme.colorScheme.primary.copy(alpha = rollHighlight), shape),
             )
         }
+    }
+}
+
+/** Second line under the tile title: "Playlist", "Album - Artist" or the song's artists. */
+private fun speedDialSubtitle(displayItem: YTItem): String? {
+    val artists =
+        when (displayItem) {
+            is AlbumItem -> displayItem.artists
+            is SongItem -> displayItem.artists
+            else -> emptyList()
+        }.mapNotNull { it.name.takeIf(String::isNotBlank) }.distinct()
+
+    return when (displayItem) {
+        is AlbumItem ->
+            listOfNotNull(
+                displayItem.type?.takeIf { it.isNotBlank() } ?: "Album",
+                artists.joinToString(", ").takeIf { it.isNotBlank() },
+            ).joinToString(" \u00b7 ")
+
+        is SongItem -> artists.joinToString(", ").takeIf { it.isNotBlank() }
+
+        is PlaylistItem -> (displayItem.subtitle ?: displayItem.author)?.takeIf { it.isNotBlank() }
+
+        is PodcastItem -> displayItem.author?.takeIf { it.isNotBlank() }
+
+        is EpisodeItem -> displayItem.subtitle?.takeIf { it.isNotBlank() }
+
+        else -> null
     }
 }
 
