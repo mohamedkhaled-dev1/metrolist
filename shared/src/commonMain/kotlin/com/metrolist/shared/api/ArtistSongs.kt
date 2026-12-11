@@ -28,7 +28,7 @@ internal suspend fun loadArtistSongs(
                 .firstOrNull { (_, items) ->
                     items.isNotEmpty() && items.all { it is SongItem && !it.isPodcast }
                 }?.key
-            ?: return emptyList()
+            ?: error("Artist $artistId has no song shelf")
     val loaded =
         page.sectionBrowseIds[section]
             ?.let { (id, params) ->
@@ -41,7 +41,9 @@ internal suspend fun loadArtistSongs(
             .withoutUncreditedArtistVideos(artistId)
             .filterIsInstance<SongItem>()
             .distinctBy { it.id }
-    return BlockedContent.filterSongs(songs)
+    val playable = BlockedContent.filterSongs(songs)
+    check(playable.isNotEmpty()) { "Artist $artistId has no playable songs in $section" }
+    return playable
 }
 
 /** Drops fan uploads that YouTube pads artist video shelves with; they credit only the uploader's channel. */
