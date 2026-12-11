@@ -37,6 +37,7 @@ import com.metrolist.shared.generated.resources.live
 import com.metrolist.shared.generated.resources.playback_position_time
 import com.metrolist.shared.playback.PendingSeekPosition
 import com.metrolist.shared.playback.interpolatePlaybackPosition
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.LiveBadge
 import com.metrolist.shared.ui.components.sliders.PlaybackProgressSlider
 import com.metrolist.shared.ui.components.sliders.collectPlaybackDisplayState
@@ -68,6 +69,8 @@ internal fun PlayerProgressSlider(
     progressColor: Color? = null,
     timerTextStyle: TextStyle = MaterialTheme.typography.labelMedium,
     isLive: Boolean = false,
+    // Apple Music style: a hairline track with a small dot instead of a thick bar and a fat thumb.
+    thinTrack: Boolean = true,
 ) {
     val active = LocalPlayerContentActive.current
     val positionActive = LocalPlayerPositionActive.current
@@ -166,6 +169,8 @@ internal fun PlayerProgressSlider(
 
     key(songId, isLive) {
         PlaybackProgressSlider(
+            trackThicknessDp = if (thinTrack) 3f else Settings.shared.sliderTrackThicknessDp,
+            thumbRadiusDp = if (thinTrack) 6f else 8f,
             modifier =
                 Modifier
                     .onSizeChanged { trackWidthPx = it.width }
