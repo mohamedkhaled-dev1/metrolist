@@ -573,7 +573,7 @@ internal fun TabletPlayerContent(
                                     canSeek = !isListenTogetherGuest,
                                     isCasting = castState.isConnected,
                                     songId = currentSong?.id,
-                                    timerTextStyle = MaterialTheme.typography.labelLarge,
+                                    timerTextStyle = MaterialTheme.typography.labelSmall,
                                     isLive = uiState.isLive,
                                 )
 
@@ -1563,7 +1563,7 @@ internal fun LandscapePlayerContent(
                                 canSeek = !isListenTogetherGuest,
                                 isCasting = castState.isConnected,
                                 songId = currentSong?.id,
-                                timerTextStyle = MaterialTheme.typography.labelLarge,
+                                timerTextStyle = MaterialTheme.typography.labelSmall,
                                 isLive = uiState.isLive,
                             )
 
