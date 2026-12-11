@@ -939,12 +939,8 @@ fun MobileApp(
                 containerColor = MaterialTheme.colorScheme.surface,
                 navigationSuiteColors =
                     NavigationSuiteDefaults.colors(
-                        containerColor = MaterialTheme.colorScheme.background,
-                        indicatorColor = Color.Transparent,
-                        iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        selectedIconColor = RestyleAccent,
-                        textColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        selectedTextColor = RestyleAccent,
+                        navigationBarContainerColor = MaterialTheme.colorScheme.background,
+                        navigationRailContainerColor = MaterialTheme.colorScheme.background,
                     ),
             ) {
                 Scaffold(
