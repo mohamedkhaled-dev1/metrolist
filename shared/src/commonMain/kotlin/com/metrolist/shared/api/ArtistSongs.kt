@@ -33,21 +33,33 @@ internal suspend fun loadArtistSongs(
                 .firstOrNull { (_, items) ->
                     items.isNotEmpty() && items.all { it is SongItem && !it.isPodcast }
                 }?.key
-            ?: error("Artist ${artistId ?: "unknown"} has no song shelf")
-    val loaded =
-        page.sectionBrowseIds[section]
-            ?.let { (id, params) ->
-                id?.let { loadItems(it, params) }
-            } ?: page.sections[section].orEmpty()
+
     val songs =
-        loaded
-            .filterIsInstance<SongItem>()
-            .filterNot { it.isPodcast }
-            .let { if (artistId == null) it else it.withoutUncreditedArtistVideos(artistId) }
-            .filterIsInstance<SongItem>()
-            .distinctBy { it.id }
+        if (section != null) {
+            val loaded =
+                page.sectionBrowseIds[section]
+                    ?.let { (id, params) -> id?.let { loadItems(it, params) } }
+                    ?: page.sections[section].orEmpty()
+            loaded
+                .filterIsInstance<SongItem>()
+                .filterNot { it.isPodcast }
+                .distinctBy { it.id }
+        } else {
+            // No shelf on the page looks like songs, which happens when YouTube lays the artist page out
+            // differently. Ask every shelf's own browse endpoint for items and keep whatever songs come back.
+            page.sectionBrowseIds.values
+                .mapNotNull { (id, params) -> id?.let { runCatching { loadItems(it, params) }.getOrNull() } }
+                .flatten()
+                .filterIsInstance<SongItem>()
+                .filterNot { it.isPodcast }
+                .distinctBy { it.id }
+        }
+
     val playable = BlockedContent.filterSongs(songs)
-    check(playable.isNotEmpty()) { "Artist ${artistId ?: "unknown"} has no playable songs in $section" }
+    check(playable.isNotEmpty()) {
+        "No songs for ${artistId ?: "this artist"}; page shelves: " +
+            page.sections.entries.joinToString { (title, items) -> "$title(${items.size})" }
+    }
     return playable
 }
 
