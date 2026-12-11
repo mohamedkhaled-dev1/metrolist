@@ -25,19 +25,78 @@ jobs:
       - name: Set up Android SDK command-line tools
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
 
+      # Same signing key on every run, so a new build installs over the previous one instead of
+      # failing with INSTALL_FAILED_UPDATE_INCOMPATIBLE.
+      - name: Install the shared debug keystore
+        run: |
+          mkdir -p "$HOME/.android"
+          base64 -d .github/debug-keystore.b64 > "$HOME/.android/debug.keystore"
+          keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android | tail -3
+
       - name: Build debug APK
-        run: ./gradlew :androidApp:assembleDebug --no-daemon --max-workers=4 "-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8"
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          VERSION_CODE=$((156 + BUILD_NUMBER))
+          VERSION_NAME="14.1.0-restyle.${BUILD_NUMBER}"
+          echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
+          echo "VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
+          echo "APK_NAME=metrolist-debug-b${BUILD_NUMBER}.apk" >> "$GITHUB_ENV"
+          ./gradlew :androidApp:assembleDebug --no-daemon --max-workers=4 \
+            "-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
+            -PversionCodeOverride="$VERSION_CODE" -PappVersion="$VERSION_NAME"
+
+      - name: Fingerprint the APK this build produced
+        run: |
+          APK=$(ls androidApp/build/outputs/apk/debug/*.apk | head -1)
+          SHA=$(sha256sum "$APK" | cut -d' ' -f1)
+          SIZE=$(stat -c%s "$APK")
+          echo "BUILT_SHA=$SHA" >> "$GITHUB_ENV"
+          echo "BUILT_SIZE=$SIZE" >> "$GITHUB_ENV"
+          echo "APK_PATH=$APK" >> "$GITHUB_ENV"
+          {
+            echo "### Build ${GITHUB_RUN_NUMBER}"
+            echo ""
+            echo "- versionName: ${VERSION_NAME}"
+            echo "- versionCode: ${VERSION_CODE}"
+            echo "- asset: ${APK_NAME}"
+            echo "- sha256: ${SHA}"
+            echo "- bytes: ${SIZE}"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: metrolist-debug-apk
-          path: androidApp/build/outputs/apk/debug/*.apk
+          name: metrolist-debug-b${{ github.run_number }}
+          path: ${{ env.APK_PATH }}
           if-no-files-found: error
 
-      - name: Publish APK to the debug-latest release
+      - name: Publish this build to the debug-latest release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete debug-latest --yes --cleanup-tag || true
-          gh release create debug-latest androidApp/build/outputs/apk/debug/*.apk --title "Metrolist debug build" --notes "Debug APK built from main by the build-debug-apk workflow."
+          cp "$APK_PATH" "/tmp/$APK_NAME"
+          gh release view debug-latest >/dev/null 2>&1 || gh release create debug-latest --title "Metrolist debug build" --notes "Debug APKs built from main" --latest
+          # Old assets are removed so the release only ever holds the current build.
+          for name in $(gh release view debug-latest --json assets --jq '.assets[].name'); do
+            gh release delete-asset debug-latest "$name" --yes || true
+          done
+          gh release upload debug-latest "/tmp/$APK_NAME" --clobber
+          gh release edit debug-latest --notes "Build ${GITHUB_RUN_NUMBER} - ${VERSION_NAME} (versionCode ${VERSION_CODE})
+          sha256: ${BUILT_SHA}" --latest
+
+      - name: Prove the published asset matches this build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -rf /tmp/verify && mkdir -p /tmp/verify
+          gh release download debug-latest --pattern "$APK_NAME" --dir /tmp/verify
+          PUBLISHED=$(sha256sum "/tmp/verify/$APK_NAME" | cut -d' ' -f1)
+          echo "built:     $BUILT_SHA"
+          echo "published: $PUBLISHED"
+          if [ "$PUBLISHED" != "$BUILT_SHA" ]; then
+            echo "::error::Published APK does not match the APK this build produced"
+            exit 1
+          fi
+          echo "PUBLISHED_SHA=$PUBLISHED" >> "$GITHUB_ENV"
+          echo "Verified: the release asset is byte-identical to this build's APK." >> "$GITHUB_STEP_SUMMARY"
