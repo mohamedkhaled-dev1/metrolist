@@ -264,7 +264,8 @@ android {
         applicationId = "com.metrolist.music"
         minSdk = 24
         targetSdk = 37
-        versionCode = 156
+        // CI passes versionCodeOverride/appVersion so every build is a distinct, installable update.
+        versionCode = providers.gradleProperty("versionCodeOverride").getOrElse("156").toInt()
         versionName = appVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
