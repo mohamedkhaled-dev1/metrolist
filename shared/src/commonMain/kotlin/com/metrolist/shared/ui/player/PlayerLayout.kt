@@ -630,10 +630,12 @@ internal fun TabletPlayerContent(
                                                 hapticManager.perform(HapticEvent.PRESS)
                                                 viewModel.next()
                                             },
-                                            showLabels = true,
-                                            sideButtonContainerColor = sideButtonContainerColor,
-                                            sideButtonContentColor = sideButtonContentColor,
-                                            useRoundedRect = Settings.shared.useRoundedRectPlayButton,
+                                            showLabels = false,
+                                            sideButtonContainerColor = Color.Transparent,
+                                            sideButtonContentColor = playerAccentContentColor(),
+                                            centerButtonContainerColor = Color.Transparent,
+                                            centerButtonContentColor = playerAccentContentColor(),
+                                            useRoundedRect = false,
                                             modifier = Modifier.fillMaxWidth(),
                                             buttonHeight = primaryControlSize,
                                             playPauseFocusRequester = playPauseFocusRequester,
