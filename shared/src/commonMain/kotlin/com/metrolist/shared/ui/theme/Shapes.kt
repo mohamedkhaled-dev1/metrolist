@@ -14,15 +14,15 @@ import com.metrolist.shared.settings.Settings
 
 val MetrolistShapes =
     Shapes(
-        extraSmall = RoundedCornerShape(16.dp),
-        small = RoundedCornerShape(20.dp),
-        medium = RoundedCornerShape(24.dp),
-        large = RoundedCornerShape(28.dp),
-        extraLarge = RoundedCornerShape(32.dp),
+        extraSmall = RoundedCornerShape(14.dp),
+        small = RoundedCornerShape(16.dp),
+        medium = RoundedCornerShape(18.dp),
+        large = RoundedCornerShape(20.dp),
+        extraLarge = RoundedCornerShape(20.dp),
     )
 
 object ComponentShapes {
-    val CardShape = RoundedCornerShape(20.dp)
+    val CardShape = RoundedCornerShape(18.dp)
     val BottomSheetShape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
     val SmallThumbnailShape get() = RoundedCornerShape(uiEnhanced(4.dp, 8.dp))
     val ThumbnailShape get() = RoundedCornerShape(uiEnhanced(6.dp, 12.dp))
