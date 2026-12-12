@@ -274,6 +274,42 @@ def patch_miniplayer():
         MINI.write_text(src)
 
 
+SEARCH = ROOT / "shared/src/commonMain/kotlin/com/metrolist/shared/ui/screens/SearchScreen.kt"
+
+SEARCH_PAIRS = [
+    (
+        "                if (showSearchBar) {\n                    Box(\n                        modifier = Modifier.fillMaxWidth().padding(end = searchBarEndPadding),\n",
+        "                if (showSearchBar) {\n                    // ONDA_CHROME_PATCH: the search page leads with the big Onda page title.\n                    Text(\n                        text = \"Search\",\n                        color = Color.White,\n                        fontSize = 34.sp,\n                        lineHeight = 40.sp,\n                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,\n                        letterSpacing = (-1).sp,\n                        modifier =\n                            Modifier\n                                .fillMaxWidth()\n                                .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 14.dp),\n                    )\n                    Box(\n                        modifier = Modifier.fillMaxWidth().padding(end = searchBarEndPadding),\n",
+    ),
+    (
+        "                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,\n",
+        "                    containerColor = Color(0xFF121215),\n",
+    ),
+    (
+        "                shape = SearchBarDefaults.inputFieldShape,\n                content = {\n",
+        "                shape = SearchBarDefaults.inputFieldShape,\n                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF232325)),\n                content = {\n",
+    ),
+]
+
+
+def patch_search():
+    if not SEARCH.exists():
+        print("SearchScreen.kt missing")
+        return
+    src = SEARCH.read_text()
+    changed = False
+    for old, new in SEARCH_PAIRS:
+        label = old.strip().splitlines()[0][:48]
+        if old in src:
+            src = src.replace(old, new, 1)
+            changed = True
+            print("search patched: " + label)
+        else:
+            print("search anchor missing: " + label)
+    if changed:
+        SEARCH.write_text(src)
+
+
 def patch_gradle():
     if not GRADLE.exists():
         print("gradle file missing")
@@ -299,6 +335,7 @@ def main():
     patch_app()
     patch_player()
     patch_miniplayer()
+    patch_search()
     patch_gradle()
     return 0
 
