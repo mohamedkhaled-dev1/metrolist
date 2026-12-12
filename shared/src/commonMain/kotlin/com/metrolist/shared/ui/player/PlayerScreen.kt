@@ -932,6 +932,7 @@ fun PlayerScreen(
             OndaPlayerState(
                 title = currentSong?.title ?: "",
                 artist = currentSong?.artists?.joinToString(", ") { it.name } ?: "",
+                album = currentSong?.album,
                 isPlaying = isPlaying,
                 isFavorite = isLiked,
                 progress = if (duration > 0L) ondaPosition.toFloat() / duration.toFloat() else 0f,
@@ -958,6 +959,7 @@ fun PlayerScreen(
         modifier = modifier,
     )
     return
+
 
     var showDeviceConnectSheet by remember { mutableStateOf(false) }
     val openCastDialog = platform.rememberCastDialogLauncher { showDeviceConnectSheet = true }
