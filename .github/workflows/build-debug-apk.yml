@@ -100,10 +100,7 @@ jobs:
         run: |
           cp "$APK_PATH" "/tmp/$APK_NAME"
           gh release view debug-latest >/dev/null 2>&1 || gh release create debug-latest --title "Metrolist debug build" --notes "Debug APKs built from main" --latest
-          # Old assets are removed so the release only ever holds the current build.
-          for name in $(gh release view debug-latest --json assets --jq '.assets[].name'); do
-            gh release delete-asset debug-latest "$name" --yes || true
-          done
+          # Every published build stays downloadable, so a link already handed out never dies.
           gh release upload debug-latest "/tmp/$APK_NAME" --clobber
           gh release edit debug-latest --notes "Build ${GITHUB_RUN_NUMBER} - ${VERSION_NAME} (versionCode ${VERSION_CODE})
           sha256: ${BUILT_SHA}" --latest
