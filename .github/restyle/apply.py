@@ -123,12 +123,29 @@ def patch_player():
         print("PlayerScreen.kt missing")
         return
     src = PLAYER.read_text()
-    # Strip every previously inserted copy of the swap, so it is applied exactly once.
-    marker = re.compile(
-        r"\n    // ONDA_CHROME_PATCH: the visible player is the Onda surface\.[\s\S]*?\n    return\n"
-    )
-    while marker.search(src):
-        src = marker.sub("\n", src, count=1)
+    # Strip every previously inserted copy of the swap, line by line, so it lands exactly
+    # once no matter which variant an earlier run committed back to the branch.
+    marker_text = "// ONDA_CHROME_PATCH: the visible player is the Onda surface."
+    lines = src.split("\n")
+    kept = []
+    index = 0
+    stripped = 0
+    while index < len(lines):
+        if marker_text in lines[index]:
+            cursor = index
+            while (
+                cursor < len(lines)
+                and cursor < index + 80
+                and lines[cursor].strip() != "return"
+            ):
+                cursor += 1
+            index = cursor + 1
+            stripped += 1
+            continue
+        kept.append(lines[index])
+        index += 1
+    src = "\n".join(kept)
+    print("stripped previous Onda player copies: %d" % stripped)
     src, changed = apply_pairs(
         src,
         [
@@ -139,7 +156,7 @@ def patch_player():
             (PLAYER_SWAP_OLD, PLAYER_SWAP_NEW, "player surface swapped to the Onda one"),
         ],
     )
-    if changed:
+    if changed or stripped:
         PLAYER.write_text(src)
 
 
