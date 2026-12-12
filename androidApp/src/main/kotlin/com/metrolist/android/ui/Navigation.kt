@@ -1,69 +1,62 @@
 package com.metrolist.android.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaults
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
+import com.metrolist.android.ui.component.AdaptiveModalBottomSheet
+import com.metrolist.android.ui.onda.Onda
+import com.metrolist.android.ui.onda.OndaMenuTile
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.filter_library
 import com.metrolist.shared.generated.resources.home
 import com.metrolist.shared.generated.resources.listen_together
 import com.metrolist.shared.generated.resources.menu_history
 import com.metrolist.shared.generated.resources.mysterious_fourth_tab
-import com.metrolist.shared.generated.resources.recognize_nearby_music
 import com.metrolist.shared.generated.resources.search
 import com.metrolist.shared.generated.resources.settings
 import com.metrolist.shared.generated.resources.statistics
-import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
-import com.metrolist.shared.ui.haptics.HapticEvent
-import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.AdaptiveLayout
-import com.metrolist.shared.ui.navigation.AdaptiveNavigationItem
-import com.metrolist.shared.ui.navigation.AdaptiveNavigationScaffold
 import com.metrolist.shared.ui.navigation.LocalUseDesktopUi
 import com.metrolist.shared.ui.navigation.NavigationState
 import com.metrolist.shared.ui.navigation.Navigator
 import com.metrolist.shared.ui.navigation.Screen
-import com.metrolist.shared.ui.navigation.isNavigationBar
-import com.metrolist.shared.ui.navigation.visibleSidebarScreens
-import com.metrolist.shared.ui.tv.tvFocusHighlight
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Duration.Companion.milliseconds
 
 val Screen.labelRes: StringResource?
     get() =
@@ -89,6 +82,7 @@ val Screen.icon: ImageVector?
             Screen.History -> MetrolistIcons.Outlined.History
             Screen.Statistics -> MetrolistIcons.Outlined.SsidChart
             Screen.ListenTogether -> MetrolistIcons.Outlined.Group
+            Screen.Downloads -> MetrolistIcons.Outlined.Download
             else -> null
         }
 
@@ -106,6 +100,31 @@ val Screen.iconFilled: ImageVector?
             else -> null
         }
 
+/** The five Onda tabs, in the order the design shows them. */
+private enum class OndaTab(
+    val label: String,
+    val icon: ImageVector,
+    val selectedIcon: ImageVector,
+) {
+    Home("Home", MetrolistIcons.Outlined.Home, MetrolistIcons.Filled.Home),
+    Discover("Discover", MetrolistIcons.Outlined.GridView, MetrolistIcons.Filled.GridView),
+    Search("Search", MetrolistIcons.Outlined.Search, MetrolistIcons.Filled.Search),
+    Library("Library", MetrolistIcons.Outlined.LibraryMusic, MetrolistIcons.Filled.LibraryMusic),
+    More("More", MetrolistIcons.Filled.Menu, MetrolistIcons.Filled.Menu),
+}
+
+private val exploreScreen = Screen.Browse(browseId = "FEmusic_explore", title = "Discover")
+
+private fun ondaTabFor(route: Screen?): OndaTab? =
+    when (route) {
+        Screen.Home -> OndaTab.Home
+        Screen.Search -> OndaTab.Search
+        Screen.Library -> OndaTab.Library
+        is Screen.Browse -> OndaTab.Discover
+        else -> null
+    }
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MetrolistNavigationScaffold(
     navigator: Navigator,
@@ -118,193 +137,173 @@ fun MetrolistNavigationScaffold(
     modifier: Modifier = Modifier,
     floatingNavigation: Boolean = false,
     onFloatingNavigationOccupiedHeightChanged: (Dp) -> Unit = {},
-    selectedItemFocusRequester: FocusRequester = FocusRequester.Default,
-    bottomExitFocusRequester: FocusRequester = FocusRequester.Default,
-    contentFocusRequester: FocusRequester = FocusRequester.Default,
+    selectedItemFocusRequester: androidx.compose.ui.focus.FocusRequester = androidx.compose.ui.focus.FocusRequester.Default,
+    bottomExitFocusRequester: androidx.compose.ui.focus.FocusRequester = androidx.compose.ui.focus.FocusRequester.Default,
+    contentFocusRequester: androidx.compose.ui.focus.FocusRequester = androidx.compose.ui.focus.FocusRequester.Default,
     onScrollToTop: (Screen) -> Unit = {},
     content: @Composable () -> Unit,
 ) {
-    val useDesktopUi = LocalUseDesktopUi.current
     val isTv = LocalIsTv.current
-    val useFloatingNavigation = floatingNavigation && !useDesktopUi && !isTv
-    val screens =
-        if (useDesktopUi) {
-            (visibleSidebarScreens(Settings.shared.sidebarNavItems) + Screen.Search + Screen.Settings).distinct()
-        } else if (useFloatingNavigation) {
-            floatingNavigationItems()
-        } else {
-            visibleNavigationItems()
-        }
-    val layoutDirection = LocalLayoutDirection.current
-    val selectedScreen =
-        (navigationState.currentRoute.takeIf { it in screens } ?: navigationState.topLevelRoute)
-            .takeIf { it in screens } ?: screens.first()
-    val items =
-        screens.mapNotNull { screen ->
-            val label = screen.labelRes?.let { stringResource(it) } ?: return@mapNotNull null
-            val icon = screen.icon ?: screen.iconFilled ?: return@mapNotNull null
-            AdaptiveNavigationItem(
-                key = screen,
-                label = label,
-                icon = icon,
-                selectedIcon = screen.iconFilled ?: icon,
-            )
-        }
-    val hapticManager = rememberMetrolistHaptics()
-    val scope = rememberCoroutineScope()
-    var suppressSearchClick by remember { mutableStateOf(false) }
-    val recognizeNearbyMusic = stringResource(Res.string.recognize_nearby_music)
-    val usesNavigationRail = !navigationSuiteType.isNavigationBar
-    val itemFocusRequesters = remember(screens) { screens.map { FocusRequester() } }
+    val useDesktopUi = LocalUseDesktopUi.current
+    var showMenu by remember { mutableStateOf(false) }
 
-    fun searchLongPressModifier(screen: Screen): Modifier =
-        if (screen == Screen.Search && Settings.shared.voiceSearchEnabled) {
-            Modifier
-                .semantics {
-                    customActions =
-                        listOf(
-                            CustomAccessibilityAction(recognizeNearbyMusic) {
-                                hapticManager.perform(HapticEvent.LONG_PRESS)
-                                onSearchLongClick()
-                                true
-                            },
-                        )
-                }.navigationLongPress(
-                    onLongPress = {
-                        suppressSearchClick = true
-                        hapticManager.perform(HapticEvent.LONG_PRESS)
-                        onSearchLongClick()
-                    },
-                    onLongPressRelease = {
-                        scope.launch {
-                            delay(100.milliseconds)
-                            suppressSearchClick = false
+    val selected =
+        ondaTabFor(navigationState.currentRoute)
+            ?: ondaTabFor(navigationState.topLevelRoute)
+
+    Column(modifier = modifier.fillMaxSize().background(Onda.Background)) {
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            content()
+        }
+        if (!useDesktopUi && !isTv) {
+            if (navigationVisible) {
+                OndaBottomBar(
+                    selected = selected,
+                    onSelect = { tab ->
+                        when (tab) {
+                            OndaTab.Home -> navigator.navigate(Screen.Home)
+                            OndaTab.Discover -> navigator.navigate(exploreScreen)
+                            OndaTab.Search -> navigator.navigate(Screen.Search)
+                            OndaTab.Library -> navigator.navigate(Screen.Library)
+                            OndaTab.More -> showMenu = true
                         }
                     },
                 )
-        } else {
-            Modifier
-        }
-
-    AdaptiveNavigationScaffold(
-        layout = adaptiveLayout,
-        items = items,
-        selectedKey = selectedScreen,
-        onSelect = { screen ->
-            if (screen == Screen.Search && suppressSearchClick) {
-                suppressSearchClick = false
-            } else {
-                hapticManager.perform(HapticEvent.PRESS)
-                val shouldScrollToTop =
-                    navigationState.topLevelRoute == screen &&
-                        (screen == Screen.Home || screen == Screen.Library)
-                navigator.navigate(screen)
-                if (shouldScrollToTop) onScrollToTop(screen)
             }
-        },
-        modifier = modifier.background(containerColor),
-        navigationVisible = navigationVisible,
-        floatingNavigation = useFloatingNavigation,
-        onFloatingNavigationOccupiedHeightChanged = onFloatingNavigationOccupiedHeightChanged,
-        floatingSeparateKey = Screen.Search.takeIf { it in screens },
-        navigationSuiteType = navigationSuiteType,
-        navigationSuiteColors =
-            NavigationSuiteDefaults.colors(
-                navigationBarContainerColor = Color.Transparent,
-                navigationRailContainerColor = Color.Transparent,
-            ),
-        containerColor = Color.Transparent,
-        isSidebarExpanded = false,
-        isSidebarExpandable = false,
-        navigationItemVerticalArrangement = Arrangement.Center,
-        itemModifier = { screen ->
-            val index = screens.indexOf(screen)
-            searchLongPressModifier(screen)
-                .focusProperties { canFocus = navigationVisible }
-                .tvFocusHighlight(
-                    shape = RoundedCornerShape(16.dp),
-                    scale = 1.04f,
-                    bringIntoView = false,
-                ).then(
-                    if (usesNavigationRail && isTv) {
-                        Modifier.focusRequester(itemFocusRequesters[index]).focusProperties {
-                            up = itemFocusRequesters.getOrNull(index - 1) ?: FocusRequester.Cancel
-                            down = itemFocusRequesters.getOrNull(index + 1) ?: bottomExitFocusRequester
-                            left = if (layoutDirection == LayoutDirection.Ltr) FocusRequester.Cancel else contentFocusRequester
-                            right = if (layoutDirection == LayoutDirection.Ltr) contentFocusRequester else FocusRequester.Cancel
-                        }
-                    } else if (usesNavigationRail && index == screens.lastIndex) {
-                        Modifier.focusProperties { down = bottomExitFocusRequester }
-                    } else {
-                        Modifier
-                    },
-                ).then(
-                    if (usesNavigationRail && selectedScreen == screen) {
-                        Modifier.focusRequester(selectedItemFocusRequester)
-                    } else {
-                        Modifier
-                    },
-                )
-        },
-        content = { content() },
-    )
+        }
+    }
+
+    if (showMenu) {
+        OndaMenuSheet(
+            onDismiss = { showMenu = false },
+            onNavigate = { screen ->
+                showMenu = false
+                navigator.navigate(screen)
+            },
+        )
+    }
 }
 
-private fun floatingNavigationItems(): List<Screen> =
-    buildList {
-        if (Settings.shared.showBottomNavHome) add(Screen.Home)
-        if (Settings.shared.showBottomNavLibrary) add(Screen.Library)
-        if (Settings.shared.showBottomNavSearch) add(Screen.Search)
-        if (isEmpty()) add(Screen.EasterEgg)
-    }
-
-private fun visibleNavigationItems(): List<Screen> =
-    buildList {
-        if (Settings.shared.showBottomNavHome) add(Screen.Home)
-        if (Settings.shared.showBottomNavSearch) add(Screen.Search)
-        if (Settings.shared.showBottomNavLibrary) add(Screen.Library)
-        add(Screen.History)
-        add(Screen.Downloads)
-        if (isEmpty()) add(Screen.EasterEgg)
-    }
-
-private fun Modifier.navigationLongPress(
-    onLongPress: () -> Unit,
-    onLongPressRelease: () -> Unit,
-): Modifier {
-    var keyLongPressHandled = false
-    return pointerInput(onLongPress) {
-        awaitEachGesture {
-            awaitFirstDown(requireUnconsumed = false)
-            val releasedBeforeLongPress =
-                withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
-                    waitForUpOrCancellation()
-                    true
+@Composable
+private fun OndaBottomBar(
+    selected: OndaTab?,
+    onSelect: (OndaTab) -> Unit,
+) {
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .background(Onda.Background)
+                .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)),
+    ) {
+        Box(Modifier.fillMaxWidth().height(1.dp).background(Onda.Border))
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            OndaTab.entries.forEach { tab ->
+                val isSelected = tab == selected
+                val tint = if (isSelected) Onda.Accent else Onda.Muted
+                Column(
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .clickable { onSelect(tab) }
+                            .padding(vertical = 4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Icon(
+                        imageVector = if (isSelected) tab.selectedIcon else tab.icon,
+                        contentDescription = tab.label,
+                        tint = tint,
+                        modifier = Modifier.size(23.dp),
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = tab.label,
+                        color = tint,
+                        fontSize = 11.sp,
+                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                        letterSpacing = 0.1.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
-            if (releasedBeforeLongPress == null) {
-                onLongPress()
-                waitForUpOrCancellation()
-                onLongPressRelease()
             }
         }
-    }.onPreviewKeyEvent { event ->
-        val isActivationKey = event.key == Key.DirectionCenter || event.key == Key.Enter
-        if (!isActivationKey) return@onPreviewKeyEvent false
-        if (event.type == KeyEventType.KeyUp && keyLongPressHandled) {
-            keyLongPressHandled = false
-            onLongPressRelease()
-            return@onPreviewKeyEvent true
-        }
-        if (
-            event.type == KeyEventType.KeyDown &&
-            event.nativeKeyEvent.repeatCount > 0 &&
-            !keyLongPressHandled
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun OndaMenuSheet(
+    onDismiss: () -> Unit,
+    onNavigate: (Screen) -> Unit,
+) {
+    AdaptiveModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            keyLongPressHandled = true
-            onLongPress()
-            true
-        } else {
-            false
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = "Menu",
+                    color = Onda.Text,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = (-0.6).sp,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    text = "Close",
+                    color = Onda.Muted,
+                    fontSize = 14.sp,
+                    modifier = Modifier.clickable(onClick = onDismiss),
+                )
+            }
+            Spacer(Modifier.height(6.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OndaMenuTile(
+                    icon = MetrolistIcons.Outlined.GridView,
+                    label = "Browse",
+                    onClick = { onNavigate(exploreScreen) },
+                    modifier = Modifier.weight(1f),
+                )
+                OndaMenuTile(
+                    icon = MetrolistIcons.Outlined.History,
+                    label = "Recently played",
+                    onClick = { onNavigate(Screen.History) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OndaMenuTile(
+                    icon = MetrolistIcons.Outlined.FavoriteBorder,
+                    label = "Favorites",
+                    onClick = { onNavigate(Screen.Library) },
+                    modifier = Modifier.weight(1f),
+                )
+                OndaMenuTile(
+                    icon = MetrolistIcons.Outlined.Download,
+                    label = "Downloads",
+                    onClick = { onNavigate(Screen.Downloads) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OndaMenuTile(
+                    icon = MetrolistIcons.Outlined.SsidChart,
+                    label = "Listening stats",
+                    onClick = { onNavigate(Screen.Statistics) },
+                    modifier = Modifier.weight(1f),
+                )
+                OndaMenuTile(
+                    icon = MetrolistIcons.Outlined.Settings,
+                    label = "Settings",
+                    onClick = { onNavigate(Screen.Settings) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
     }
 }
