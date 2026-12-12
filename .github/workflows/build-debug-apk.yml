@@ -55,7 +55,12 @@ jobs:
       - name: Record the compiler errors when the build fails
         if: failure()
         run: |
-          grep -E "^e: |^w: |error:|What went wrong|FAILURE:|Conflicting|Unresolved" gradle-build.log | head -60 > ci-last-error.txt || true
+          {
+            echo "== matches =="
+            grep -E "^e: |error:|What went wrong|FAILURE:|Conflicting|Unresolved|Execution failed|Caused by|OutOfMemory|Could not resolve|duplicate" gradle-build.log | head -60
+            echo "== last 150 lines =="
+            tail -150 gradle-build.log
+          } > ci-last-error.txt 2>&1 || true
           if [ -s ci-last-error.txt ]; then
             git config user.name "metrolist-ci"
             git config user.email "ci@users.noreply.github.com"
