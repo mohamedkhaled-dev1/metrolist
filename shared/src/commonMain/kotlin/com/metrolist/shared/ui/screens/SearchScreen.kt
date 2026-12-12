@@ -500,10 +500,29 @@ fun SearchBar(
             modifier =
                 Modifier
                     .width(maxWidth)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp))
-                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), RoundedCornerShape(16.dp)),
+                    .background(Color(0xFF121215), RoundedCornerShape(14.dp))
+                    .border(1.dp, Color(0xFF232325), RoundedCornerShape(14.dp)),
         ) {
             Column(modifier = Modifier.padding(vertical = 4.dp)) {
+                // ONDA_CHROME_PATCH: the recent searches list carries the reference header.
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = "Recent Searches",
+                        color = Color.White,
+                        fontSize = 15.sp,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        text = "Clear history",
+                        color = Color(0xFFA0A0A6),
+                        fontSize = 13.sp,
+                        modifier = Modifier.clickable { history.forEach { onRemoveHistoryItem(it) } }.padding(horizontal = 8.dp, vertical = 6.dp),
+                    )
+                }
                 history.forEach { historyItem ->
                     Row(
                         modifier =
@@ -520,12 +539,12 @@ fun SearchBar(
                             MetrolistIcons.Outlined.History,
                             contentDescription = null,
                             modifier = Modifier.size(20.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = Color(0xFFA0A0A6),
                         )
                         Text(
                             text = historyItem,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
+                            color = Color.White,
                             modifier = Modifier.weight(1f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -539,7 +558,7 @@ fun SearchBar(
                                 MetrolistIcons.Default.Close,
                                 contentDescription = stringResource(Res.string.remove_recent_search_action),
                                 modifier = Modifier.size(16.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                tint = Color(0xFFA0A0A6),
                             )
                         }
                     }
