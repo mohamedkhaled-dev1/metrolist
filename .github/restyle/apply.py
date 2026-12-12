@@ -56,6 +56,10 @@ UPDATE_NEW = """        // ONDA_CHROME_PATCH: the debug build never advertises o
             false && when (val state = appUpdateState) {"""
 
 
+PLAYER_BG_OLD = "    val playerBackground = Settings.shared.playerBackgroundStyle"
+PLAYER_BG_NEW = """    // ONDA_CHROME_PATCH: blurred, darkened artwork backdrop, as the reference shows.
+    val playerBackground = PlayerBackgroundStyle.BLURRED_ARTWORK"""
+
 PLAYER_OLD = "    val playerType = Settings.shared.playerType"
 PLAYER_NEW = """    // ONDA_CHROME_PATCH: the Onda transport is the one the player renders.
     val playerType = PlayerType.VINTAGE"""
@@ -90,10 +94,16 @@ def main() -> int:
     if PLAYER.exists():
         psrc = PLAYER.read_text()
         if PLAYER_OLD in psrc:
-            PLAYER.write_text(psrc.replace(PLAYER_OLD, PLAYER_NEW, 1))
+            psrc = psrc.replace(PLAYER_OLD, PLAYER_NEW, 1)
             print("pinned the player to the Onda transport")
         else:
-            print("player anchor not found; leaving the player alone")
+            print("player transport anchor not found")
+        if PLAYER_BG_OLD in psrc:
+            psrc = psrc.replace(PLAYER_BG_OLD, PLAYER_BG_NEW, 1)
+            print("pinned the player backdrop to blurred artwork")
+        else:
+            print("player backdrop anchor not found")
+        PLAYER.write_text(psrc)
     return 0
 
 
