@@ -4,6 +4,7 @@
 Runs in the build and render workflows before Gradle. Idempotent: every patched file carries an
 ONDA_CHROME_PATCH marker or the change is already present, so a second run is a no-op.
 """
+import re
 import sys
 from pathlib import Path
 
@@ -122,9 +123,12 @@ def patch_player():
         print("PlayerScreen.kt missing")
         return
     src = PLAYER.read_text()
-    # Collapse any previously applied copies so the swap is applied exactly once.
-    while PLAYER_SWAP_NEW in src:
-        src = src.replace(PLAYER_SWAP_NEW, PLAYER_SWAP_OLD, 1)
+    # Strip every previously inserted copy of the swap, so it is applied exactly once.
+    marker = re.compile(
+        r"\n    // ONDA_CHROME_PATCH: the visible player is the Onda surface\.[\s\S]*?\n    return\n"
+    )
+    while marker.search(src):
+        src = marker.sub("\n", src, count=1)
     src, changed = apply_pairs(
         src,
         [
