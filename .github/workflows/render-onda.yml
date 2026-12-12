@@ -37,7 +37,10 @@ jobs:
         if: always()
         run: |
           mkdir -p ci-renders
-          find androidApp/build/onda-renders -name '*.png' -exec cp {} ci-renders/ \; 2>/dev/null || true
+          echo "searching for renders"
+          find . -path ./ci-renders -prune -o -name '*.png' -path '*onda-renders*' -print 2>/dev/null || true
+          find . -path ./ci-renders -prune -o -name '*.png' -path '*onda-renders*' -exec cp {} ci-renders/ \; 2>/dev/null || true
+          echo "--- collected ---"
           ls -la ci-renders
 
       - name: Commit the renders so the agent can read them
