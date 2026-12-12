@@ -332,7 +332,7 @@ fun SongListItem(
             Box(
                 modifier =
                     Modifier
-                        .squareArtworkSlot(if (numberedArtwork) 36.dp else 48.dp, if (isCurrent) 1f else song.previewAspectRatio)
+                        .squareArtworkSlot(if (numberedArtwork) 36.dp else 56.dp, if (isCurrent) 1f else song.previewAspectRatio)
                         .graphicsLayer { rotationZ = artworkRotation }
                         .clip(artworkShape)
                         .background(MaterialTheme.colorScheme.secondaryContainer),
@@ -362,7 +362,7 @@ fun SongListItem(
                 isExplicit = isDesktop && effectiveSong.isExplicit,
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
-                color = contentColor,
+                color = if (isCurrent) Color(0xFFF56B3B) else contentColor,
                 maxLines = if (!effectiveSong.isPodcast && Settings.shared.multilineSongTitles) 3 else 1,
             )
 
