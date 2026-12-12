@@ -129,11 +129,43 @@ def patch_player():
             (PLAYER_BG_OLD, PLAYER_BG_NEW, "blurred artwork backdrop"),
             (TITLE_OLD, TITLE_NEW, "centred title animation"),
             (TITLE_COL_OLD, TITLE_COL_NEW, "centred title column"),
+            (PLAYER_SWAP_OLD, PLAYER_SWAP_NEW, "player surface swapped to the Onda one"),
         ],
     )
     if changed:
         PLAYER.write_text(src)
 
+
+PLAYER_SWAP_OLD = """    val isPlaying =
+        uiState.isPlaying ||
+            (wantsPlayback && !castState.isConnected && (isPlaybackLoading || playbackResource == null))"""
+
+PLAYER_SWAP_NEW = """    val isPlaying =
+        uiState.isPlaying ||
+            (wantsPlayback && !castState.isConnected && (isPlaybackLoading || playbackResource == null))
+
+    // ONDA_CHROME_PATCH: the visible player is the Onda surface.
+    val ondaPosition by viewModel.currentPosition.collectAsState()
+    OndaPlayerSurface(
+        state =
+            OndaPlayerState(
+                title = currentSong?.title ?: "",
+                artist = currentSong?.artists?.joinToString(", ") { it.name } ?: "",
+                isPlaying = isPlaying,
+                isFavorite = isLiked,
+                progress = if (duration > 0L) ondaPosition.toFloat() / duration.toFloat() else 0f,
+                positionText = ondaTimeText(ondaPosition),
+                durationText = ondaTimeText(duration),
+            ),
+        onBack = onClose,
+        onPlayPause = { viewModel.togglePlayPause() },
+        onPrevious = { viewModel.previous() },
+        onNext = { viewModel.next() },
+        onSeek = { fraction -> viewModel.seekTo(fraction, duration, currentSong?.id) },
+        onFavorite = { toggleDisplayedLike() },
+        modifier = modifier,
+    )
+    return"""
 
 GRADLE_TESTOPTS_ANCHOR = "    ndkVersion = libs.versions.androidNdk.get()"
 GRADLE_TESTOPTS = """    ndkVersion = libs.versions.androidNdk.get()
