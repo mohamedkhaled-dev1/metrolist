@@ -1007,6 +1007,7 @@ private fun MiniPlayerContent(
     } else {
         VintageMiniPlayerContent(
             modifier = modifier,
+            progress = progress,
             metadataModifier = metadataModifier,
             currentSong = currentSong,
             isLive = isLive,
@@ -1157,20 +1158,22 @@ private fun VintageMiniPlayerContent(
     isMuted: Boolean,
     videoPlayer: androidx.media3.common.Player?,
     showVideo: Boolean,
+    progress: () -> Float = { 0f },
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier =
             modifier
                 .fillMaxSize()
-                .padding(horizontal = 10.dp),
+                .ondaMiniProgress(progress)
+                .padding(horizontal = 14.dp),
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier =
                 Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(8.dp)),
+                    .size(56.dp)
+                    .clip(RoundedCornerShape(6.dp)),
         ) {
             if (showVideo) {
                 MusicVideoSurface(
@@ -1267,8 +1270,8 @@ private fun VintageMiniPlayerContent(
             enabled = canSkipNext,
             colors =
                 IconButtonDefaults.iconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    containerColor = Color.Transparent,
+                    contentColor = Color.White,
                 ),
             modifier = Modifier.testTag("mini_player_skip_next").tvFocusHighlight(CircleShape, scale = 1f),
             shapes = IconButtonDefaults.shapes(),
@@ -1404,3 +1407,16 @@ private fun PlayButtonWithProgress(
         }
     }
 }
+
+private val OndaMiniAccent = Color(0xFFF56B3B)
+private val OndaMiniTrack = Color(0xFF232325)
+
+private fun Modifier.ondaMiniProgress(progress: () -> Float): Modifier =
+    drawBehind {
+        val fraction = progress().coerceIn(0f, 1f)
+        val barHeight = 2.dp.toPx()
+        drawRect(color = OndaMiniTrack, size = Size(size.width, barHeight))
+        if (fraction > 0f) {
+            drawRect(color = OndaMiniAccent, size = Size(size.width * fraction, barHeight))
+        }
+    }
