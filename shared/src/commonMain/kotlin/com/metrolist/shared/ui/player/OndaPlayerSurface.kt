@@ -224,7 +224,7 @@ fun OndaPlayerSurface(
                     modifier = Modifier.size(24.dp).clickable(onClick = onShuffle),
                 )
                 Icon(
-                    imageVector = MetrolistIcons.Filled.SkipPrevious,
+                    imageVector = MetrolistIcons.Rounded.SkipPrevious,
                     contentDescription = null,
                     tint = Color.White,
                     modifier = Modifier.size(30.dp).clickable(onClick = onPrevious),
@@ -246,7 +246,7 @@ fun OndaPlayerSurface(
                     )
                 }
                 Icon(
-                    imageVector = MetrolistIcons.Filled.SkipNext,
+                    imageVector = MetrolistIcons.Rounded.SkipNext,
                     contentDescription = null,
                     tint = Color.White,
                     modifier = Modifier.size(30.dp).clickable(onClick = onNext),
