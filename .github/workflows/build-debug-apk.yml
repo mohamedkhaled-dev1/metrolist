@@ -33,6 +33,11 @@ jobs:
           base64 -d .github/debug-keystore.b64 > "$HOME/.android/debug.keystore"
           keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android | tail -3
 
+      # The Onda chrome touches MetrolistApp.kt, which is too large to edit in the web editor,
+      # so the change is applied here from a script that lives in the repo.
+      - name: Apply the Onda chrome patch
+        run: python3 .github/restyle/apply.py
+
       - name: Build debug APK
         env:
           BUILD_NUMBER: ${{ github.run_number }}
@@ -104,6 +109,21 @@ jobs:
           gh release upload debug-latest "/tmp/$APK_NAME" --clobber
           gh release edit debug-latest --notes "Build ${GITHUB_RUN_NUMBER} - ${VERSION_NAME} (versionCode ${VERSION_CODE})
           sha256: ${BUILT_SHA}" --latest
+
+      - name: Commit the applied chrome patch back to main
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "metrolist-build"
+          git config user.email "metrolist-build@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "Onda chrome: top bar wordmark (applied by build ${GITHUB_RUN_NUMBER})"
+            git push || echo "push skipped"
+          fi
 
       - name: Prove the published asset matches this build
         env:
