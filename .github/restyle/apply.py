@@ -175,7 +175,7 @@ PLAYER_SWAP_NEW = """    val isPlaying =
             OndaPlayerState(
                 title = currentSong?.title ?: "",
                 artist = currentSong?.artists?.joinToString(", ") { it.name } ?: "",
-                album = currentSong?.album?.title,
+                album = currentSong?.album,
                 isPlaying = isPlaying,
                 isFavorite = isLiked,
                 progress = if (duration > 0L) ondaPosition.toFloat() / duration.toFloat() else 0f,
