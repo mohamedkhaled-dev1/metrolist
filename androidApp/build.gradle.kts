@@ -254,6 +254,13 @@ android {
     }
     ndkVersion = libs.versions.androidNdk.get()
 
+    // Robolectric needs the merged manifest and resources to host the render tests.
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+        }
+    }
+
     bundle {
         language {
             enableSplit = false
@@ -504,6 +511,11 @@ dependencies {
     testImplementation(libs.robolectric)
     testImplementation(libs.multiplatform.settings.test)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.26.0")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.26.0")
+    testImplementation("androidx.compose.ui:ui-test-junit4:1.14.0-alpha02")
+    testImplementation("androidx.compose.ui:ui-test-manifest:1.14.0-alpha02")
+    debugImplementation("androidx.compose.ui:ui-test-manifest:1.14.0-alpha02")
 
     coreLibraryDesugaring(libs.desugaring)
 }

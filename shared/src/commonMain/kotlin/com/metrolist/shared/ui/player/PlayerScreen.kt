@@ -924,6 +924,31 @@ fun PlayerScreen(
     val isPlaying =
         uiState.isPlaying ||
             (wantsPlayback && !castState.isConnected && (isPlaybackLoading || playbackResource == null))
+
+    // ONDA_CHROME_PATCH: the visible player is the Onda surface.
+    val ondaPosition by viewModel.currentPosition.collectAsState()
+    OndaPlayerSurface(
+        state =
+            OndaPlayerState(
+                title = currentSong?.title ?: "",
+                artist = currentSong?.artists?.joinToString(", ") { it.name } ?: "",
+                isPlaying = isPlaying,
+                isFavorite = isLiked,
+                progress = if (duration > 0L) ondaPosition.toFloat() / duration.toFloat() else 0f,
+                positionText = ondaTimeText(ondaPosition),
+                durationText = ondaTimeText(duration),
+            ),
+        onBack = onClose,
+        onPlayPause = { viewModel.togglePlayPause() },
+        onPrevious = { viewModel.previous() },
+        onNext = { viewModel.next() },
+        onSeek = { fraction -> viewModel.seekTo(fraction, duration, currentSong?.id) },
+        onFavorite = { toggleDisplayedLike() },
+        onShuffle = {},
+        onRepeat = {},
+        modifier = modifier,
+    )
+    return
     var showDeviceConnectSheet by remember { mutableStateOf(false) }
     val openCastDialog = platform.rememberCastDialogLauncher { showDeviceConnectSheet = true }
     val isVideoModeActive by playerConnection?.isVideoModeActive?.collectWhilePlayerActive(isPlayerContentVisible && isScreenVisible)
