@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Applies the Onda chrome patch to files that are too large to edit comfortably in the GitHub web editor.
 
-Runs in the build workflow before Gradle. Idempotent: every patched file carries ONDA_CHROME_PATCH
-or an equivalent marker, so a second run (or a checkout that already has the change) is a no-op.
+Runs in the build and render workflows before Gradle. Idempotent: every patched file carries an
+ONDA_CHROME_PATCH marker or the change is already present, so a second run is a no-op.
 """
 import sys
 from pathlib import Path
@@ -14,7 +14,6 @@ GRADLE = ROOT / "androidApp/build.gradle.kts"
 
 MARK = "ONDA_CHROME_PATCH"
 
-# --- top bar wordmark -------------------------------------------------------------------------
 OLD = '''    Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = title,
@@ -57,7 +56,6 @@ UPDATE_NEW = """        // ONDA_CHROME_PATCH: the debug build never advertises o
         val hasPendingUpdate: Boolean =
             false && when (val state = appUpdateState) {"""
 
-# --- player ----------------------------------------------------------------------------------
 PLAYER_OLD = "    val playerType = Settings.shared.playerType"
 PLAYER_NEW = """    // ONDA_CHROME_PATCH: the Onda transport is the one the player renders.
     val playerType = PlayerType.VINTAGE"""
@@ -81,18 +79,17 @@ TITLE_COL_NEW = """                                        Column(
                                             horizontalAlignment = Alignment.CenterHorizontally,
                                         ) {"""
 
-# --- gradle: JVM screenshot renderer ----------------------------------------------------------
 GRADLE_ANCHOR = "    testImplementation(libs.kotlinx.coroutines.test)"
-GRADLE_ADD = (
-    "    testImplementation(libs.kotlinx.coroutines.test)\n"
-    '    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.26.0")\n'
-    '    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.26.0")\n'
-    '    testImplementation("androidx.compose.ui:ui-test-junit4:1.14.0-alpha02")\n'
-    '    debugImplementation("androidx.compose.ui:ui-test-manifest:1.14.0-alpha02")'
-)
+GRADLE_LINES = [
+    '    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.26.0")',
+    '    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.26.0")',
+    '    testImplementation("androidx.compose.ui:ui-test-junit4:1.14.0-alpha02")',
+    '    testImplementation("androidx.compose.ui:ui-test-manifest:1.14.0-alpha02")',
+    '    debugImplementation("androidx.compose.ui:ui-test-manifest:1.14.0-alpha02")',
+]
 
 
-def apply_pairs(src: str, pairs) -> tuple:
+def apply_pairs(src, pairs):
     changed = False
     for old, new, label in pairs:
         if old in src:
@@ -104,7 +101,7 @@ def apply_pairs(src: str, pairs) -> tuple:
     return src, changed
 
 
-def patch_app() -> None:
+def patch_app():
     if not APP.exists():
         print("MetrolistApp.kt missing")
         return
@@ -120,7 +117,7 @@ def patch_app() -> None:
         APP.write_text(src)
 
 
-def patch_player() -> None:
+def patch_player():
     if not PLAYER.exists():
         print("PlayerScreen.kt missing")
         return
@@ -138,22 +135,24 @@ def patch_player() -> None:
         PLAYER.write_text(src)
 
 
-def patch_gradle() -> None:
+def patch_gradle():
     if not GRADLE.exists():
         print("gradle file missing")
         return
     src = GRADLE.read_text()
-    if "roborazzi" in src:
+    missing = [line for line in GRADLE_LINES if line.strip() not in src]
+    if not missing:
         print("gradle already has the renderer")
         return
     if GRADLE_ANCHOR not in src:
         print("gradle anchor not found")
         return
-    GRADLE.write_text(src.replace(GRADLE_ANCHOR, GRADLE_ADD, 1))
-    print("added the screenshot renderer dependencies")
+    src = src.replace(GRADLE_ANCHOR, GRADLE_ANCHOR + "\n" + "\n".join(missing), 1)
+    GRADLE.write_text(src)
+    print("added " + str(len(missing)) + " renderer dependency line(s)")
 
 
-def main() -> int:
+def main():
     patch_app()
     patch_player()
     patch_gradle()
