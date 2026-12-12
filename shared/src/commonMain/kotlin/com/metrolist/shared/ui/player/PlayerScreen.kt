@@ -2606,6 +2606,7 @@ fun PlayerScreen(
                                         Column(
                                             modifier = Modifier.weight(1f),
                                             verticalArrangement = Arrangement.spacedBy(4.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally,
                                         ) {
                                             val titleEffectsSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
                                             AnimatedContent(
@@ -2615,7 +2616,7 @@ fun PlayerScreen(
                                                     (fadeIn(titleEffectsSpec) togetherWith fadeOut(titleEffectsSpec))
                                                         .using(SizeTransform(clip = false))
                                                 },
-                                                contentAlignment = Alignment.CenterStart,
+                                                contentAlignment = Alignment.Center,
                                                 label = "titleAnimation",
                                                 modifier =
                                                     if (usesFullscreenThumbnail) {
