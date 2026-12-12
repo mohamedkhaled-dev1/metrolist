@@ -9,6 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 APP = ROOT / "androidApp/src/main/kotlin/com/metrolist/android/ui/MetrolistApp.kt"
+PLAYER = ROOT / "shared/src/commonMain/kotlin/com/metrolist/shared/ui/player/PlayerScreen.kt"
 MARK = "ONDA_CHROME_PATCH"
 
 OLD = '''    Row(verticalAlignment = Alignment.CenterVertically) {
@@ -55,6 +56,11 @@ UPDATE_NEW = """        // ONDA_CHROME_PATCH: the debug build never advertises o
             false && when (val state = appUpdateState) {"""
 
 
+PLAYER_OLD = "    val playerType = Settings.shared.playerType"
+PLAYER_NEW = """    // ONDA_CHROME_PATCH: the Onda transport is the one the player renders.
+    val playerType = PlayerType.VINTAGE"""
+
+
 def main() -> int:
     if not APP.exists():
         print(f"missing {APP}")
@@ -77,11 +83,17 @@ def main() -> int:
         src = src.replace(UPDATE_OLD, UPDATE_NEW, 1)
         changed = True
         print("patched the update badge off")
-    if not changed:
-        print("nothing to patch")
-        return 0
-    APP.write_text(src)
-    print("wrote the Onda chrome patch into MetrolistApp.kt")
+    if changed:
+        APP.write_text(src)
+        print("wrote the Onda chrome patch into MetrolistApp.kt")
+
+    if PLAYER.exists():
+        psrc = PLAYER.read_text()
+        if PLAYER_OLD in psrc:
+            PLAYER.write_text(psrc.replace(PLAYER_OLD, PLAYER_NEW, 1))
+            print("pinned the player to the Onda transport")
+        else:
+            print("player anchor not found; leaving the player alone")
     return 0
 
 
