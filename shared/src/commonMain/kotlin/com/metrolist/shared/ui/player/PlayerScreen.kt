@@ -937,7 +937,16 @@ fun PlayerScreen(
                 progress = if (duration > 0L) ondaPosition.toFloat() / duration.toFloat() else 0f,
                 positionText = ondaTimeText(ondaPosition),
                 durationText = ondaTimeText(duration),
+                queue =
+                    uiState.queueItems.mapIndexed { index, item ->
+                        OndaQueueRow(
+                            title = item.title,
+                            artist = item.artists,
+                            isCurrent = index == uiState.currentQueueIndex,
+                        )
+                    },
             ),
+        onShowLyrics = { viewModel.setLyricsVisible(true) },
         onBack = onClose,
         onPlayPause = { viewModel.togglePlayPause() },
         onPrevious = { viewModel.previous() },
@@ -949,6 +958,7 @@ fun PlayerScreen(
         modifier = modifier,
     )
     return
+
     var showDeviceConnectSheet by remember { mutableStateOf(false) }
     val openCastDialog = platform.rememberCastDialogLauncher { showDeviceConnectSheet = true }
     val isVideoModeActive by playerConnection?.isVideoModeActive?.collectWhilePlayerActive(isPlayerContentVisible && isScreenVisible)
