@@ -190,6 +190,8 @@ fun VintagePlayerControls(
                         ),
                 enabled = enabled,
                 interactionSource = interactionSource,
+                // Onda: the primary transport control is a white circle with a dark glyph.
+                colors = IconButtonDefaults.iconButtonColors(containerColor = Color.White, contentColor = Color.Black),
                 shapes = IconButtonDefaults.shapes(),
             ) {
                 if (isLoading && showLoadingIndicator) {
@@ -207,7 +209,7 @@ fun VintagePlayerControls(
                         imageVector = if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
                         contentDescription = if (isPlaying) text.pause else text.play,
                         modifier = Modifier.size((playIconSize + 8.dp).coerceAtMost(playButtonSize)),
-                        tint = sideButtonColor,
+                        tint = Color.Black,
                     )
                 }
             }
