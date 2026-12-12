@@ -278,9 +278,9 @@ fun SongListItem(
                 .fillMaxWidth()
                 .heightIn(min = 56.dp)
                 .alpha(if (enabled) 1f else 0.38f)
-                .clip(if (isCurrent) CircleShape else gridCellShape())
-                .background(colors.container)
-                .focusOutline(if (isCurrent) CircleShape else gridCellShape())
+                .clip(RoundedCornerShape(12.dp))
+                .background(if (isCurrent) Color(0xFF18181C) else Color.Transparent)
+                .focusOutline(RoundedCornerShape(12.dp))
                 .currentSongSemantics(isCurrent, isPlaying)
                 .combinedClickable(
                     onClick = {
@@ -292,7 +292,7 @@ fun SongListItem(
                     },
                     onLongClick = if (longClickEnabled) onLongClick ?: onShowMenu else null,
                 ).onSecondaryClick(onShowMenu)
-                .padding(horizontal = 8.dp, vertical = 8.dp),
+                .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         leadingContent?.let {
