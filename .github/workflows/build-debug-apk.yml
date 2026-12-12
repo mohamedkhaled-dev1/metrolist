@@ -47,9 +47,22 @@ jobs:
           echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
           echo "VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
           echo "APK_NAME=metrolist-debug-b${BUILD_NUMBER}.apk" >> "$GITHUB_ENV"
+          set -o pipefail
           ./gradlew :androidApp:assembleDebug --no-daemon --max-workers=4 \
             "-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
-            -PversionCodeOverride="$VERSION_CODE" -PappVersion="$VERSION_NAME"
+            -PversionCodeOverride="$VERSION_CODE" -PappVersion="$VERSION_NAME" 2>&1 | tee gradle-build.log
+
+      - name: Record the compiler errors when the build fails
+        if: failure()
+        run: |
+          grep -E "^e: |^w: |error:|What went wrong|FAILURE:|Conflicting|Unresolved" gradle-build.log | head -60 > ci-last-error.txt || true
+          if [ -s ci-last-error.txt ]; then
+            git config user.name "metrolist-ci"
+            git config user.email "ci@users.noreply.github.com"
+            git add -f ci-last-error.txt
+            git commit -m "ci: compiler errors from build ${GITHUB_RUN_NUMBER}"
+            git push
+          fi
 
       - name: Verify the APK signature
         run: |
