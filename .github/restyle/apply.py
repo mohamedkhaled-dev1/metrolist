@@ -184,7 +184,7 @@ PLAYER_SWAP_NEW = """    val isPlaying =
                     uiState.queueItems.mapIndexed { index, item ->
                         OndaQueueRow(
                             title = item.title,
-                            artist = item.artists.joinToString(", ") { it.name },
+                            artist = item.artists,
                             isCurrent = index == uiState.currentQueueIndex,
                         )
                     },
