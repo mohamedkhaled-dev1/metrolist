@@ -1,0 +1,55 @@
+name: Render Onda screens
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up JDK 25 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Android SDK command-line tools
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
+
+      - name: Apply the Onda chrome patch
+        run: python3 .github/restyle/apply.py
+
+      - name: Render the Onda screens on the JVM
+        run: |
+          ./gradlew :androidApp:testDebugUnitTest --tests "*OndaRenderTest*" --no-daemon --max-workers=4 \
+            "-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
+
+      - name: Collect the renders
+        if: always()
+        run: |
+          mkdir -p ci-renders
+          find androidApp/build/onda-renders -name '*.png' -exec cp {} ci-renders/ \; 2>/dev/null || true
+          ls -la ci-renders
+
+      - name: Commit the renders so the agent can read them
+        if: always()
+        continue-on-error: true
+        run: |
+          git config user.name "metrolist-build"
+          git config user.email "metrolist-build@users.noreply.github.com"
+          git add ci-renders
+          if git diff --cached --quiet; then
+            echo "no new renders"
+          else
+            git commit -m "Onda renders from run ${GITHUB_RUN_NUMBER}"
+            git push || echo "push skipped"
+          fi
