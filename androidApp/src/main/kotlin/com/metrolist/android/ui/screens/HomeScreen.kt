@@ -349,7 +349,14 @@ fun HomeScreen(
                             OndaGreeting()
                         }
                         item(key = "onda_hero") {
-                            val hero = uiState.quickPicks.firstOrNull() ?: uiState.trending.firstOrNull()
+                            val hero =
+                                uiState.quickPicks.firstOrNull()
+                                    ?: uiState.trending.firstOrNull()
+                                    ?: uiState.data
+                                        ?.asSequence()
+                                        ?.flatMap { it.items.asSequence() }
+                                        ?.filterIsInstance<SongItem>()
+                                        ?.firstOrNull()
                             if (hero != null) {
                                 OndaHeroCard(
                                     overline = "Featured release",
@@ -366,7 +373,15 @@ fun HomeScreen(
                                 )
                             }
                         }
-                        val ondaContinue = (uiState.quickPicks.ifEmpty { uiState.trending }).take(4)
+                        val ondaContinue =
+                            (uiState.quickPicks.ifEmpty { uiState.trending }).ifEmpty {
+                                uiState.data
+                                    ?.asSequence()
+                                    ?.flatMap { it.items.asSequence() }
+                                    ?.filterIsInstance<SongItem>()
+                                    ?.toList()
+                                    .orEmpty()
+                            }.take(4)
                         if (ondaContinue.isNotEmpty()) {
                             item(key = "onda_continue") {
                                 Column(Modifier.fillMaxWidth()) {
