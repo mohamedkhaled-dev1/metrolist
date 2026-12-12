@@ -135,11 +135,26 @@ def patch_player():
         PLAYER.write_text(src)
 
 
+GRADLE_TESTOPTS_ANCHOR = "    ndkVersion = libs.versions.androidNdk.get()"
+GRADLE_TESTOPTS = """    ndkVersion = libs.versions.androidNdk.get()
+
+    // Robolectric needs the merged manifest and resources to host the render tests.
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+        }
+    }"""
+
+
 def patch_gradle():
     if not GRADLE.exists():
         print("gradle file missing")
         return
     src = GRADLE.read_text()
+    if "isIncludeAndroidResources" not in src and GRADLE_TESTOPTS_ANCHOR in src:
+        src = src.replace(GRADLE_TESTOPTS_ANCHOR, GRADLE_TESTOPTS, 1)
+        GRADLE.write_text(src)
+        print("enabled android resources for unit tests")
     missing = [line for line in GRADLE_LINES if line.strip() not in src]
     if not missing:
         print("gradle already has the renderer")
