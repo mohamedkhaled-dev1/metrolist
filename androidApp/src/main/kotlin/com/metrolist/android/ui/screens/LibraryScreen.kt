@@ -24,6 +24,8 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -102,6 +104,9 @@ import com.metrolist.android.ui.utils.playSong
 import com.metrolist.android.utils.startActivitySafely
 import com.metrolist.android.viewmodels.LibraryViewModel
 import com.metrolist.android.viewmodels.loadOrderedCachedSongs
+import com.metrolist.android.ui.onda.OndaPageTitle
+import com.metrolist.android.ui.onda.OndaStatGrid
+import com.metrolist.android.ui.onda.OndaSubtitle
 import com.metrolist.shared.api.playlistSongs
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.toSongItem
@@ -524,12 +529,22 @@ fun LibraryScreen(
                     )
                 }
             } else {
-                LibraryContent(
+                Column(Modifier.fillMaxSize()) {
+                    OndaLibraryHeader(
+                        songs = uiState.items.size,
+                        albums = uiState.albums.size,
+                        playlists = autoPlaylists.size,
+                        downloads = uiState.downloadedSongs.size,
+                        topPadding = topPadding,
+                    )
+                    LibraryContent(
                     presentation = viewModel.shared.presentation,
                     text = libraryContentText(),
                     items = uiState.items,
                     albumItems = uiState.albums,
                     downloadedItems = uiState.downloadedSongs,
+                    downloadedAlbums = uiState.downloadedAlbums,
+                    downloadedAlbumSongIds = uiState.downloadedAlbumSongIds,
                     autoPlaylists = autoPlaylists,
                     hiddenItemKeys = hiddenItemKeys,
                     isLoading = uiState.isLoading,
@@ -538,7 +553,7 @@ fun LibraryScreen(
                     isGridView = isGridView,
                     selectedFilter = lastRegularLibraryFilter,
                     manualOrder = manualOrder,
-                    topPadding = topPadding,
+                    topPadding = 0.dp,
                     onFilterChange = onFilterChange,
                     onGridViewChange = {
                         Settings.shared.setLibraryGridView(regularGridFilter, it)
@@ -614,7 +629,9 @@ fun LibraryScreen(
                     bottomPadding = miniPlayerInset,
                     extraBottomPadding = 0.dp,
                     scrollState = activeLibraryGridState,
+                    modifier = Modifier.weight(1f),
                 )
+                }
             }
         }
     }
@@ -1062,4 +1079,30 @@ private fun PlaylistNameDialog(
             }
         },
     )
+}
+
+@Composable
+private fun OndaLibraryHeader(
+    songs: Int,
+    albums: Int,
+    playlists: Int,
+    downloads: Int,
+    topPadding: Dp,
+) {
+    Column(Modifier.fillMaxWidth().padding(top = topPadding)) {
+        OndaPageTitle(text = "Your Library", modifier = Modifier.padding(top = 6.dp))
+        Spacer(Modifier.height(6.dp))
+        OndaSubtitle(text = "Saved on this device")
+        Spacer(Modifier.height(18.dp))
+        OndaStatGrid(
+            stats =
+                listOf(
+                    songs.toString() to "Songs",
+                    albums.toString() to "Albums",
+                    playlists.toString() to "Playlists",
+                    downloads.toString() to "Downloads",
+                ),
+        )
+        Spacer(Modifier.height(10.dp))
+    }
 }
