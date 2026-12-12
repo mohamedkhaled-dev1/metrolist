@@ -310,6 +310,48 @@ def patch_search():
         SEARCH.write_text(src)
 
 
+SEARCH_RECENT_PAIRS = [
+    (
+        ".background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp))\n                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), RoundedCornerShape(16.dp)),",
+        ".background(Color(0xFF121215), RoundedCornerShape(14.dp))\n                    .border(1.dp, Color(0xFF232325), RoundedCornerShape(14.dp)),",
+    ),
+    (
+        "            Column(modifier = Modifier.padding(vertical = 4.dp)) {\n                history.forEach { historyItem ->",
+        "            Column(modifier = Modifier.padding(vertical = 4.dp)) {\n                // ONDA_CHROME_PATCH: the recent searches list carries the reference header.\n                Row(\n                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 2.dp),\n                    verticalAlignment = Alignment.CenterVertically,\n                ) {\n                    Text(\n                        text = \"Recent Searches\",\n                        color = Color.White,\n                        fontSize = 15.sp,\n                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,\n                        modifier = Modifier.weight(1f),\n                    )\n                    Text(\n                        text = \"Clear history\",\n                        color = Color(0xFFA0A0A6),\n                        fontSize = 13.sp,\n                        modifier = Modifier.clickable { history.forEach { onRemoveHistoryItem(it) } }.padding(horizontal = 8.dp, vertical = 6.dp),\n                    )\n                }\n                history.forEach { historyItem ->",
+    ),
+    (
+        "                            color = MaterialTheme.colorScheme.onSurface,\n                            modifier = Modifier.weight(1f),",
+        "                            color = Color.White,\n                            modifier = Modifier.weight(1f),",
+    ),
+    (
+        "                            modifier = Modifier.size(20.dp),\n                            tint = MaterialTheme.colorScheme.onSurfaceVariant,",
+        "                            modifier = Modifier.size(20.dp),\n                            tint = Color(0xFFA0A0A6),",
+    ),
+    (
+        "                                modifier = Modifier.size(16.dp),\n                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),",
+        "                                modifier = Modifier.size(16.dp),\n                                tint = Color(0xFFA0A0A6),",
+    ),
+]
+
+
+def patch_search_recent():
+    if not SEARCH.exists():
+        print("SearchScreen.kt missing")
+        return
+    src = SEARCH.read_text()
+    changed = False
+    for old, new in SEARCH_RECENT_PAIRS:
+        label = old.strip().splitlines()[0][:46]
+        if old in src:
+            src = src.replace(old, new, 1)
+            changed = True
+            print("recent searches patched: " + label)
+        else:
+            print("recent searches anchor missing: " + label)
+    if changed:
+        SEARCH.write_text(src)
+
+
 def patch_gradle():
     if not GRADLE.exists():
         print("gradle file missing")
@@ -336,6 +378,7 @@ def main():
     patch_player()
     patch_miniplayer()
     patch_search()
+    patch_search_recent()
     patch_gradle()
     return 0
 
