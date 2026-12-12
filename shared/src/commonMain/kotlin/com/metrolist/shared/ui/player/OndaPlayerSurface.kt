@@ -16,7 +16,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,6 +32,10 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -60,6 +67,14 @@ data class OndaPlayerState(
     val progress: Float = 0f,
     val positionText: String = "0:00",
     val durationText: String = "0:00",
+    val queue: List<OndaQueueRow> = emptyList(),
+)
+
+/** One row of the up-next list. */
+data class OndaQueueRow(
+    val title: String,
+    val artist: String,
+    val isCurrent: Boolean = false,
 )
 
 @Composable
@@ -77,6 +92,7 @@ fun OndaPlayerSurface(
     onShowQueue: () -> Unit = {},
     onShowLyrics: () -> Unit = {},
 ) {
+    var queueOpen by remember { mutableStateOf(false) }
     Box(modifier.fillMaxSize().background(Color.Black)) {
         // Blurred, heavily darkened artwork backdrop.
         if (state.artwork != null) {
@@ -111,7 +127,7 @@ fun OndaPlayerSurface(
                 ) {
                     OndaSegment(label = "Artwork", selected = true) {}
                     OndaSegment(label = "Lyrics", selected = false, onClick = onShowLyrics)
-                    OndaSegment(label = "Queue", selected = false, onClick = onShowQueue)
+                    OndaSegment(label = "Queue", selected = queueOpen, onClick = { queueOpen = !queueOpen; onShowQueue() })
                 }
                 Spacer(Modifier.weight(1f))
                 Icon(
@@ -265,6 +281,65 @@ fun OndaPlayerSurface(
             }
 
             Spacer(Modifier.height(28.dp))
+        }
+
+        if (queueOpen) {
+            Column(
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .fillMaxHeight(0.62f)
+                        .clip(RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp))
+                        .background(Color(0xFF121215))
+                        .padding(horizontal = 20.dp, vertical = 16.dp),
+            ) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = "Up next",
+                        color = Color.White,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        text = "Close",
+                        color = OndaMuted,
+                        fontSize = 14.sp,
+                        modifier = Modifier.clickable { queueOpen = false },
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
+                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+                    if (state.queue.isEmpty()) {
+                        Text("Nothing queued", color = OndaMuted, fontSize = 14.sp)
+                    }
+                    state.queue.take(30).forEach { row ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    text = row.title,
+                                    color = if (row.isCurrent) OndaAccent else Color.White,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Text(
+                                    text = row.artist,
+                                    color = OndaMuted,
+                                    fontSize = 13.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
