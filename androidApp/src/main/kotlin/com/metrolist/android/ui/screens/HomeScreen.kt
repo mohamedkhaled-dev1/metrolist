@@ -73,6 +73,11 @@ import com.metrolist.android.ui.component.tabContentTopPadding
 import com.metrolist.android.ui.components.ErrorBox
 import com.metrolist.android.ui.components.handleItemClick
 import com.metrolist.android.ui.utils.playSong
+import com.metrolist.android.ui.onda.OndaGreeting
+import com.metrolist.android.ui.onda.OndaHeroCard
+import com.metrolist.android.ui.onda.OndaSectionHeader
+import com.metrolist.android.ui.onda.OndaTrackRow
+import com.metrolist.android.ui.onda.formatOndaDuration
 import com.metrolist.android.viewmodels.HomeViewModel
 import com.metrolist.shared.auth.AuthManager
 import com.metrolist.shared.db.MusicDatabase
@@ -340,6 +345,50 @@ fun HomeScreen(
                     }
 
                     else -> {
+                        item(key = "onda_greeting") {
+                            OndaGreeting()
+                        }
+                        item(key = "onda_hero") {
+                            val hero = uiState.quickPicks.firstOrNull() ?: uiState.trending.firstOrNull()
+                            if (hero != null) {
+                                OndaHeroCard(
+                                    overline = "Featured release",
+                                    title = hero.title,
+                                    description =
+                                        hero.album?.title?.takeIf { it.isNotBlank() }
+                                            ?: hero.artists.joinToString(", ") { it.name },
+                                    thumbnail = hero.thumbnail,
+                                    onPlay = { playSong(hero, playerConnection, scope) },
+                                    onShuffle = { playerConnection?.startRadio(hero) },
+                                    onOpen = { onHomeItemClick(hero) },
+                                )
+                            }
+                        }
+                        val ondaContinue = (uiState.quickPicks.ifEmpty { uiState.trending }).take(4)
+                        if (ondaContinue.isNotEmpty()) {
+                            item(key = "onda_continue") {
+                                Column(Modifier.fillMaxWidth()) {
+                                    OndaSectionHeader(
+                                        title = "Continue listening",
+                                        action = "History",
+                                        onAction = { onNavigateToLibrary(null) },
+                                    )
+                                    ondaContinue.forEach { song ->
+                                        OndaTrackRow(
+                                            title = song.title,
+                                            subtitle =
+                                                listOfNotNull(
+                                                    song.artists.firstOrNull()?.name,
+                                                    song.duration?.let { formatOndaDuration(it) },
+                                                ).joinToString(" \u00B7 "),
+                                            thumbnail = song.thumbnail,
+                                            playing = currentSong.value?.id == song.id,
+                                            onClick = { playSong(song, playerConnection, scope) },
+                                        )
+                                    }
+                                }
+                            }
+                        }
                         item {
                             ChipShelf(
                                 options = uiState.chips,
