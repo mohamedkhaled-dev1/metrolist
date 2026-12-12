@@ -291,3 +291,9 @@ private fun OndaSegment(
         )
     }
 }
+
+/** Formats a track position or length in milliseconds as m:ss. */
+fun ondaTimeText(millis: Long): String {
+    val total = (millis / 1000).coerceAtLeast(0)
+    return "${total / 60}:${(total % 60).toString().padStart(2, '0')}"
+}
