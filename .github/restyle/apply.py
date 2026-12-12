@@ -47,26 +47,41 @@ NEW = '''    Row(verticalAlignment = Alignment.CenterVertically) {
         if (showWarning) {'''
 
 
+UPDATE_OLD = """        val hasPendingUpdate =
+            when (val state = appUpdateState) {"""
+
+UPDATE_NEW = """        // ONDA_CHROME_PATCH: the debug build never advertises or installs an update.
+        val hasPendingUpdate: Boolean =
+            false && when (val state = appUpdateState) {"""
+
+
 def main() -> int:
     if not APP.exists():
         print(f"missing {APP}")
         return 1
     src = APP.read_text()
-    if MARK in src:
-        print("already patched, nothing to do")
-        return 0
-    if OLD not in src:
-        print("anchor not found; leaving the file alone")
-        return 1
-    src = src.replace(OLD, NEW, 1)
+    changed = False
+    if MARK not in src:
+        if OLD not in src:
+            print("wordmark anchor not found; leaving that part alone")
+        else:
+            src = src.replace(OLD, NEW, 1)
+            changed = True
     if "import androidx.compose.ui.unit.sp\n" not in src:
         src = src.replace(
             "import androidx.compose.ui.unit.dp\n",
             "import androidx.compose.ui.unit.dp\nimport androidx.compose.ui.unit.sp\n",
             1,
         )
+    if UPDATE_OLD in src:
+        src = src.replace(UPDATE_OLD, UPDATE_NEW, 1)
+        changed = True
+        print("patched the update badge off")
+    if not changed:
+        print("nothing to patch")
+        return 0
     APP.write_text(src)
-    print("patched the Onda wordmark into the top bar")
+    print("wrote the Onda chrome patch into MetrolistApp.kt")
     return 0
 
 
