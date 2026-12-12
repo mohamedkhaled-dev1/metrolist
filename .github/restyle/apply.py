@@ -363,6 +363,14 @@ SONG_LIST_PAIRS = [
         "                ).onSecondaryClick(onShowMenu)\n                .padding(horizontal = 8.dp, vertical = 8.dp),",
         "                ).onSecondaryClick(onShowMenu)\n                .padding(horizontal = 16.dp, vertical = 8.dp),",
     ),
+    (
+        "                fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,\n                color = contentColor,",
+        "                fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,\n                color = if (isCurrent) Color(0xFFF56B3B) else contentColor,",
+    ),
+    (
+        ".squareArtworkSlot(if (numberedArtwork) 36.dp else 48.dp, if (isCurrent) 1f else song.previewAspectRatio)",
+        ".squareArtworkSlot(if (numberedArtwork) 36.dp else 56.dp, if (isCurrent) 1f else song.previewAspectRatio)",
+    ),
 ]
 
 
