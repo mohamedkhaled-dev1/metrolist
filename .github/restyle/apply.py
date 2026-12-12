@@ -56,6 +56,21 @@ UPDATE_NEW = """        // ONDA_CHROME_PATCH: the debug build never advertises o
             false && when (val state = appUpdateState) {"""
 
 
+TITLE_OLD = """                                                contentAlignment = Alignment.CenterStart,
+                                                label = "titleAnimation","""
+TITLE_NEW = """                                                contentAlignment = Alignment.Center,
+                                                label = "titleAnimation","""
+
+TITLE_COL_OLD = """                                        Column(
+                                            modifier = Modifier.weight(1f),
+                                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                                        ) {"""
+TITLE_COL_NEW = """                                        Column(
+                                            modifier = Modifier.weight(1f),
+                                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                        ) {"""
+
 PLAYER_BG_OLD = "    val playerBackground = Settings.shared.playerBackgroundStyle"
 PLAYER_BG_NEW = """    // ONDA_CHROME_PATCH: blurred, darkened artwork backdrop, as the reference shows.
     val playerBackground = PlayerBackgroundStyle.BLURRED_ARTWORK"""
@@ -103,6 +118,12 @@ def main() -> int:
             print("pinned the player backdrop to blurred artwork")
         else:
             print("player backdrop anchor not found")
+        for old, new, label in ((TITLE_OLD, TITLE_NEW, "centred the title block"), (TITLE_COL_OLD, TITLE_COL_NEW, "centred the title column")):
+            if old in psrc:
+                psrc = psrc.replace(old, new, 1)
+                print(label)
+            else:
+                print("anchor not found: " + label)
         PLAYER.write_text(psrc)
     return 0
 
