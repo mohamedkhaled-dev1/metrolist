@@ -647,19 +647,9 @@ internal fun MiniPlayerCard(
     val useSolidBlackMiniPlayer = Settings.shared.miniPlayerBackgroundStyle == "SOLID_BLACK"
     val context = LocalContext.current
     var gradientColors by remember(artworkUrl) { mutableStateOf<List<Color>>(emptyList()) }
-    LaunchedEffect(artworkUrl, useGradientMiniPlayer, active) {
-        if (!useGradientMiniPlayer) {
-            gradientColors = emptyList()
-        } else if (active) {
-            gradientColors =
-                try {
-                    PlayerColorExtractor.extractColors(context, context.imageLoader, artworkUrl, Color.Black)?.gradient.orEmpty()
-                } catch (error: CancellationException) {
-                    throw error
-                } catch (_: Exception) {
-                    emptyList()
-                }
-        }
+    LaunchedEffect(artworkUrl, active) {
+        // Onda: the mini player never tints from artwork.
+        gradientColors = emptyList()
     }
     val backgroundColor = com.metrolist.shared.ui.theme.RestyleSurfaceRaised
     val contentColor = Color.White
