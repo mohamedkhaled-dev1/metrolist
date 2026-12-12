@@ -355,8 +355,10 @@ fun HomeScreen(
                                     overline = "Featured release",
                                     title = hero.title,
                                     description =
-                                        hero.album?.title?.takeIf { it.isNotBlank() }
-                                            ?: hero.artists.joinToString(", ") { it.name },
+                                        listOfNotNull(
+                                            hero.artists.joinToString(", ") { it.name }.takeIf { it.isNotBlank() },
+                                            hero.year?.toString(),
+                                        ).joinToString(" \u00B7 ").ifBlank { "Featured release" },
                                     thumbnail = hero.thumbnail,
                                     onPlay = { playSong(hero, playerConnection, scope) },
                                     onShuffle = { playerConnection?.startRadio(hero) },
