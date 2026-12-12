@@ -163,6 +163,8 @@ PLAYER_SWAP_NEW = """    val isPlaying =
         onNext = { viewModel.next() },
         onSeek = { fraction -> viewModel.seekTo(fraction, duration, currentSong?.id) },
         onFavorite = { toggleDisplayedLike() },
+        onShuffle = {},
+        onRepeat = {},
         modifier = modifier,
     )
     return"""
