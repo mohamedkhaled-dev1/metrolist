@@ -1002,7 +1002,8 @@ fun PlayerScreen(
                     (bottomSheetState.isExpanded && (isImmersive || uiState.isLyricsExpanded))
             )
 
-    val playerType = Settings.shared.playerType
+    // ONDA_CHROME_PATCH: the Onda transport is the one the player renders.
+    val playerType = PlayerType.VINTAGE
     // Opt-in layout that moves the top bar actions into the bottom controls.
     val playerActionsAtBottom = Settings.shared.playerActionsAtBottom && playerType != PlayerType.CLASSIC
     val usesFullscreenThumbnail = playerThumbnailStyle == PlayerThumbnailStyle.FULLSCREEN

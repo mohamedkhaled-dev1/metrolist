@@ -594,8 +594,9 @@ fun MetrolistApp(
         var installedReleaseNotes by remember { mutableStateOf<GitHubRelease?>(null) }
         val updateScope = rememberCoroutineScope()
         val appUpdateState by AppUpdateManager.state.collectAsState()
-        val hasPendingUpdate =
-            when (val state = appUpdateState) {
+        // ONDA_CHROME_PATCH: the debug build never advertises or installs an update.
+        val hasPendingUpdate: Boolean =
+            false && when (val state = appUpdateState) {
                 is AppUpdateState.Available,
                 is AppUpdateState.Downloading,
                 is AppUpdateState.Downloaded,
