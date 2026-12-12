@@ -352,6 +352,38 @@ def patch_search_recent():
         SEARCH.write_text(src)
 
 
+YTITEM = ROOT / "shared/src/commonMain/kotlin/com/metrolist/shared/ui/components/YTItemCards.kt"
+
+SONG_LIST_PAIRS = [
+    (
+        "                .clip(if (isCurrent) CircleShape else gridCellShape())\n                .background(colors.container)\n                .focusOutline(if (isCurrent) CircleShape else gridCellShape())",
+        "                .clip(RoundedCornerShape(12.dp))\n                .background(if (isCurrent) Color(0xFF18181C) else Color.Transparent)\n                .focusOutline(RoundedCornerShape(12.dp))",
+    ),
+    (
+        "                ).onSecondaryClick(onShowMenu)\n                .padding(horizontal = 8.dp, vertical = 8.dp),",
+        "                ).onSecondaryClick(onShowMenu)\n                .padding(horizontal = 16.dp, vertical = 8.dp),",
+    ),
+]
+
+
+def patch_songlist():
+    if not YTITEM.exists():
+        print("YTItemCards.kt missing")
+        return
+    src = YTITEM.read_text()
+    changed = False
+    for old, new in SONG_LIST_PAIRS:
+        label = old.strip().splitlines()[0][:46]
+        if old in src:
+            src = src.replace(old, new, 1)
+            changed = True
+            print("song row patched: " + label)
+        else:
+            print("song row anchor missing: " + label)
+    if changed:
+        YTITEM.write_text(src)
+
+
 def patch_gradle():
     if not GRADLE.exists():
         print("gradle file missing")
@@ -379,6 +411,7 @@ def main():
     patch_miniplayer()
     patch_search()
     patch_search_recent()
+    patch_songlist()
     patch_gradle()
     return 0
 
