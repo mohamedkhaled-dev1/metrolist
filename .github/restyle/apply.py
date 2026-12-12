@@ -214,6 +214,66 @@ GRADLE_TESTOPTS = """    ndkVersion = libs.versions.androidNdk.get()
     }"""
 
 
+MINI = ROOT / "androidApp/src/main/kotlin/com/metrolist/android/ui/components/MiniPlayer.kt"
+
+MINI_PAIRS = [
+    (
+        "        VintageMiniPlayerContent(\n            modifier = modifier,\n            metadataModifier = metadataModifier,\n",
+        "        VintageMiniPlayerContent(\n            modifier = modifier,\n            progress = progress,\n            metadataModifier = metadataModifier,\n",
+    ),
+    (
+        "    showVideo: Boolean,\n) {\n    Row(\n        verticalAlignment = Alignment.CenterVertically,\n        modifier =\n            modifier\n                .fillMaxSize()\n                .padding(horizontal = 10.dp),\n    ) {\n",
+        "    showVideo: Boolean,\n    progress: () -> Float = { 0f },\n) {\n    Row(\n        verticalAlignment = Alignment.CenterVertically,\n        modifier =\n            modifier\n                .fillMaxSize()\n                .ondaMiniProgress(progress)\n                .padding(horizontal = 14.dp),\n    ) {\n",
+    ),
+    (
+        "                Modifier\n                    .size(44.dp)\n                    .clip(RoundedCornerShape(8.dp)),\n",
+        "                Modifier\n                    .size(56.dp)\n                    .clip(RoundedCornerShape(6.dp)),\n",
+    ),
+    (
+        "            colors =\n                IconButtonDefaults.iconButtonColors(\n                    containerColor = MaterialTheme.colorScheme.secondaryContainer,\n                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,\n                ),\n            modifier = Modifier.testTag(\"mini_player_skip_next\")",
+        "            colors =\n                IconButtonDefaults.iconButtonColors(\n                    containerColor = Color.Transparent,\n                    contentColor = Color.White,\n                ),\n            modifier = Modifier.testTag(\"mini_player_skip_next\")",
+    ),
+]
+
+MINI_TAIL = """
+
+private val OndaMiniAccent = Color(0xFFF56B3B)
+private val OndaMiniTrack = Color(0xFF232325)
+
+private fun Modifier.ondaMiniProgress(progress: () -> Float): Modifier =
+    drawBehind {
+        val fraction = progress().coerceIn(0f, 1f)
+        val barHeight = 2.dp.toPx()
+        drawRect(color = OndaMiniTrack, size = Size(size.width, barHeight))
+        if (fraction > 0f) {
+            drawRect(color = OndaMiniAccent, size = Size(size.width * fraction, barHeight))
+        }
+    }
+"""
+
+
+def patch_miniplayer():
+    if not MINI.exists():
+        print("MiniPlayer.kt missing")
+        return
+    src = MINI.read_text()
+    changed = False
+    for old, new in MINI_PAIRS:
+        label = old.strip().splitlines()[0][:48]
+        if old in src:
+            src = src.replace(old, new, 1)
+            changed = True
+            print("mini player patched: " + label)
+        else:
+            print("mini player anchor missing: " + label)
+    if "private fun Modifier.ondaMiniProgress" not in src:
+        src = src.rstrip() + MINI_TAIL
+        changed = True
+        print("mini player progress bar helper added")
+    if changed:
+        MINI.write_text(src)
+
+
 def patch_gradle():
     if not GRADLE.exists():
         print("gradle file missing")
@@ -238,6 +298,7 @@ def patch_gradle():
 def main():
     patch_app()
     patch_player()
+    patch_miniplayer()
     patch_gradle()
     return 0
 
