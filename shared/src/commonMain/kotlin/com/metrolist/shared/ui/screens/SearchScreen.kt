@@ -156,6 +156,19 @@ fun SearchScreen(
 
             Column(modifier = Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (showSearchBar) {
+                    // ONDA_CHROME_PATCH: the search page leads with the big Onda page title.
+                    Text(
+                        text = "Search",
+                        color = Color.White,
+                        fontSize = 34.sp,
+                        lineHeight = 40.sp,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                        letterSpacing = (-1).sp,
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 14.dp),
+                    )
                     Box(
                         modifier = Modifier.fillMaxWidth().padding(end = searchBarEndPadding),
                         contentAlignment = Alignment.TopCenter,
@@ -277,10 +290,11 @@ fun SearchBar(
         if (!isWide && !isTv) {
             val searchBarColors =
                 SearchBarDefaults.colors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    containerColor = Color(0xFF121215),
                 )
             Surface(
                 shape = SearchBarDefaults.inputFieldShape,
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF232325)),
                 content = {
                     SearchBarDefaults.InputField(
                         textFieldState = textFieldState,
