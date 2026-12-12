@@ -137,6 +137,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.offset
 import androidx.compose.ui.zIndex
 import androidx.core.net.toUri
@@ -2286,11 +2287,28 @@ private fun AppTitleWithUpdateWarning(
     showWarning: Boolean,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
+        // ONDA_CHROME_PATCH: the Onda wordmark, a three-bar mark then the name.
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(3.dp),
+            modifier = Modifier.padding(end = 10.dp),
+        ) {
+            listOf(15.dp, 10.dp, 19.dp).forEach { barHeight ->
+                Box(
+                    Modifier
+                        .size(width = 3.dp, height = barHeight)
+                        .clip(CircleShape)
+                        .background(com.metrolist.android.ui.onda.Onda.Accent),
+                )
+            }
+        }
         Text(
-            text = title,
+            text = "Onda",
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             style = MaterialTheme.typography.titleLargeEmphasized,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-0.4).sp,
         )
         if (showWarning) {
             Text(
