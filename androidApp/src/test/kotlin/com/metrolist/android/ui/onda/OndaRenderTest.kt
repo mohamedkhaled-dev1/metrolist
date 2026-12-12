@@ -11,6 +11,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.metrolist.shared.ui.player.OndaPlayerState
+import com.metrolist.shared.ui.player.OndaPlayerSurface
 import com.metrolist.shared.ui.theme.RestyleColorScheme
 import org.junit.Rule
 import org.junit.Test
@@ -94,5 +96,35 @@ class OndaRenderTest {
             }
         }
         compose.onRoot().captureRoboImage("build/onda-renders/library.png")
+    }
+
+    @Test
+    fun player() {
+        compose.setContent {
+            MaterialTheme(colorScheme = RestyleColorScheme) {
+                OndaPlayerSurface(
+                    state =
+                        OndaPlayerState(
+                            title = "Amber Corridor",
+                            artist = "Clara Lindholm",
+                            album = "Nocturne in Fluted Glass",
+                            isPlaying = true,
+                            isFavorite = true,
+                            progress = 0.16f,
+                            positionText = "0:34",
+                            durationText = "3:38",
+                        ),
+                    onBack = {},
+                    onPlayPause = {},
+                    onPrevious = {},
+                    onNext = {},
+                    onSeek = {},
+                    onFavorite = {},
+                    onShuffle = {},
+                    onRepeat = {},
+                )
+            }
+        }
+        compose.onRoot().captureRoboImage("build/onda-renders/player.png")
     }
 }
