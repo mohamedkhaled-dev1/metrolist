@@ -1087,7 +1087,8 @@ fun PlayerScreen(
             !bottomSheetState.isCollapsed &&
             !showVideoSurface &&
             !uiState.isLyricsVisible
-    val playerBackground = Settings.shared.playerBackgroundStyle
+    // ONDA_CHROME_PATCH: blurred, darkened artwork backdrop, as the reference shows.
+    val playerBackground = PlayerBackgroundStyle.BLURRED_ARTWORK
     val playerAppColorScheme = MaterialTheme.colorScheme
     val usesArtworkBackdrop =
         playerBackground != PlayerBackgroundStyle.SOLID ||
