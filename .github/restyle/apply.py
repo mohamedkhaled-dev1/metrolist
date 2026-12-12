@@ -122,6 +122,9 @@ def patch_player():
         print("PlayerScreen.kt missing")
         return
     src = PLAYER.read_text()
+    # Collapse any previously applied copies so the swap is applied exactly once.
+    while PLAYER_SWAP_NEW in src:
+        src = src.replace(PLAYER_SWAP_NEW, PLAYER_SWAP_OLD, 1)
     src, changed = apply_pairs(
         src,
         [
