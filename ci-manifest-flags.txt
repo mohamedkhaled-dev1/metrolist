@@ -1,0 +1,92 @@
+########## b26 ##########
+-- manifest element attributes --
+  E: manifest (line=2)
+    A: android:versionCode(0x0101021b)=(type 0x10)0xb6
+    A: android:versionName(0x0101021c)="14.1.0-restyle.26" (Raw: "14.1.0-restyle.26")
+    A: android:compileSdkVersion(0x01010572)=(type 0x10)0x25
+    A: android:compileSdkVersionCodename(0x01010573)="17" (Raw: "17")
+    A: package="com.metrolist.music.debug" (Raw: "com.metrolist.music.debug")
+    A: platformBuildVersionCode=(type 0x10)0x25
+    A: platformBuildVersionName=(type 0x10)0x11
+    E: uses-sdk (line=7)
+-- testOnly attribute present? --
+testOnly: not present in the parsed manifest
+-- raw binary manifest string table --
+no testOnly/debuggable strings
+-- sdk levels --
+package: name='com.metrolist.music.debug' versionCode='182' versionName='14.1.0-restyle.26' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+sdkVersion:'24'
+targetSdkVersion:'37'
+-- permissions --
+package: com.metrolist.music.debug
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.DETECT_SCREEN_CAPTURE'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='android.permission.ACCESS_WIFI_STATE'
+uses-permission: name='android.permission.CHANGE_WIFI_MULTICAST_STATE'
+uses-permission: name='android.permission.ACCESS_LOCAL_NETWORK'
+uses-permission: name='android.permission.FOREGROUND_SERVICE'
+uses-permission: name='android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK'
+uses-permission: name='androidx.car.app.MEDIA_TEMPLATES'
+uses-permission: name='android.permission.FOREGROUND_SERVICE_DATA_SYNC'
+uses-permission: name='android.permission.FOREGROUND_SERVICE_MICROPHONE'
+uses-permission: name='android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION'
+uses-permission: name='android.permission.POST_NOTIFICATIONS'
+uses-permission: name='android.permission.POST_PROMOTED_NOTIFICATIONS'
+uses-permission: name='android.permission.WAKE_LOCK'
+uses-permission: name='android.permission.BLUETOOTH' maxSdkVersion='30'
+uses-permission: name='android.permission.BLUETOOTH_CONNECT'
+uses-permission: name='android.permission.BLUETOOTH_ADMIN' maxSdkVersion='30'
+uses-permission: name='android.permission.BLUETOOTH_SCAN'
+uses-permission: name='android.permission.ACCESS_FINE_LOCATION' maxSdkVersion='30'
+uses-permission: name='android.permission.VIBRATE'
+uses-permission: name='android.permission.WRITE_EXTERNAL_STORAGE' maxSdkVersion='28'
+uses-permission: name='android.permission.RECORD_AUDIO'
+uses-permission: name='android.permission.REQUEST_INSTALL_PACKAGES'
+
+########## b47 ##########
+-- manifest element attributes --
+  E: manifest (line=2)
+    A: android:versionCode(0x0101021b)=(type 0x10)0xcb
+    A: android:versionName(0x0101021c)="14.1.0-restyle.47" (Raw: "14.1.0-restyle.47")
+    A: android:compileSdkVersion(0x01010572)=(type 0x10)0x25
+    A: android:compileSdkVersionCodename(0x01010573)="17" (Raw: "17")
+    A: package="com.metrolist.music.debug" (Raw: "com.metrolist.music.debug")
+    A: platformBuildVersionCode=(type 0x10)0x25
+    A: platformBuildVersionName=(type 0x10)0x11
+    E: uses-sdk (line=7)
+-- testOnly attribute present? --
+testOnly: not present in the parsed manifest
+-- raw binary manifest string table --
+no testOnly/debuggable strings
+-- sdk levels --
+package: name='com.metrolist.music.debug' versionCode='203' versionName='14.1.0-restyle.47' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+sdkVersion:'24'
+targetSdkVersion:'37'
+-- permissions --
+package: com.metrolist.music.debug
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.DETECT_SCREEN_CAPTURE'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='android.permission.ACCESS_WIFI_STATE'
+uses-permission: name='android.permission.CHANGE_WIFI_MULTICAST_STATE'
+uses-permission: name='android.permission.ACCESS_LOCAL_NETWORK'
+uses-permission: name='android.permission.FOREGROUND_SERVICE'
+uses-permission: name='android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK'
+uses-permission: name='androidx.car.app.MEDIA_TEMPLATES'
+uses-permission: name='android.permission.FOREGROUND_SERVICE_DATA_SYNC'
+uses-permission: name='android.permission.FOREGROUND_SERVICE_MICROPHONE'
+uses-permission: name='android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION'
+uses-permission: name='android.permission.POST_NOTIFICATIONS'
+uses-permission: name='android.permission.POST_PROMOTED_NOTIFICATIONS'
+uses-permission: name='android.permission.WAKE_LOCK'
+uses-permission: name='android.permission.BLUETOOTH' maxSdkVersion='30'
+uses-permission: name='android.permission.BLUETOOTH_CONNECT'
+uses-permission: name='android.permission.BLUETOOTH_ADMIN' maxSdkVersion='30'
+uses-permission: name='android.permission.BLUETOOTH_SCAN'
+uses-permission: name='android.permission.ACCESS_FINE_LOCATION' maxSdkVersion='30'
+uses-permission: name='android.permission.VIBRATE'
+uses-permission: name='android.permission.WRITE_EXTERNAL_STORAGE' maxSdkVersion='28'
+uses-permission: name='android.permission.RECORD_AUDIO'
+uses-permission: name='android.permission.REQUEST_INSTALL_PACKAGES'
+
