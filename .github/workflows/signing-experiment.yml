@@ -17,36 +17,40 @@ jobs:
       - name: Set up Android SDK command-line tools
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
 
-      - name: jarsigner variants
+      - name: Manifest flags of the published b26 and b47
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          BT=$(dirname "$(find "$ANDROID_HOME/build-tools" -name apksigner 2>/dev/null | sort | tail -1)")
-          ZA=$(find "$ANDROID_HOME/build-tools" -name zipalign 2>/dev/null | sort | tail -1)
-          mkdir -p /tmp/s "$HOME/.android"
-          gh release download debug-latest --pattern "metrolist-debug-b47.apk" --dir /tmp/s --clobber || true
-          SRC=/tmp/s/metrolist-debug-b47.apk
+          AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt 2>/dev/null | sort | tail -1)
+          mkdir -p /tmp/s
+          for N in 26 47; do
+            gh release download debug-latest --pattern "metrolist-debug-b$N.apk" --dir /tmp/s --clobber || true
+          done
           {
-            base64 -d .github/debug-keystore.b64 > "$HOME/.android/debug.keystore" || true
-            "$ZA" -p -f 4 "$SRC" /tmp/s/aligned.apk || true
-            show() { "$BT/apksigner" verify --verbose "$1" 2>/dev/null | grep -E "Verifies|Verified using v1|Verified using v2|Verified using v3 scheme|DOES NOT" || true; }
-            echo "########## A: jarsigner only ##########"
-            cp /tmp/s/aligned.apk /tmp/s/a.apk
-            jarsigner -keystore "$HOME/.android/debug.keystore" -storepass android -keypass android /tmp/s/a.apk androiddebugkey 2>&1 | tail -5 || true
-            show /tmp/s/a.apk
-            echo "########## B: jarsigner then apksigner v2+v3 ##########"
-            cp /tmp/s/aligned.apk /tmp/s/b.apk
-            jarsigner -keystore "$HOME/.android/debug.keystore" -storepass android -keypass android /tmp/s/b.apk androiddebugkey 2>&1 | tail -3 || true
-            "$BT/apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --out /tmp/s/b2.apk /tmp/s/b.apk 2>&1 | grep -v "^WARNING" || true
-            show /tmp/s/b2.apk
-            echo "########## C: apksigner v2+v3 then jarsigner ##########"
-            "$BT/apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --out /tmp/s/c.apk /tmp/s/aligned.apk 2>&1 | grep -v "^WARNING" || true
-            jarsigner -keystore "$HOME/.android/debug.keystore" -storepass android -keypass android /tmp/s/c.apk androiddebugkey 2>&1 | tail -3 || true
-            show /tmp/s/c.apk
-          } > ci-signing-experiment.txt 2>&1 || true
-          cat ci-signing-experiment.txt
+            for N in 26 47; do
+              APK=/tmp/s/metrolist-debug-b$N.apk
+              echo "########## b$N ##########"
+              echo "-- manifest element attributes --"
+              "$AAPT" dump xmltree "$APK" AndroidManifest.xml 2>&1 | sed -n '/E: manifest/,/E: uses-sdk/p' | head -20
+              echo "-- testOnly attribute present? --"
+              if "$AAPT" dump xmltree "$APK" AndroidManifest.xml 2>&1 | grep -qi "testOnly"; then
+                echo "TESTONLY_FOUND"
+                "$AAPT" dump xmltree "$APK" AndroidManifest.xml 2>&1 | grep -i "testOnly"
+              else
+                echo "testOnly: not present in the parsed manifest"
+              fi
+              echo "-- raw binary manifest string table --"
+              unzip -p "$APK" AndroidManifest.xml | strings | grep -i -E "testOnly|debuggable" || echo "no testOnly/debuggable strings"
+              echo "-- sdk levels --"
+              "$AAPT" dump badging "$APK" 2>&1 | grep -E "^sdkVersion|^targetSdkVersion|^package" || true
+              echo "-- permissions --"
+              "$AAPT" dump permissions "$APK" 2>&1 | head -25
+              echo
+            done
+          } > ci-manifest-flags.txt 2>&1 || true
+          cat ci-manifest-flags.txt
           git config user.name "metrolist-ci"
           git config user.email "ci@users.noreply.github.com"
-          git add -f ci-signing-experiment.txt
-          git commit -m "ci: jarsigner v1 variants" || true
+          git add -f ci-manifest-flags.txt
+          git commit -m "ci: manifest flags of b26 and b47" || true
           git push || true
