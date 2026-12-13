@@ -1,68 +1,20 @@
-apksigner: /usr/local/lib/android/sdk/build-tools/37.0.0/apksigner
--rw-r--r-- 1 runner runner 2666 Dec 13 16:37 /home/runner/.android/debug.keystore
-== sign with v1 enabled, full output ==
-WARNING: A restricted method in java.lang.System has been called
-WARNING: java.lang.System::loadLibrary has been called by org.conscrypt.NativeLibraryUtil in an unnamed module (file:/usr/local/lib/android/sdk/build-tools/37.0.0/lib/apksigner.jar)
-WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
-WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+########## A: jarsigner only ##########
+jar signed.
 
-== verify ==
-WARNING: A restricted method in java.lang.System has been called
-WARNING: java.lang.System::loadLibrary has been called by org.conscrypt.NativeLibraryUtil in an unnamed module (file:/usr/local/lib/android/sdk/build-tools/37.0.0/lib/apksigner.jar)
-WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
-WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+Warning: 
+The signer's certificate is self-signed.
+POSIX file permission and/or symlink attributes detected. These attributes are ignored when signing and are not protected by the signature.
+########## B: jarsigner then apksigner v2+v3 ##########
+Warning: 
+The signer's certificate is self-signed.
+POSIX file permission and/or symlink attributes detected. These attributes are ignored when signing and are not protected by the signature.
 
 Verifies
 Verified using v1 scheme (JAR signing): false
 Verified using v2 scheme (APK Signature Scheme v2): true
 Verified using v3 scheme (APK Signature Scheme v3): true
-Verified using v3.1 scheme (APK Signature Scheme v3.1): false
-Verified using v3.2 scheme (APK Signature Scheme v3.2): false
-Verified using v4 scheme (APK Signature Scheme v4): false
-Verified for SourceStamp: false
-Number of signers: 1
-V3.0 Signer: certificate DN: CN=Android Debug, O=Android, C=US
-V3.0 Signer: certificate SHA-256 digest: aaff86cb743493e03ec710c48a7358259d409bffb1e35a5e69daf73a65562fe4
-V3.0 Signer: certificate SHA-1 digest: df5a1aef8e4d16e127c7e024763e31797a932c35
-V3.0 Signer: certificate MD5 digest: 4b83c26b7076b579cc4922fe18167efd
-V3.0 Signer: key algorithm: RSA
-V3.0 Signer: key size (bits): 2048
-== META-INF entries ==
-       56  1981-01-01 01:01   META-INF/com/android/build/gradle/app-metadata.properties
-     1945  1981-01-01 01:01   META-INF/LICENSE-libopus.txt
-       15  1981-01-01 01:01   META-INF/androidx.activity_activity-compose.version
-       15  1981-01-01 01:01   META-INF/androidx.activity_activity-ktx.version
-       15  1981-01-01 01:01   META-INF/androidx.activity_activity.version
-        6  1981-01-01 01:01   META-INF/androidx.annotation_annotation-experimental.version
-        6  1981-01-01 01:01   META-INF/androidx.appcompat_appcompat-resources.version
-        6  1981-01-01 01:01   META-INF/androidx.appcompat_appcompat.version
-       67  1981-01-01 01:01   META-INF/androidx.arch.core_core-runtime.version
-        6  1981-01-01 01:01   META-INF/androidx.autofill_autofill.version
-grep: write error: Broken pipe
-== manifest tree head ==
-N: android=http://schemas.android.com/apk/res/android
-  E: manifest (line=2)
-    A: android:versionCode(0x0101021b)=(type 0x10)0xcb
-    A: android:versionName(0x0101021c)="14.1.0-restyle.47" (Raw: "14.1.0-restyle.47")
-    A: android:compileSdkVersion(0x01010572)=(type 0x10)0x25
-    A: android:compileSdkVersionCodename(0x01010573)="17" (Raw: "17")
-    A: package="com.metrolist.music.debug" (Raw: "com.metrolist.music.debug")
-    A: platformBuildVersionCode=(type 0x10)0x25
-    A: platformBuildVersionName=(type 0x10)0x11
-    E: uses-sdk (line=7)
-      A: android:minSdkVersion(0x0101020c)=(type 0x10)0x18
-      A: android:targetSdkVersion(0x01010270)=(type 0x10)0x25
-    E: uses-feature (line=11)
-      A: android:name(0x01010003)="android.software.leanback" (Raw: "android.software.leanback")
-      A: android:required(0x0101028e)=(type 0x12)0x0
-    E: uses-feature (line=14)
-      A: android:name(0x01010003)="android.hardware.touchscreen" (Raw: "android.hardware.touchscreen")
-      A: android:required(0x0101028e)=(type 0x12)0x0
-    E: uses-feature (line=17)
-      A: android:name(0x01010003)="android.hardware.wifi" (Raw: "android.hardware.wifi")
-      A: android:required(0x0101028e)=(type 0x12)0x0
-    E: uses-feature (line=20)
-      A: android:name(0x01010003)="android.hardware.microphone" (Raw: "android.hardware.microphone")
-      A: android:required(0x0101028e)=(type 0x12)0x0
-    E: uses-feature (line=23)
-== duplicate permissions ==
+########## C: apksigner v2+v3 then jarsigner ##########
+
+Warning: 
+The signer's certificate is self-signed.
+POSIX file permission and/or symlink attributes detected. These attributes are ignored when signing and are not protected by the signature.
