@@ -17,41 +17,35 @@ jobs:
       - name: Set up Android SDK command-line tools
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
 
-      - name: Try signing variants on the published b47
+      - name: Full signing output
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           BT=$(dirname "$(find "$ANDROID_HOME/build-tools" -name apksigner 2>/dev/null | sort | tail -1)")
           ZA=$(find "$ANDROID_HOME/build-tools" -name zipalign 2>/dev/null | sort | tail -1)
-          mkdir -p /tmp/s
+          mkdir -p /tmp/s "$HOME/.android"
           gh release download debug-latest --pattern "metrolist-debug-b47.apk" --dir /tmp/s --clobber || true
           SRC=/tmp/s/metrolist-debug-b47.apk
           {
             echo "apksigner: $BT/apksigner"
-            "$ZA" -p -f 4 "$SRC" /tmp/s/aligned.apk || true
-            run_variant() {
-              NAME="$1"; shift
-              echo ""
-              echo "########## $NAME ##########"
-              "$BT/apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey "$@" --out "/tmp/s/$NAME.apk" /tmp/s/aligned.apk 2>&1 | grep -v WARNING || true
-              "$BT/apksigner" verify --verbose --print-certs "/tmp/s/$NAME.apk" 2>/dev/null | grep -E "Verifies|Verified using|DOES NOT|Number of signers|certificate SHA-256" || true
-              echo "-- methods --"
-              unzip -v "/tmp/s/$NAME.apk" | awk 'NR>3 {print $2}' | grep -E "Stored|Defl" | sort | uniq -c || true
-              echo "-- resources.arsc --"
-              unzip -v "/tmp/s/$NAME.apk" resources.arsc | tail -1 || true
-              echo "-- align --"
-              "$ZA" -c -p 4 "/tmp/s/$NAME.apk" && echo aligned || echo NOT_ALIGNED
-            }
-            base64 -d .github/debug-keystore.b64 > "$HOME/.android/debug.keystore" 2>/dev/null || true
-            mkdir -p "$HOME/.android"
             base64 -d .github/debug-keystore.b64 > "$HOME/.android/debug.keystore" || true
-            run_variant v1flag --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true
-            run_variant minsdk23 --min-sdk-version 23 --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true
-            run_variant minsdk21 --min-sdk-version 21 --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true
+            ls -l "$HOME/.android/debug.keystore" || true
+            "$ZA" -p -f 4 "$SRC" /tmp/s/aligned.apk || true
+            echo "== sign with v1 enabled, full output =="
+            "$BT/apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --min-sdk-version 19 --out /tmp/s/full.apk /tmp/s/aligned.apk 2>&1 || true
+            echo "== verify =="
+            "$BT/apksigner" verify --verbose --print-certs /tmp/s/full.apk 2>&1 | head -20 || true
+            echo "== META-INF entries =="
+            unzip -l /tmp/s/full.apk | grep -i "META-INF" | head -10 || true
+            echo "== manifest tree head =="
+            AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt 2>/dev/null | sort | tail -1)
+            "$AAPT" dump xmltree "$SRC" AndroidManifest.xml 2>&1 | head -25 || true
+            echo "== duplicate permissions =="
+            "$AAPT" dump permissions "$SRC" 2>&1 | sort | uniq -d || true
           } > ci-signing-experiment.txt 2>&1 || true
           cat ci-signing-experiment.txt
           git config user.name "metrolist-ci"
           git config user.email "ci@users.noreply.github.com"
           git add -f ci-signing-experiment.txt
-          git commit -m "ci: signing scheme experiment" || true
+          git commit -m "ci: full apksigner output for v1 signing" || true
           git push || true
