@@ -2,6 +2,11 @@ name: Verify a published asset
 
 on:
   workflow_dispatch:
+    inputs:
+      builds:
+        description: "Space separated build numbers to verify"
+        default: "26 47"
+        required: false
 
 permissions:
   contents: write
@@ -24,13 +29,13 @@ jobs:
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner 2>/dev/null | sort | tail -1)
           AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt 2>/dev/null | sort | tail -1)
           rm -rf /tmp/v && mkdir -p /tmp/v
-          for N in 26 47; do
+          for N in ${{ github.event.inputs.builds }}; do
             gh release download debug-latest --pattern "metrolist-debug-b$N.apk" --dir /tmp/v --clobber || true
           done
           {
             echo "apksigner: $APKSIGNER"
             echo "aapt: $AAPT"
-            for N in 26 47; do
+            for N in ${{ github.event.inputs.builds }}; do
               PUB="/tmp/v/metrolist-debug-b$N.apk"
               echo ""
               echo "########## b$N ##########"
