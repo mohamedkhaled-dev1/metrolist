@@ -16,6 +16,42 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Verify the b47 asset the user downloaded
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner 2>/dev/null | sort | tail -1)
+          AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt 2>/dev/null | sort | tail -1)
+          mkdir -p /tmp/b47
+          gh release download debug-latest --pattern "metrolist-debug-b47.apk" --dir /tmp/b47 --clobber || true
+          PUB="/tmp/b47/metrolist-debug-b47.apk"
+          {
+            echo "== asset =="
+            ls -l "$PUB" || true
+            sha256sum "$PUB" || true
+            echo "== file =="
+            file "$PUB" || true
+            echo "== unzip -t =="
+            unzip -t "$PUB" | tail -6 || true
+            echo "== entries =="
+            unzip -l "$PUB" | tail -4 || true
+            echo "== apksigner =="
+            echo "apksigner: $APKSIGNER"
+            "$APKSIGNER" verify --verbose --print-certs "$PUB" || true
+            echo "== aapt badging =="
+            echo "aapt: $AAPT"
+            "$AAPT" dump badging "$PUB" | head -10 || true
+            echo "== keystore in this repo =="
+            base64 -d .github/debug-keystore.b64 > /tmp/ks-check.jks || true
+            keytool -list -v -keystore /tmp/ks-check.jks -storepass android | grep -E "Owner|SHA256:" || true
+          } > ci-b47-verification.txt 2>&1 || true
+          git config user.name "metrolist-ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add -f ci-b47-verification.txt
+          git commit -m "ci: verification of the published b47 asset" || true
+          git push || true
+
       - name: Set up JDK 25 (Temurin)
         uses: actions/setup-java@v4
         with:
