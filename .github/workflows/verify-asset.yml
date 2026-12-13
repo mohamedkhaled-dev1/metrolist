@@ -1,0 +1,56 @@
+name: Verify a published asset
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Android SDK command-line tools
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
+
+      - name: Compare the published assets as files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner 2>/dev/null | sort | tail -1)
+          AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt 2>/dev/null | sort | tail -1)
+          rm -rf /tmp/v && mkdir -p /tmp/v
+          for N in 26 47; do
+            gh release download debug-latest --pattern "metrolist-debug-b$N.apk" --dir /tmp/v --clobber || true
+          done
+          {
+            echo "apksigner: $APKSIGNER"
+            echo "aapt: $AAPT"
+            for N in 26 47; do
+              PUB="/tmp/v/metrolist-debug-b$N.apk"
+              echo ""
+              echo "########## b$N ##########"
+              ls -l "$PUB" || true
+              sha256sum "$PUB" || true
+              echo "-- unzip -t --"
+              unzip -t "$PUB" | tail -2 || true
+              echo "-- apksigner --"
+              "$APKSIGNER" verify --verbose --print-certs "$PUB" 2>/dev/null | grep -E "Verifies|Verified using|Number of signers|certificate SHA-256" || true
+              echo "-- badging --"
+              "$AAPT" dump badging "$PUB" | head -2 || true
+              echo "-- resources.arsc header --"
+              unzip -p "$PUB" resources.arsc | head -c 16 | od -An -tx1 || true
+              echo "-- manifest sdk --"
+              unzip -p "$PUB" AndroidManifest.xml | head -c 8 | od -An -tx1 || true
+            done
+          } > ci-asset-compare.txt 2>&1 || true
+          cat ci-asset-compare.txt
+          git config user.name "metrolist-ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add -f ci-asset-compare.txt
+          git commit -m "ci: compare the published b26 and b47 assets" || true
+          git push || true
