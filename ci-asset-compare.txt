@@ -2,7 +2,7 @@ apksigner: /usr/local/lib/android/sdk/build-tools/37.0.0/apksigner
 aapt: /usr/local/lib/android/sdk/build-tools/37.0.0/aapt
 
 ########## b26 ##########
--rw-r--r-- 1 runner runner 50011956 Dec 13 17:04 /tmp/v/metrolist-debug-b26.apk
+-rw-r--r-- 1 runner runner 50011956 Dec 13 17:42 /tmp/v/metrolist-debug-b26.apk
 18f24f6498c9d099f86ab8b2a4b091fe42942a114f4e399b6360ae5709c073fd  /tmp/v/metrolist-debug-b26.apk
 -- unzip -t --
     testing: kotlin/reflect/reflect.kotlin_builtins   OK
@@ -43,24 +43,24 @@ lib/x86_64/libdatastore_shared_counter.so
 -- manifest sdk --
  03 00 08 00 20 cf 00 00
 
-########## b47 ##########
--rw-r--r-- 1 runner runner 50029011 Dec 13 17:04 /tmp/v/metrolist-debug-b47.apk
-35bcd0f48dd9a1600095a5a7584112f6dbd260ee4993be5fb76bb53e241055c5  /tmp/v/metrolist-debug-b47.apk
+########## b51 ##########
+-rw-r--r-- 1 runner runner 50106335 Dec 13 17:42 /tmp/v/metrolist-debug-b51.apk
+768f8957927c7c2c8786d069e922e99f51540fe7b960c60bef400d65798998de  /tmp/v/metrolist-debug-b51.apk
 -- unzip -t --
-    testing: kotlin/reflect/reflect.kotlin_builtins   OK
-No errors detected in compressed data of /tmp/v/metrolist-debug-b47.apk.
+    testing: META-INF/MANIFEST.MF     OK
+No errors detected in compressed data of /tmp/v/metrolist-debug-b51.apk.
 -- apksigner --
 Verifies
 Verified using v1 scheme (JAR signing): false
 Verified using v2 scheme (APK Signature Scheme v2): true
-Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3 scheme (APK Signature Scheme v3): true
 Verified using v3.1 scheme (APK Signature Scheme v3.1): false
 Verified using v3.2 scheme (APK Signature Scheme v3.2): false
 Verified using v4 scheme (APK Signature Scheme v4): false
 Number of signers: 1
-V2 Signer: certificate SHA-256 digest: aaff86cb743493e03ec710c48a7358259d409bffb1e35a5e69daf73a65562fe4
+V3.0 Signer: certificate SHA-256 digest: aaff86cb743493e03ec710c48a7358259d409bffb1e35a5e69daf73a65562fe4
 -- badging --
-package: name='com.metrolist.music.debug' versionCode='203' versionName='14.1.0-restyle.47' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+package: name='com.metrolist.music.debug' versionCode='207' versionName='14.1.0-restyle.51' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
 sdkVersion:'24'
 -- native libs per ABI --
       3 arm64-v8a
