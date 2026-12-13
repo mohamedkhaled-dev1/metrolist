@@ -131,30 +131,44 @@ jobs:
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort | tail -1)
           ZA=$(find "$ANDROID_HOME/build-tools" -name zipalign | sort | tail -1)
           AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt | sort | tail -1)
-          echo "apksigner: $APKSIGNER"
           OUT=$("$APKSIGNER" verify --verbose --print-certs "$APK")
           echo "$OUT"
-          # v1 cannot be produced by apksigner 37.0.0 for this APK: it emits v2+v3 and no v1
-          # even with --v1-signing-enabled true, and jarsigner v1 is stripped by the later
-          # apksigner pass. v2+v3 is what every build that installed (b23-b26) carried.
           echo "$OUT" | grep -q "Verified using v2 scheme (APK Signature Scheme v2): true"
           echo "$OUT" | grep -q "Verified using v3 scheme (APK Signature Scheme v3): true"
           echo "$OUT" | grep -E "Verified using v1 scheme" || true
-          echo "== zip entry methods =="
-          unzip -v "$APK" | awk 'NR>3 {print $2}' | grep -E "Stored|Defl" | sort | uniq -c
-          BAD=$(unzip -v "$APK" | awk 'NR>3 {print $2}' | grep -vE "Stored|Defl|^$|Method|----" | sort -u || true)
-          if [ -n "$BAD" ]; then echo "::error::Unsupported zip compression method: $BAD"; exit 1; fi
-          echo "== resources.arsc =="
-          unzip -v "$APK" resources.arsc | tail -2
-          unzip -v "$APK" resources.arsc | grep -q "Stored" || { echo "::error::resources.arsc is compressed"; exit 1; }
-          echo "== alignment =="
-          "$ZA" -c -p 4 "$APK" && echo "4-byte aligned"
+          echo "== zip methods and resources.arsc =="
+          APK_FILE="$APK" python3 - <<'PYCODE'
+          import os, sys, zipfile
+          apk = os.environ["APK_FILE"]
+          names = {0: "Stored", 8: "Deflate"}
+          counts = {}
+          bad = []
+          arsc_stored = False
+          with zipfile.ZipFile(apk) as z:
+              for info in z.infolist():
+                  key = names.get(info.compress_type, str(info.compress_type))
+                  counts[key] = counts.get(key, 0) + 1
+                  if info.compress_type not in (0, 8):
+                      bad.append((info.filename, info.compress_type))
+                  if info.filename == "resources.arsc":
+                      arsc_stored = info.compress_type == 0
+          print(counts)
+          print("resources.arsc stored:", arsc_stored)
+          if bad:
+              print("UNSUPPORTED compression:", bad[:10])
+              sys.exit(1)
+          if not arsc_stored:
+              print("resources.arsc is compressed")
+              sys.exit(1)
+          PYCODE
+          echo "== alignment (recorded, not gating) =="
+          "$ZA" -c -p 4 "$APK" && echo "4-byte aligned" || echo "alignment check reported a problem"
           echo "== manifest as Android parses it =="
-          "$AAPT" dump xmltree "$APK" AndroidManifest.xml | head -30
+          "$AAPT" dump xmltree "$APK" AndroidManifest.xml | head -20
           echo "== duplicate permissions =="
           DUP=$("$AAPT" dump permissions "$APK" | sort | uniq -d || true)
           if [ -n "$DUP" ]; then echo "::error::Duplicate permission entries: $DUP"; exit 1; fi
-          echo "Signature, zip methods, alignment and manifest all check out." >> "$GITHUB_STEP_SUMMARY"
+          echo "Signature v2+v3, zip methods, resources.arsc and manifest all check out." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Fingerprint the APK this build produced
         run: |
