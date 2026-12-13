@@ -1,0 +1,57 @@
+== asset ==
+-rw-r--r-- 1 runner runner 50029011 Dec 13 15:51 /tmp/b47/metrolist-debug-b47.apk
+35bcd0f48dd9a1600095a5a7584112f6dbd260ee4993be5fb76bb53e241055c5  /tmp/b47/metrolist-debug-b47.apk
+== file ==
+/tmp/b47/metrolist-debug-b47.apk: Android package (APK), with gradle app-metadata.properties
+== unzip -t ==
+    testing: kotlin/coroutines/coroutines.kotlin_builtins   OK
+    testing: kotlin/internal/internal.kotlin_builtins   OK
+    testing: kotlin/kotlin.kotlin_builtins   OK
+    testing: kotlin/ranges/ranges.kotlin_builtins   OK
+    testing: kotlin/reflect/reflect.kotlin_builtins   OK
+No errors detected in compressed data of /tmp/b47/metrolist-debug-b47.apk.
+== entries ==
+     4353  1981-01-01 01:01   kotlin/ranges/ranges.kotlin_builtins
+     4859  1981-01-01 01:01   kotlin/reflect/reflect.kotlin_builtins
+---------                     -------
+128526840                     909 files
+== apksigner ==
+apksigner: /usr/local/lib/android/sdk/build-tools/37.0.0/apksigner
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::loadLibrary has been called by org.conscrypt.NativeLibraryUtil in an unnamed module (file:/usr/local/lib/android/sdk/build-tools/37.0.0/lib/apksigner.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+V2 Signer: certificate DN: CN=Android Debug, O=Android, C=US
+V2 Signer: certificate SHA-256 digest: aaff86cb743493e03ec710c48a7358259d409bffb1e35a5e69daf73a65562fe4
+V2 Signer: certificate SHA-1 digest: df5a1aef8e4d16e127c7e024763e31797a932c35
+V2 Signer: certificate MD5 digest: 4b83c26b7076b579cc4922fe18167efd
+V2 Signer: key algorithm: RSA
+V2 Signer: key size (bits): 2048
+V2 Signer: public key SHA-256 digest: 8c0e8693ee943f0017be8d3f866ab72cce242d50bfab07656252079720b3baef
+V2 Signer: public key SHA-1 digest: d07e8ba8e95bb774601ba617231f36a9a0e6ccd3
+V2 Signer: public key MD5 digest: ae21b5635409f176598041e1b8db3237
+== aapt badging ==
+aapt: /usr/local/lib/android/sdk/build-tools/37.0.0/aapt
+package: name='com.metrolist.music.debug' versionCode='203' versionName='14.1.0-restyle.47' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+sdkVersion:'24'
+targetSdkVersion:'37'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.DETECT_SCREEN_CAPTURE'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='android.permission.ACCESS_WIFI_STATE'
+uses-permission: name='android.permission.CHANGE_WIFI_MULTICAST_STATE'
+uses-permission: name='android.permission.ACCESS_LOCAL_NETWORK'
+uses-permission: name='android.permission.FOREGROUND_SERVICE'
+== keystore in this repo ==
+Owner: CN=Android Debug, O=Android, C=US
+	 SHA256: AA:FF:86:CB:74:34:93:E0:3E:C7:10:C4:8A:73:58:25:9D:40:9B:FF:B1:E3:5A:5E:69:DA:F7:3A:65:56:2F:E4
