@@ -4,6 +4,7 @@
 Runs in the build and render workflows before Gradle. Idempotent: every patched file carries an
 ONDA_CHROME_PATCH marker or the change is already present, so a second run is a no-op.
 """
+import os
 import re
 import sys
 from pathlib import Path
@@ -153,7 +154,11 @@ def patch_player():
             (PLAYER_BG_OLD, PLAYER_BG_NEW, "blurred artwork backdrop"),
             (TITLE_OLD, TITLE_NEW, "centred title animation"),
             (TITLE_COL_OLD, TITLE_COL_NEW, "centred title column"),
-            (PLAYER_SWAP_OLD, PLAYER_SWAP_NEW, "player surface swapped to the Onda one"),
+            # ONDA_STOCK_SURFACE=1 builds the stock player instead of the Onda surface, so a
+            # bisect can tell whether the rebuilt player is what a device refuses.
+            (PLAYER_SWAP_OLD, PLAYER_SWAP_NEW, "player surface swapped to the Onda one")
+            if os.environ.get("ONDA_STOCK_SURFACE") != "1"
+            else ("", "", "player surface left stock (ONDA_STOCK_SURFACE=1)"),
         ],
     )
     if changed or stripped:
