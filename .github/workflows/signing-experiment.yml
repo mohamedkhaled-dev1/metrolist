@@ -17,7 +17,7 @@ jobs:
       - name: Set up Android SDK command-line tools
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
 
-      - name: Full signing output
+      - name: jarsigner variants
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -27,25 +27,26 @@ jobs:
           gh release download debug-latest --pattern "metrolist-debug-b47.apk" --dir /tmp/s --clobber || true
           SRC=/tmp/s/metrolist-debug-b47.apk
           {
-            echo "apksigner: $BT/apksigner"
             base64 -d .github/debug-keystore.b64 > "$HOME/.android/debug.keystore" || true
-            ls -l "$HOME/.android/debug.keystore" || true
             "$ZA" -p -f 4 "$SRC" /tmp/s/aligned.apk || true
-            echo "== sign with v1 enabled, full output =="
-            "$BT/apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --min-sdk-version 19 --out /tmp/s/full.apk /tmp/s/aligned.apk 2>&1 || true
-            echo "== verify =="
-            "$BT/apksigner" verify --verbose --print-certs /tmp/s/full.apk 2>&1 | head -20 || true
-            echo "== META-INF entries =="
-            unzip -l /tmp/s/full.apk | grep -i "META-INF" | head -10 || true
-            echo "== manifest tree head =="
-            AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt 2>/dev/null | sort | tail -1)
-            "$AAPT" dump xmltree "$SRC" AndroidManifest.xml 2>&1 | head -25 || true
-            echo "== duplicate permissions =="
-            "$AAPT" dump permissions "$SRC" 2>&1 | sort | uniq -d || true
+            show() { "$BT/apksigner" verify --verbose "$1" 2>/dev/null | grep -E "Verifies|Verified using v1|Verified using v2|Verified using v3 scheme|DOES NOT" || true; }
+            echo "########## A: jarsigner only ##########"
+            cp /tmp/s/aligned.apk /tmp/s/a.apk
+            jarsigner -keystore "$HOME/.android/debug.keystore" -storepass android -keypass android /tmp/s/a.apk androiddebugkey 2>&1 | tail -5 || true
+            show /tmp/s/a.apk
+            echo "########## B: jarsigner then apksigner v2+v3 ##########"
+            cp /tmp/s/aligned.apk /tmp/s/b.apk
+            jarsigner -keystore "$HOME/.android/debug.keystore" -storepass android -keypass android /tmp/s/b.apk androiddebugkey 2>&1 | tail -3 || true
+            "$BT/apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --out /tmp/s/b2.apk /tmp/s/b.apk 2>&1 | grep -v "^WARNING" || true
+            show /tmp/s/b2.apk
+            echo "########## C: apksigner v2+v3 then jarsigner ##########"
+            "$BT/apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --out /tmp/s/c.apk /tmp/s/aligned.apk 2>&1 | grep -v "^WARNING" || true
+            jarsigner -keystore "$HOME/.android/debug.keystore" -storepass android -keypass android /tmp/s/c.apk androiddebugkey 2>&1 | tail -3 || true
+            show /tmp/s/c.apk
           } > ci-signing-experiment.txt 2>&1 || true
           cat ci-signing-experiment.txt
           git config user.name "metrolist-ci"
           git config user.email "ci@users.noreply.github.com"
           git add -f ci-signing-experiment.txt
-          git commit -m "ci: full apksigner output for v1 signing" || true
+          git commit -m "ci: jarsigner v1 variants" || true
           git push || true
