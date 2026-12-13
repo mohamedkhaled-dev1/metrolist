@@ -105,14 +105,53 @@ jobs:
             git push
           fi
 
-      - name: Verify the APK signature
+      - name: Re-sign the APK with v1, v2 and v3 schemes
         run: |
+          set -euo pipefail
+          APK=$(ls androidApp/build/outputs/apk/debug/*.apk | head -1)
+          BT=$(dirname "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort | tail -1)")
+          ZA=$(find "$ANDROID_HOME/build-tools" -name zipalign | sort | tail -1)
+          "$ZA" -p -f 4 "$APK" /tmp/aligned.apk
+          "$BT/apksigner" sign \
+            --ks "$HOME/.android/debug.keystore" \
+            --ks-pass pass:android \
+            --key-pass pass:android \
+            --ks-key-alias androiddebugkey \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            --out /tmp/resigned.apk /tmp/aligned.apk
+          cp /tmp/resigned.apk "$APK"
+          echo "Re-signed the APK with v1, v2 and v3." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify the APK signature and how Android reads the zip
+        run: |
+          set -euo pipefail
           APK=$(ls androidApp/build/outputs/apk/debug/*.apk | head -1)
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort | tail -1)
+          ZA=$(find "$ANDROID_HOME/build-tools" -name zipalign | sort | tail -1)
+          AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt | sort | tail -1)
           echo "apksigner: $APKSIGNER"
-          "$APKSIGNER" verify --verbose --print-certs "$APK"
-          "$APKSIGNER" verify "$APK"
-          echo "Signature verified on the built APK." >> "$GITHUB_STEP_SUMMARY"
+          OUT=$("$APKSIGNER" verify --verbose --print-certs "$APK")
+          echo "$OUT"
+          echo "$OUT" | grep -q "Verified using v1 scheme (JAR signing): true"
+          echo "$OUT" | grep -q "Verified using v2 scheme (APK Signature Scheme v2): true"
+          echo "$OUT" | grep -q "Verified using v3 scheme (APK Signature Scheme v3): true"
+          echo "== zip entry methods =="
+          unzip -v "$APK" | awk 'NR>3 {print $2}' | grep -E "Stored|Defl" | sort | uniq -c
+          BAD=$(unzip -v "$APK" | awk 'NR>3 {print $2}' | grep -vE "Stored|Defl|^$|Method|----" | sort -u || true)
+          if [ -n "$BAD" ]; then echo "::error::Unsupported zip compression method: $BAD"; exit 1; fi
+          echo "== resources.arsc =="
+          unzip -v "$APK" resources.arsc | tail -2
+          unzip -v "$APK" resources.arsc | grep -q "Stored" || { echo "::error::resources.arsc is compressed"; exit 1; }
+          echo "== alignment =="
+          "$ZA" -c -p 4 "$APK" && echo "4-byte aligned"
+          echo "== manifest as Android parses it =="
+          "$AAPT" dump xmltree "$APK" AndroidManifest.xml | head -30
+          echo "== duplicate permissions =="
+          DUP=$("$AAPT" dump permissions "$APK" | sort | uniq -d || true)
+          if [ -n "$DUP" ]; then echo "::error::Duplicate permission entries: $DUP"; exit 1; fi
+          echo "Signature, zip methods, alignment and manifest all check out." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Fingerprint the APK this build produced
         run: |
