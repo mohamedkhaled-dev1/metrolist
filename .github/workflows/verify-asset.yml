@@ -47,6 +47,12 @@ jobs:
               "$APKSIGNER" verify --verbose --print-certs "$PUB" 2>/dev/null | grep -E "Verifies|Verified using|Number of signers|certificate SHA-256" || true
               echo "-- badging --"
               "$AAPT" dump badging "$PUB" | head -2 || true
+              echo "-- native libs per ABI --"
+              unzip -l "$PUB" | awk '$4 ~ /^lib\// {split($4,a,"/"); print a[2]}' | sort | uniq -c || true
+              echo "-- .so count --"
+              unzip -l "$PUB" | grep -c "\.so$" || true
+              echo "-- .so list --"
+              unzip -l "$PUB" | awk '$4 ~ /\.so$/ {print $4}' | head -12 || true
               echo "-- resources.arsc header --"
               unzip -p "$PUB" resources.arsc | head -c 16 | od -An -tx1 || true
               echo "-- manifest sdk --"
