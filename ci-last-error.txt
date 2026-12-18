@@ -1,135 +1,125 @@
 == matches ==
-    Unresolved reference 'title' on receiver of type 'String'.
 FAILURE: Build failed with an exception.
 * What went wrong:
 Execution failed for task ':shared:compileAndroidMain' (registered by plugin 'com.android.internal.kotlin.multiplatform.library').
-         Unresolved reference 'title' on receiver of type 'String'.
 == last 150 lines ==
-[41/153] Building C object libopus/CMakeFiles/opus.dir/silk/tables_other.c.o
-[42/153] Building C object libopus/CMakeFiles/opus.dir/silk/tables_pulses_per_block.c.o
-[43/153] Building C object libopus/CMakeFiles/opus.dir/silk/control_audio_bandwidth.c.o
-[44/153] Building C object libopus/CMakeFiles/opus.dir/silk/quant_LTP_gains.c.o
-[45/153] Building C object libopus/CMakeFiles/opus.dir/silk/VQ_WMat_EC.c.o
-[46/153] Building C object libopus/CMakeFiles/opus.dir/silk/VAD.c.o
-[47/153] Building C object libopus/CMakeFiles/opus.dir/silk/HP_variable_cutoff.c.o
-[48/153] Building C object libopus/CMakeFiles/opus.dir/silk/NLSF_VQ.c.o
-[49/153] Building C object libopus/CMakeFiles/opus.dir/silk/NLSF_unpack.c.o
-[50/153] Building C object libopus/CMakeFiles/opus.dir/silk/NLSF_encode.c.o
-[51/153] Building C object libopus/CMakeFiles/opus.dir/silk/process_NLSFs.c.o
-[52/153] Building C object libopus/CMakeFiles/opus.dir/silk/NLSF_del_dec_quant.c.o
-[53/153] Building C object libopus/CMakeFiles/opus.dir/silk/stereo_MS_to_LR.c.o
-[54/153] Building C object libopus/CMakeFiles/opus.dir/silk/stereo_LR_to_MS.c.o
-[55/153] Building C object libopus/CMakeFiles/opus.dir/silk/check_control_input.c.o
-[56/153] Building C object libopus/CMakeFiles/opus.dir/silk/control_SNR.c.o
-[57/153] Building C object libopus/CMakeFiles/opus.dir/silk/init_encoder.c.o
-[58/153] Building C object libopus/CMakeFiles/opus.dir/silk/ana_filt_bank_1.c.o
-[59/153] Building C object libopus/CMakeFiles/opus.dir/silk/control_codec.c.o
-[60/153] Building C object libopus/CMakeFiles/opus.dir/silk/A2NLSF.c.o
-[61/153] Building C object libopus/CMakeFiles/opus.dir/silk/biquad_alt.c.o
-[62/153] Building C object libopus/CMakeFiles/opus.dir/silk/bwexpander_32.c.o
-[63/153] Building C object libopus/CMakeFiles/opus.dir/silk/debug.c.o
-[64/153] Building C object libopus/CMakeFiles/opus.dir/silk/bwexpander.c.o
-[65/153] Building C object libopus/CMakeFiles/opus.dir/silk/decode_pitch.c.o
-[66/153] Building C object libopus/CMakeFiles/opus.dir/silk/inner_prod_aligned.c.o
-[67/153] Building C object libopus/CMakeFiles/opus.dir/silk/lin2log.c.o
-[68/153] Building C object libopus/CMakeFiles/opus.dir/silk/log2lin.c.o
-[69/153] Building C object libopus/CMakeFiles/opus.dir/silk/LPC_analysis_filter.c.o
-[70/153] Building C object libopus/CMakeFiles/opus.dir/silk/table_LSF_cos.c.o
-[71/153] Building C object libopus/CMakeFiles/opus.dir/silk/LPC_inv_pred_gain.c.o
-[72/153] Building C object libopus/CMakeFiles/opus.dir/silk/NLSF2A.c.o
-[73/153] Building C object libopus/CMakeFiles/opus.dir/silk/NLSF_stabilize.c.o
-[74/153] Building C object libopus/CMakeFiles/opus.dir/silk/pitch_est_tables.c.o
-[75/153] Building C object libopus/CMakeFiles/opus.dir/silk/NLSF_VQ_weights_laroia.c.o
-[76/153] Building C object libopus/CMakeFiles/opus.dir/silk/resampler_down2_3.c.o
-[77/153] Building C object libopus/CMakeFiles/opus.dir/silk/resampler.c.o
-[78/153] Building C object libopus/CMakeFiles/opus.dir/silk/resampler_down2.c.o
-[79/153] Building C object libopus/CMakeFiles/opus.dir/silk/resampler_private_AR2.c.o
-[80/153] Building C object libopus/CMakeFiles/opus.dir/silk/resampler_private_IIR_FIR.c.o
-[81/153] Building C object libopus/CMakeFiles/opus.dir/silk/resampler_private_up2_HQ.c.o
-[82/153] Building C object libopus/CMakeFiles/opus.dir/silk/resampler_rom.c.o
-[83/153] Building C object libopus/CMakeFiles/opus.dir/silk/resampler_private_down_FIR.c.o
+[83/153] Building C object libopus/CMakeFiles/opus.dir/silk/resampler_rom.c.o
 [84/153] Building C object libopus/CMakeFiles/opus.dir/silk/sigm_Q15.c.o
 [85/153] Building C object libopus/CMakeFiles/opus.dir/silk/sort.c.o
 [86/153] Building C object libopus/CMakeFiles/opus.dir/silk/stereo_decode_pred.c.o
 [87/153] Building C object libopus/CMakeFiles/opus.dir/silk/sum_sqr_shift.c.o
-[88/153] Building C object libopus/CMakeFiles/opus.dir/silk/stereo_find_predictor.c.o
-[89/153] Building C object libopus/CMakeFiles/opus.dir/silk/stereo_encode_pred.c.o
+[88/153] Building C object libopus/CMakeFiles/opus.dir/silk/stereo_encode_pred.c.o
+[89/153] Building C object libopus/CMakeFiles/opus.dir/silk/stereo_find_predictor.c.o
 [90/153] Building C object libopus/CMakeFiles/opus.dir/silk/stereo_quant_pred.c.o
 [91/153] Building C object libopus/CMakeFiles/opus.dir/silk/LPC_fit.c.o
 [92/153] Building C object libopus/CMakeFiles/opus.dir/celt/celt.c.o
 [93/153] Building C object libopus/CMakeFiles/opus.dir/celt/bands.c.o
-[94/153] Building C object libopus/CMakeFiles/opus.dir/celt/celt_decoder.c.o
-[95/153] Building C object libopus/CMakeFiles/opus.dir/celt/cwrs.c.o
-[96/153] Building C object libopus/CMakeFiles/opus.dir/celt/entcode.c.o
+
+> Task :androidApp:processReleaseResources
+> Task :opusDecoder:checkReleaseAarMetadata
+> Task :opusDecoder:extractDeepLinksForAarRelease
+
+> Task :opusDecoder:buildOpusJni
+[94/153] Building C object libopus/CMakeFiles/opus.dir/celt/cwrs.c.o
+[95/153] Building C object libopus/CMakeFiles/opus.dir/celt/entcode.c.o
+[96/153] Building C object libopus/CMakeFiles/opus.dir/celt/celt_decoder.c.o
 [97/153] Building C object libopus/CMakeFiles/opus.dir/celt/entdec.c.o
-[98/153] Building C object libopus/CMakeFiles/opus.dir/celt/celt_encoder.c.o
-[99/153] Building C object libopus/CMakeFiles/opus.dir/celt/entenc.c.o
+[98/153] Building C object libopus/CMakeFiles/opus.dir/celt/entenc.c.o
+[99/153] Building C object libopus/CMakeFiles/opus.dir/celt/celt_encoder.c.o
 [100/153] Building C object libopus/CMakeFiles/opus.dir/celt/laplace.c.o
 [101/153] Building C object libopus/CMakeFiles/opus.dir/celt/mathops.c.o
-[102/153] Building C object libopus/CMakeFiles/opus.dir/celt/kiss_fft.c.o
-[103/153] Building C object libopus/CMakeFiles/opus.dir/celt/mdct_pfa.c.o
-[104/153] Building C object libopus/CMakeFiles/opus.dir/celt/modes.c.o
-[105/153] Building C object libopus/CMakeFiles/opus.dir/celt/mdct.c.o
+[102/153] Building C object libopus/CMakeFiles/opus.dir/celt/mdct_pfa.c.o
+[103/153] Building C object libopus/CMakeFiles/opus.dir/celt/kiss_fft.c.o
+[104/153] Building C object libopus/CMakeFiles/opus.dir/celt/mdct.c.o
+[105/153] Building C object libopus/CMakeFiles/opus.dir/celt/modes.c.o
 [106/153] Building C object libopus/CMakeFiles/opus.dir/celt/pitch.c.o
 [107/153] Building C object libopus/CMakeFiles/opus.dir/celt/celt_lpc.c.o
-[108/153] Building C object libopus/CMakeFiles/opus.dir/celt/vq.c.o
+[108/153] Building C object libopus/CMakeFiles/opus.dir/celt/quant_bands.c.o
 [109/153] Building C object libopus/CMakeFiles/opus.dir/celt/celt_tx_tables.c.o
-[110/153] Building C object libopus/CMakeFiles/opus.dir/celt/quant_bands.c.o
-[111/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/apply_sine_window_FLP.c.o
-[112/153] Building C object libopus/CMakeFiles/opus.dir/celt/rate.c.o
-[113/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/corrMatrix_FLP.c.o
-[114/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/encode_frame_FLP.c.o
-[115/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/find_pitch_lags_FLP.c.o
-[116/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/find_LPC_FLP.c.o
-[117/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/find_LTP_FLP.c.o
+[110/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/apply_sine_window_FLP.c.o
+[111/153] Building C object libopus/CMakeFiles/opus.dir/celt/vq.c.o
+[112/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/corrMatrix_FLP.c.o
+[113/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/find_LPC_FLP.c.o
+[114/153] Building C object libopus/CMakeFiles/opus.dir/celt/rate.c.o
+[115/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/encode_frame_FLP.c.o
+[116/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/find_LTP_FLP.c.o
+[117/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/find_pitch_lags_FLP.c.o
 [118/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/find_pred_coefs_FLP.c.o
-[119/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/LTP_scale_ctrl_FLP.c.o
-[120/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/LPC_analysis_filter_FLP.c.o
+[119/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/LPC_analysis_filter_FLP.c.o
+[120/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/LTP_scale_ctrl_FLP.c.o
 [121/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/LTP_analysis_filter_FLP.c.o
-[122/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/noise_shape_analysis_FLP.c.o
-[123/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/regularize_correlations_FLP.c.o
-[124/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/process_gains_FLP.c.o
+[122/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/regularize_correlations_FLP.c.o
+[123/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/process_gains_FLP.c.o
+[124/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/noise_shape_analysis_FLP.c.o
 [125/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/warped_autocorrelation_FLP.c.o
 [126/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/residual_energy_FLP.c.o
-[127/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/wrappers_FLP.c.o
-[128/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/autocorrelation_FLP.c.o
-[129/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/bwexpander_FLP.c.o
-[130/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/energy_FLP.c.o
-[131/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/burg_modified_FLP.c.o
+[127/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/autocorrelation_FLP.c.o
+[128/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/wrappers_FLP.c.o
+[129/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/burg_modified_FLP.c.o
+[130/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/bwexpander_FLP.c.o
+[131/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/energy_FLP.c.o
 [132/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/inner_product_FLP.c.o
-[133/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/LPC_inv_pred_gain_FLP.c.o
-[134/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/k2a_FLP.c.o
+[133/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/k2a_FLP.c.o
+[134/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/LPC_inv_pred_gain_FLP.c.o
 [135/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/scale_copy_vector_FLP.c.o
-[136/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/scale_vector_FLP.c.o
-[137/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/schur_FLP.c.o
+[136/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/schur_FLP.c.o
+[137/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/scale_vector_FLP.c.o
 [138/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/sort_FLP.c.o
 [139/153] Building C object libopus/CMakeFiles/opus.dir/celt/arm/armcpu.c.o
 [140/153] Building C object libopus/CMakeFiles/opus.dir/silk/arm/arm_silk_map.c.o
-[141/153] Building C object libopus/CMakeFiles/opus.dir/dnn/arm/arm_dnn_map.c.o
-[142/153] Building C object libopus/CMakeFiles/opus.dir/celt/arm/arm_celt_map.c.o
-[143/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/pitch_analysis_core_FLP.c.o
+[141/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/pitch_analysis_core_FLP.c.o
+[142/153] Building C object libopus/CMakeFiles/opus.dir/dnn/arm/arm_dnn_map.c.o
+[143/153] Building C object libopus/CMakeFiles/opus.dir/celt/arm/arm_celt_map.c.o
 [144/153] Building C object libopus/CMakeFiles/opus.dir/celt/arm/celt_mdct_tx.c.o
-[145/153] Building C object libopus/CMakeFiles/opus.dir/silk/arm/biquad_alt_neon_intr.c.o
-[146/153] Building C object libopus/CMakeFiles/opus.dir/celt/arm/pitch_neon_intr.c.o
-[147/153] Building C object libopus/CMakeFiles/opus.dir/celt/arm/celt_neon_intr.c.o
-[148/153] Building C object libopus/CMakeFiles/opus.dir/silk/arm/LPC_inv_pred_gain_neon_intr.c.o
-[149/153] Building C object libopus/CMakeFiles/opus.dir/silk/arm/NSQ_neon.c.o
+[145/153] Building C object libopus/CMakeFiles/opus.dir/celt/arm/celt_neon_intr.c.o
+[146/153] Building C object libopus/CMakeFiles/opus.dir/silk/arm/biquad_alt_neon_intr.c.o
+
+> Task :shared:extractAndroidMainAnnotations
+> Task :opusDecoder:mergeReleaseConsumerProguardFiles
+> Task :opusDecoder:extractReleaseAnnotations
+> Task :opusDecoder:mergeReleaseJavaResource
+> Task :opusDecoder:syncReleaseLibJars
+> Task :opusDecoder:bundleReleaseLocalLintAar
+> Task :opusDecoder:writeReleaseLintModelMetadata
+> Task :opusDecoder:generateReleaseLintVitalModel
+> Task :androidApp:collectReleaseDependencies
+> Task :androidApp:sdkReleaseDependencyData
+> Task :androidApp:validateSigningRelease
+> Task :androidApp:writeReleaseAppMetadata
+> Task :androidApp:writeReleaseSigningConfigVersions
+
+> Task :opusDecoder:buildOpusJni
+[147/153] Building C object libopus/CMakeFiles/opus.dir/celt/arm/pitch_neon_intr.c.o
+[148/153] Building C object libopus/CMakeFiles/opus.dir/silk/arm/NSQ_neon.c.o
+[149/153] Building C object libopus/CMakeFiles/opus.dir/silk/arm/LPC_inv_pred_gain_neon_intr.c.o
 [150/153] Building CXX object CMakeFiles/opusV2JNI.dir/opus_jni.cc.o
 [151/153] Building C object libopus/CMakeFiles/opus.dir/silk/arm/NSQ_del_dec_neon_intr.c.o
 [152/153] Linking C static library libopus/libopus.a
 [153/153] Linking CXX shared library libopusV2JNI.so
 
-> Task :opusDecoder:mergeDebugJniLibFolders
-> Task :opusDecoder:mergeDebugNativeLibs
-> Task :opusDecoder:copyDebugJniLibsProjectOnly
-> Task :androidApp:mergeDebugNativeLibs
-> Task :androidApp:stripDebugDebugSymbols
+> Task :opusDecoder:mergeReleaseJniLibFolders
+> Task :opusDecoder:mergeReleaseNativeLibs
+> Task :opusDecoder:copyReleaseJniLibsProjectOnly
+> Task :androidApp:mergeReleaseNativeLibs
+> Task :androidApp:stripReleaseDebugSymbols
+> Task :androidApp:extractReleaseNativeDebugMetadata
+> Task :androidApp:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :opusDecoder:lintVitalAnalyzeRelease
+> Task :shared:compileAndroidMain
+Problem found: Kotlin compiler: NONE_APPLICABLE (id: NONE_APPLICABLE, in kotlin > compiler:error)
+  Kotlin compiler error
+    None of the following candidates is applicable:
+
+    fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit:
+      No parameter with name 'thumb' found.
+      No parameter with name 'track' found.
+
+    fun Slider(state: SliderState, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ..., thumb: ComposableFunction1<SliderState, Unit> = ..., track: ComposableFunction1<SliderState, Unit> = ...): Unit:
+      No parameter with name 'value' found.
+      No value passed for parameter 'state'.
+    Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/player/OndaPlayerSurface.kt:205
 
 > Task :shared:compileAndroidMain FAILED
-Problem found: Kotlin compiler: UNRESOLVED_REFERENCE (id: UNRESOLVED_REFERENCE, in kotlin > compiler:error)
-  Kotlin compiler error
-    Unresolved reference 'title' on receiver of type 'String'.
-    Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/player/PlayerScreen.kt:935
 
 [Incubating] Problems report is available at: file:///home/runner/work/metrolist/metrolist/build/reports/problems/problems-report.html
 
@@ -138,20 +128,28 @@ FAILURE: Build failed with an exception.
 * What went wrong:
 Execution failed for task ':shared:compileAndroidMain' (registered by plugin 'com.android.internal.kotlin.multiplatform.library').
 > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-   > Kotlin compiler: UNRESOLVED_REFERENCE
+   > Kotlin compiler: NONE_APPLICABLE
        Kotlin compiler error
-         Unresolved reference 'title' on receiver of type 'String'.
-         Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/player/PlayerScreen.kt:935
+         None of the following candidates is applicable:
+     
+         fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit:
+           No parameter with name 'thumb' found.
+           No parameter with name 'track' found.
+     
+         fun Slider(state: SliderState, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ..., thumb: ComposableFunction1<SliderState, Unit> = ..., track: ComposableFunction1<SliderState, Unit> = ...): Unit:
+           No parameter with name 'value' found.
+           No value passed for parameter 'state'.
+         Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/player/OndaPlayerSurface.kt:205
 
 * Try:
 > Run with --stacktrace option to get the stack trace.
 > Run with --info or --debug option to get more log output.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 9m
-82 actionable tasks: 80 executed, 2 from cache
+BUILD FAILED in 7m 45s
+110 actionable tasks: 109 executed, 1 from cache
 
 Publishing Build Scan to Develocity...
-https://gradle.com/s/wnoibeuh2nm4e
+https://gradle.com/s/uyt67nl3bw224
 
 Configuration cache entry stored.
