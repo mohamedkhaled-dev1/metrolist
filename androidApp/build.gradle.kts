@@ -279,7 +279,8 @@ android {
         vectorDrawables.useSupportLibrary = true
 
         buildConfigField("Long", "DISCORD_APP_ID", "1447278780795064401L")
-        buildConfigField("Boolean", "UPDATER_ENABLED", "true")
+        // ONDA_CHROME_PATCH: no update check in any build type we ship.
+        buildConfigField("Boolean", "UPDATER_ENABLED", "false")
         buildConfigField("String", "BUNDLED_LANGUAGE_TAGS", "\"${bundledLanguageTags.joinToString(",")}\"")
     }
 
@@ -334,6 +335,8 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             manifestPlaceholders["appLabel"] = "Metrolist KMP Debug"
+            // ONDA_CHROME_PATCH: our builds never check for, prompt for, or install an update.
+            buildConfigField("Boolean", "UPDATER_ENABLED", "false")
         }
     }
 

@@ -4834,7 +4834,7 @@
     <!-- Translators: Error message about no playable stream in the playback. -->
     <string name="playback_error_no_playable_stream">No playable audio stream was found.</string>
     <!-- Translators: Error message about track unavailable in the playback. -->
-    <string name="playback_error_track_unavailable">This track is unavailable.</string>
+    <string name="playback_error_track_unavailable">This track is not available in your region.</string>
     <!-- Translators: Error message about age restricted in the playback. -->
     <string name="playback_error_age_restricted">This track is age-restricted.</string>
     <!-- Translators: Error message about no music video in the playback. -->

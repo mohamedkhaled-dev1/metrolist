@@ -933,6 +933,7 @@ fun PlayerScreen(
                 title = currentSong?.title ?: "",
                 artist = currentSong?.artists?.joinToString(", ") { it.name } ?: "",
                 album = currentSong?.album,
+                artworkUrl = currentSong?.displayThumbnail,
                 isPlaying = isPlaying,
                 isFavorite = isLiked,
                 progress = if (duration > 0L) ondaPosition.toFloat() / duration.toFloat() else 0f,
@@ -959,6 +960,7 @@ fun PlayerScreen(
         modifier = modifier,
     )
     return
+
 
 
 
