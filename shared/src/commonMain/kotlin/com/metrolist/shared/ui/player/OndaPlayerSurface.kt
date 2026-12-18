@@ -32,9 +32,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -202,8 +204,13 @@ fun OndaPlayerSurface(
 
             Spacer(Modifier.weight(1f))
 
+            val sliderState = remember { SliderState(state.progress.coerceIn(0f, 1f), 0) }
+            LaunchedEffect(state.progress) {
+                val target = state.progress.coerceIn(0f, 1f)
+                if (kotlin.math.abs(sliderState.value - target) > 0.002f) sliderState.value = target
+            }
             Slider(
-                value = state.progress.coerceIn(0f, 1f),
+                state = sliderState,
                 onValueChange = onSeek,
                 thumb = {
                     Box(
@@ -223,7 +230,7 @@ fun OndaPlayerSurface(
                     ) {
                         Box(
                             Modifier
-                                .fillMaxWidth(state.progress.coerceIn(0f, 1f))
+                                .fillMaxWidth(sliderState.value.coerceIn(0f, 1f))
                                 .height(4.dp)
                                 .background(Color.White),
                         )
