@@ -181,6 +181,7 @@ PLAYER_SWAP_NEW = """    val isPlaying =
                 title = currentSong?.title ?: "",
                 artist = currentSong?.artists?.joinToString(", ") { it.name } ?: "",
                 album = currentSong?.album,
+                artworkUrl = currentSong?.displayThumbnail,
                 isPlaying = isPlaying,
                 isFavorite = isLiked,
                 progress = if (duration > 0L) ondaPosition.toFloat() / duration.toFloat() else 0f,
@@ -397,6 +398,51 @@ def patch_songlist():
         YTITEM.write_text(src)
 
 
+GRADLE_DEBUG_OLD = """        debug {
+            applicationIdSuffix = ".debug"
+            manifestPlaceholders["appLabel"] = "Metrolist KMP Debug"
+        }"""
+
+GRADLE_DEBUG_NEW = """        debug {
+            applicationIdSuffix = ".debug"
+            manifestPlaceholders["appLabel"] = "Metrolist KMP Debug"
+            // ONDA_CHROME_PATCH: our builds never check for, prompt for, or install an update.
+            buildConfigField("Boolean", "UPDATER_ENABLED", "false")
+        }"""
+
+
+def patch_gradle_debug():
+    if not GRADLE.exists():
+        print("gradle file missing")
+        return
+    src = GRADLE.read_text()
+    if GRADLE_DEBUG_OLD in src:
+        GRADLE.write_text(src.replace(GRADLE_DEBUG_OLD, GRADLE_DEBUG_NEW, 1))
+        print("updater disabled for debug builds")
+    else:
+        print("debug block already patched or anchor missing")
+
+
+STRINGS = ROOT / "shared/src/commonMain/composeResources/values/strings.xml"
+STRINGS_OLD = '<string name="playback_error_track_unavailable">This track is unavailable.</string>'
+STRINGS_NEW = (
+    '<string name="playback_error_track_unavailable">This track is not available in your region.'
+    "</string>"
+)
+
+
+def patch_strings():
+    if not STRINGS.exists():
+        print("strings.xml missing")
+        return
+    src = STRINGS.read_text()
+    if STRINGS_OLD in src:
+        STRINGS.write_text(src.replace(STRINGS_OLD, STRINGS_NEW, 1))
+        print("unavailable-track message now names the region")
+    else:
+        print("unavailable-track message already patched or anchor missing")
+
+
 def patch_gradle():
     if not GRADLE.exists():
         print("gradle file missing")
@@ -426,6 +472,8 @@ def main():
     patch_search_recent()
     patch_songlist()
     patch_gradle()
+    patch_gradle_debug()
+    patch_strings()
     return 0
 
 
