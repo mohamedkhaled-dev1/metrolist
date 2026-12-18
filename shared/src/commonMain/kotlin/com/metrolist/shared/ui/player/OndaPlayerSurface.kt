@@ -32,11 +32,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderState
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -204,40 +202,16 @@ fun OndaPlayerSurface(
 
             Spacer(Modifier.weight(1f))
 
-            val sliderState = remember { SliderState(state.progress.coerceIn(0f, 1f), 0) }
-            LaunchedEffect(state.progress) {
-                val target = state.progress.coerceIn(0f, 1f)
-                if (kotlin.math.abs(sliderState.value - target) > 0.002f) sliderState.value = target
-            }
             Slider(
-                state = sliderState,
+                value = state.progress.coerceIn(0f, 1f),
                 onValueChange = onSeek,
-                thumb = {
-                    Box(
-                        Modifier
-                            .size(12.dp)
-                            .clip(CircleShape)
-                            .background(Color.White),
-                    )
-                },
-                track = {
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .height(4.dp)
-                            .clip(RoundedCornerShape(2.dp))
-                            .background(Color.White.copy(alpha = 0.22f)),
-                    ) {
-                        Box(
-                            Modifier
-                                .fillMaxWidth(sliderState.value.coerceIn(0f, 1f))
-                                .height(4.dp)
-                                .background(Color.White),
-                        )
-                    }
-                },
-                colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = Color.White),
-                modifier = Modifier.fillMaxWidth().height(24.dp),
+                colors =
+                    SliderDefaults.colors(
+                        thumbColor = Color.White,
+                        activeTrackColor = Color.White,
+                        inactiveTrackColor = Color.White.copy(alpha = 0.22f),
+                    ),
+                modifier = Modifier.fillMaxWidth().height(22.dp),
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(state.positionText, color = OndaMuted, fontSize = 12.sp)
