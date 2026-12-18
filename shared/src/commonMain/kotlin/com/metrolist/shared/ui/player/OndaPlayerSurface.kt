@@ -11,6 +11,9 @@ package com.metrolist.shared.ui.player
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -106,7 +109,12 @@ fun OndaPlayerSurface(
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.62f)))
         }
 
-        Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.statusBars)
+                .padding(horizontal = 24.dp),
+        ) {
             Spacer(Modifier.height(12.dp))
 
             // Top row: back chevron, the Artwork / Lyrics / Queue control, then the two small actions.
@@ -197,12 +205,31 @@ fun OndaPlayerSurface(
             Slider(
                 value = state.progress.coerceIn(0f, 1f),
                 onValueChange = onSeek,
-                colors =
-                    SliderDefaults.colors(
-                        thumbColor = Color.White,
-                        activeTrackColor = Color.White,
-                        inactiveTrackColor = Color.White.copy(alpha = 0.22f),
-                    ),
+                thumb = {
+                    Box(
+                        Modifier
+                            .size(12.dp)
+                            .clip(CircleShape)
+                            .background(Color.White),
+                    )
+                },
+                track = {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(4.dp)
+                            .clip(RoundedCornerShape(2.dp))
+                            .background(Color.White.copy(alpha = 0.22f)),
+                    ) {
+                        Box(
+                            Modifier
+                                .fillMaxWidth(state.progress.coerceIn(0f, 1f))
+                                .height(4.dp)
+                                .background(Color.White),
+                        )
+                    }
+                },
+                colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = Color.White),
                 modifier = Modifier.fillMaxWidth().height(24.dp),
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
