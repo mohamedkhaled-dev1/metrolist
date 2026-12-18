@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.components.images.AsyncImage
 
 private val OndaAccent = Color(0xFFF56B3B)
 private val OndaMuted = Color(0xFFA0A0A6)
@@ -58,7 +59,7 @@ data class OndaPlayerState(
     val title: String,
     val artist: String,
     val album: String? = null,
-    val artwork: Painter? = null,
+    val artworkUrl: String? = null,
     val isPlaying: Boolean = false,
     val isLoading: Boolean = false,
     val isFavorite: Boolean = false,
@@ -95,9 +96,9 @@ fun OndaPlayerSurface(
     var queueOpen by remember { mutableStateOf(false) }
     Box(modifier.fillMaxSize().background(Color.Black)) {
         // Blurred, heavily darkened artwork backdrop.
-        if (state.artwork != null) {
-            Image(
-                painter = state.artwork,
+        if (state.artworkUrl != null) {
+            AsyncImage(
+                url = state.artworkUrl,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize().blur(60.dp).padding(0.dp),
@@ -155,9 +156,9 @@ fun OndaPlayerSurface(
                         .clip(RoundedCornerShape(14.dp))
                         .background(Color.White.copy(alpha = 0.06f)),
                 ) {
-                    if (state.artwork != null) {
-                        Image(
-                            painter = state.artwork,
+                    if (state.artworkUrl != null) {
+                        AsyncImage(
+                            url = state.artworkUrl,
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize(),
