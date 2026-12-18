@@ -411,6 +411,22 @@ GRADLE_DEBUG_NEW = """        debug {
         }"""
 
 
+UPDATER_DEFAULT_OLD = '        buildConfigField("Boolean", "UPDATER_ENABLED", "true")'
+UPDATER_DEFAULT_NEW = '        // ONDA_CHROME_PATCH: no update check in any build type we ship.\n        buildConfigField("Boolean", "UPDATER_ENABLED", "false")'
+
+
+def patch_updater_default():
+    if not GRADLE.exists():
+        print("gradle file missing")
+        return
+    src = GRADLE.read_text()
+    if UPDATER_DEFAULT_OLD in src:
+        GRADLE.write_text(src.replace(UPDATER_DEFAULT_OLD, UPDATER_DEFAULT_NEW, 1))
+        print("updater disabled in defaultConfig (covers release and debug)")
+    else:
+        print("updater default already patched or anchor missing")
+
+
 def patch_gradle_debug():
     if not GRADLE.exists():
         print("gradle file missing")
@@ -472,6 +488,7 @@ def main():
     patch_search_recent()
     patch_songlist()
     patch_gradle()
+    patch_updater_default()
     patch_gradle_debug()
     patch_strings()
     return 0
