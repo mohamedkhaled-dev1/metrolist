@@ -17,6 +17,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
@@ -308,7 +310,7 @@ class OndaRenderTest {
                             AlbumItem(
                                 id = "album-1",
                                 title = "Nocturne in Fluted Glass",
-                                thumbnail = null,
+                                thumbnail = artFile(compose.activity, "art1.b64"),
                                 artists = listOf(ArtistTiny(id = "artist-1", name = "Clara Lindholm")),
                                 year = "2026",
                                 type = "Album",
@@ -338,6 +340,9 @@ class OndaRenderTest {
                 }
             }
         }
+        compose.waitForIdle()
+        Thread.sleep(2500)
+        compose.waitForIdle()
         compose.onRoot().captureRoboImage("build/onda-renders/album-header.png")
     }
 
@@ -362,9 +367,9 @@ class OndaRenderTest {
                                             style = MokaShelfStyle.COVERS,
                                             items =
                                                 listOf(
-                                                    MokaShelfItem("a", "Nocturne in Fluted Glass", "Clara Lindholm", "https://picsum.photos/seed/moka-1/600"),
-                                                    MokaShelfItem("b", "Late Night Drive", "Playlist", "https://picsum.photos/seed/moka-2/600"),
-                                                    MokaShelfItem("c", "Amber Corridor", "Clara Lindholm", "https://picsum.photos/seed/moka-3/600"),
+                                                    MokaShelfItem("a", "Nocturne in Fluted Glass", "Clara Lindholm", artPainter("art1.b64")),
+                                                    MokaShelfItem("b", "Late Night Drive", "Playlist", artPainter("art2.b64")),
+                                                    MokaShelfItem("c", "Amber Corridor", "Clara Lindholm", artPainter("art3.b64")),
                                                 ),
                                         ),
                                         MokaShelf(
@@ -373,8 +378,8 @@ class OndaRenderTest {
                                             style = MokaShelfStyle.ROWS,
                                             items =
                                                 listOf(
-                                                    MokaShelfItem("d", "Deep Focus", "Playlist \u00b7 2 hours", "https://picsum.photos/seed/moka-4/300"),
-                                                    MokaShelfItem("e", "Quiet Hours, Long Evenings", "Soren Halvorsen \u00b7 22 songs", "https://picsum.photos/seed/moka-5/300"),
+                                                    MokaShelfItem("d", "Deep Focus", "Playlist \u00b7 2 hours", artPainter("art2.b64")),
+                                                    MokaShelfItem("e", "Quiet Hours, Long Evenings", "Soren Halvorsen \u00b7 22 songs", artPainter("art3.b64")),
                                                 ),
                                         ),
                                         MokaShelf(
@@ -383,20 +388,13 @@ class OndaRenderTest {
                                             style = MokaShelfStyle.COVERS,
                                             items =
                                                 listOf(
-                                                    MokaShelfItem("f", "Snowfield", "Soren Halvorsen", "https://picsum.photos/seed/moka-6/600"),
-                                                    MokaShelfItem("g", "Plaster & Oak", "Clara Lindholm", "https://picsum.photos/seed/moka-7/600"),
+                                                    MokaShelfItem("f", "Snowfield", "Soren Halvorsen", artPainter("art1.b64")),
+                                                    MokaShelfItem("g", "Plaster & Oak", "Clara Lindholm", artPainter("art2.b64")),
                                                 ),
                                         ),
                                     ),
                                 onItemClick = {},
                                 onSeeAll = {},
-                                miniPlayer =
-                                    MokaMiniPlayerState(
-                                        title = "Amber Corridor",
-                                        subtitle = "Clara Lindholm",
-                                        artwork = "https://picsum.photos/seed/moka-3/300",
-                                        isPlaying = true,
-                                    ),
                             )
                         }
                         OndaBottomBar(selected = OndaTab.Library, onSelect = {})
@@ -405,10 +403,36 @@ class OndaRenderTest {
             }
         }
         compose.waitForIdle()
-        Thread.sleep(5000)
-        compose.waitForIdle()
         compose.onRoot().captureRoboImage("build/onda-renders/shell-home.png")
     }
+}
+
+
+/**
+ * Artwork fixtures. The photograph is embedded as base64 and decoded at test time, so the render
+ * shows real photography without depending on the network: the image loader does not fetch in
+ * this harness, and a drawn gradient would not exercise the wash.
+ */
+private fun artBytes(name: String): ByteArray {
+    val stream = OndaRenderTest::class.java.classLoader!!.getResourceAsStream("moka/$name")
+        ?: error("missing artwork fixture moka/$name")
+    val text = stream.bufferedReader().use { it.readText() }.trim()
+    return android.util.Base64.decode(text, android.util.Base64.DEFAULT)
+}
+
+private fun artPainter(name: String): Painter {
+    val bytes = artBytes(name)
+    val bitmap = android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+    return BitmapPainter(bitmap.asImageBitmap())
+}
+
+private fun artFile(
+    context: android.content.Context,
+    name: String,
+): String {
+    val file = java.io.File(context.cacheDir, name.removeSuffix(".b64") + ".jpg")
+    if (!file.exists()) file.writeBytes(artBytes(name))
+    return file.absolutePath
 }
 
 private fun cover(
