@@ -83,6 +83,7 @@ fun AlbumHeader(
             text = album.title,
             modifier = titleModifier,
             style = MaterialTheme.typography.headlineMediumEmphasized,
+            color = MaterialTheme.colorScheme.onSurface,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
