@@ -697,6 +697,115 @@ def patch_moka_wordmark():
         print("wordmark: no Onda literal found")
 
 
+
+LIBRARY = ROOT / "androidApp/src/main/kotlin/com/metrolist/android/ui/screens/LibraryScreen.kt"
+
+MOKA_LIBRARY_CALL_OLD = """                    OndaLibraryHeader(
+                        songs = uiState.items.size,
+                        albums = uiState.albums.size,
+                        playlists = autoPlaylists.size,
+                        downloads = uiState.downloadedSongs.size,
+                        topPadding = topPadding,
+                    )"""
+
+MOKA_LIBRARY_CALL_NEW = """                    MokaLibraryHeader(
+                        topPadding = topPadding,
+                        downloadCount = uiState.downloadedSongs.size,
+                        onOpenDownloads = { onFilterChange(LibraryFilter.DOWNLOADED) },
+                    )"""
+
+MOKA_LIBRARY_HEADER = """
+@Composable
+private fun MokaLibraryHeader(
+    topPadding: Dp,
+    downloadCount: Int,
+    onOpenDownloads: () -> Unit,
+) {
+    // MOKA: the page names itself, and Downloads lives here rather than in the tab bar.
+    Column(Modifier.fillMaxWidth().padding(top = topPadding)) {
+        Text(
+            text = "Library",
+            color = Color.White,
+            fontSize = 34.sp,
+            lineHeight = 40.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-1).sp,
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 10.dp),
+        )
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(Color(0xFF141416))
+                    .clickable { onOpenDownloads() }
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = MetrolistIcons.Outlined.Download,
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(22.dp),
+            )
+            Spacer(Modifier.width(14.dp))
+            Text(
+                text = "Downloads",
+                color = Color.White,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = if (downloadCount > 0) downloadCount.toString() else "",
+                color = Color(0xFF8E8E93),
+                fontSize = 14.sp,
+            )
+        }
+    }
+}
+"""
+
+MOKA_LIBRARY_IMPORTS = (
+    "import androidx.compose.foundation.background",
+    "import androidx.compose.foundation.clickable",
+    "import androidx.compose.foundation.shape.RoundedCornerShape",
+    "import androidx.compose.ui.Alignment",
+    "import androidx.compose.ui.draw.clip",
+    "import androidx.compose.ui.graphics.Color",
+    "import androidx.compose.ui.text.font.FontWeight",
+    "import androidx.compose.ui.unit.sp",
+    "import androidx.compose.foundation.layout.size",
+    "import androidx.compose.foundation.layout.width",
+    "import com.metrolist.shared.ui.icons.MetrolistIcons",
+)
+
+
+def patch_moka_library():
+    """The library header was the Onda one: a title plus a stat grid. Replace it with MOKA."""
+    if not LIBRARY.exists():
+        print("library: LibraryScreen.kt missing")
+        return
+    src = LIBRARY.read_text()
+    if "MokaLibraryHeader(" in src:
+        print("library: already MOKA")
+        return
+    if MOKA_LIBRARY_CALL_OLD not in src:
+        print("library: header call anchor missing")
+        return
+    src = src.replace(MOKA_LIBRARY_CALL_OLD, MOKA_LIBRARY_CALL_NEW, 1)
+    for imp in MOKA_LIBRARY_IMPORTS:
+        if imp not in src:
+            src = src.replace("import androidx.compose.ui.Modifier\n", "import androidx.compose.ui.Modifier\n" + imp + "\n", 1)
+    src = src.rstrip() + "\n" + MOKA_LIBRARY_HEADER
+    LIBRARY.write_text(src)
+    print("library: MOKA library header written")
+
+
 def main():
     patch_app()
     patch_player()
@@ -707,6 +816,7 @@ def main():
     patch_gradle()
     patch_moka_identity()
     patch_moka_home()
+    patch_moka_library()
     patch_moka_wordmark()
     patch_restore_artist_screen()
     patch_updater_default()
