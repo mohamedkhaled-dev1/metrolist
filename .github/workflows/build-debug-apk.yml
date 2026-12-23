@@ -228,6 +228,28 @@ jobs:
           done
           echo "DEX contains the Onda layout: marker, greeting, hero card and bottom bar." >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Record what the APK says about itself
+        continue-on-error: true
+        run: |
+          AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt | sort | tail -1)
+          {
+            echo "== badging =="
+            "$AAPT" dump badging "$APK_PATH" | grep -E "^package:|^application-label|^application-icon|launchable-activity" | head -8
+            echo "== manifest icon and label =="
+            "$AAPT" dump xmltree "$APK_PATH" AndroidManifest.xml | grep -E "icon|label" | head -8
+            echo "== strings in the shipped dex =="
+            for m in MokaHomeTitle moka_title MOKA Onda; do printf "%s: " "$m"; grep -a -o "$m" /tmp/dexcheck/*.dex 2>/dev/null | wc -l; done
+            echo "== launcher icon entries =="
+            unzip -l "$APK_PATH" | grep -E "ic_moka|ic_launcher" | head -10
+          } > ci-apk-check.txt 2>&1 || true
+          cat ci-apk-check.txt
+          git config user.name "metrolist-ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add -f ci-apk-check.txt
+          git commit -m "ci: apk self-check from build ${GITHUB_RUN_NUMBER}" || true
+          git pull --rebase --autostash || true
+          git push || true
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
