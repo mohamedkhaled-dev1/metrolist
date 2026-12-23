@@ -219,14 +219,14 @@ jobs:
           rm -rf /tmp/dexcheck && mkdir -p /tmp/dexcheck
           unzip -o -q "$APK_PATH" 'classes*.dex' -d /tmp/dexcheck
           ls /tmp/dexcheck
-          for marker in metrolist-restyle-scheme-v3 metrolist-onda-layout-v4 RestyleColorScheme OndaGreeting OndaBottomBar OndaHeroCard; do
+          for marker in metrolist-restyle-scheme-v3 RestyleColorScheme OndaBottomBar MokaHomeTitle MokaLibraryHeader; do
             if ! grep -a -q "$marker" /tmp/dexcheck/*.dex; then
               echo "::error::$marker is missing from the APK's DEX"
               exit 1
             fi
             echo "found $marker"
           done
-          echo "DEX contains the Onda layout: marker, greeting, hero card and bottom bar." >> "$GITHUB_STEP_SUMMARY"
+          echo "DEX contains the MOKA layout: theme, tab bar, home title and library header." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Record what the APK says about itself
         continue-on-error: true
