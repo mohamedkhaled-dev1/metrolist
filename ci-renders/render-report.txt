@@ -1,20 +1,20 @@
 == collected files ==
-total 912
-drwxr-xr-x  2 runner runner   4096 Dec 23 18:31 .
-drwxr-xr-x 26 runner runner   4096 Dec 23 18:31 ..
--rw-r--r--  1 runner runner  34752 Dec 23 18:31 album-header.png
--rw-r--r--  1 runner runner 106312 Dec 23 18:31 album.png
--rw-r--r--  1 runner runner  98100 Dec 23 18:31 artist.png
--rw-r--r--  1 runner runner  96153 Dec 23 18:31 downloads.png
--rw-r--r--  1 runner runner 138870 Dec 23 18:17 home.png
--rw-r--r--  1 runner runner 106723 Dec 23 18:31 library.png
--rw-r--r--  1 runner runner   4820 Dec 23 18:31 logo.png
--rw-r--r--  1 runner runner 137208 Dec 23 18:31 moka-home.png
--rw-r--r--  1 runner runner  30727 Dec 23 18:31 player.png
--rw-r--r--  1 runner runner     22 Dec 23 18:31 render-report.txt
--rw-r--r--  1 runner runner  54244 Dec 23 18:31 search.png
--rw-r--r--  1 runner runner  86202 Dec 23 18:31 shell-home.png
--rw-r--r--  1 runner runner   1003 Dec 23 18:31 tv_banner.png
+total 1384
+drwxr-xr-x  2 runner runner   4096 Dec 23 18:47 .
+drwxr-xr-x 26 runner runner   4096 Dec 23 19:02 ..
+-rw-r--r--  1 runner runner  34752 Dec 23 19:02 album-header.png
+-rw-r--r--  1 runner runner 106312 Dec 23 19:02 album.png
+-rw-r--r--  1 runner runner  98100 Dec 23 19:02 artist.png
+-rw-r--r--  1 runner runner  96153 Dec 23 19:02 downloads.png
+-rw-r--r--  1 runner runner 138870 Dec 23 18:47 home.png
+-rw-r--r--  1 runner runner 106723 Dec 23 19:02 library.png
+-rw-r--r--  1 runner runner   4820 Dec 23 19:02 logo.png
+-rw-r--r--  1 runner runner 137208 Dec 23 19:02 moka-home.png
+-rw-r--r--  1 runner runner  30727 Dec 23 19:02 player.png
+-rw-r--r--  1 runner runner     22 Dec 23 19:02 render-report.txt
+-rw-r--r--  1 runner runner  54244 Dec 23 19:02 search.png
+-rw-r--r--  1 runner runner 570867 Dec 23 19:02 shell-home.png
+-rw-r--r--  1 runner runner   1003 Dec 23 19:02 tv_banner.png
 == png search ==
 ./androidApp/build/onda-renders/album.png
 ./androidApp/build/onda-renders/album-header.png
@@ -60,75 +60,66 @@ For more details see https://docs.gradle.org/9.9.3/release-notes.html
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
 Calculating task graph as no cached configuration is available for tasks: :androidApp:testDebugUnitTest --tests *OndaRenderTest*
-> Task :androidApp:preBuild UP-TO-DATE
 > Task :opusDecoder:preBuild UP-TO-DATE
-> Task :opusDecoder:preDebugBuild UP-TO-DATE
-> Task :androidApp:preDebugBuild UP-TO-DATE
+> Task :androidApp:preBuild UP-TO-DATE
 > Task :listenTogetherProto:protobufDummy UP-TO-DATE
+> Task :androidApp:preDebugBuild UP-TO-DATE
 > Task :listenTogetherProto:extractProto
 > Task :androidApp:generateDebugBuildConfig
 > Task :listenTogetherProto:processProtoResources
 > Task :listenTogetherProto:extractIncludeProto
 > Task :listenTogetherProto:processResources
+> Task :opusDecoder:preDebugBuild UP-TO-DATE
 > Task :opusDecoder:processDebugNavigationResources
 > Task :shared:androidPreBuild UP-TO-DATE
-> Task :shared:preAndroidMainBuild UP-TO-DATE
 > Task :androidApp:generateDebugResources
+> Task :shared:preAndroidMainBuild UP-TO-DATE
 > Task :opusDecoder:generateDebugResources
-> Task :listenTogetherProto:generateProto
-> Task :shared:generateAndroidMainEmptyResourceFiles
 > Task :opusDecoder:packageDebugResources
+> Task :shared:generateAndroidMainEmptyResourceFiles
+> Task :listenTogetherProto:generateProto
 
 > Task :androidApp:generateAndroidStrings
 Generated Android catalog: 181 keys in 61 resource directories
 
 > Task :androidApp:packageDebugResources
-> Task :listenTogetherProto:compileJava
-> Task :listenTogetherProto:classes
-> Task :listenTogetherProto:jar
+> Task :opusDecoder:javaPreCompileDebug
 > Task :shared:kmpPartiallyResolvedDependenciesChecker
 > Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :androidApp:processDebugNavigationResources
 > Task :shared:convertXmlValueResourcesForAndroidMain NO-SOURCE
 > Task :shared:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
 > Task :shared:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
 > Task :shared:generateResourceAccessorsForAndroidMain NO-SOURCE
+> Task :listenTogetherProto:compileJava
+> Task :listenTogetherProto:classes
+> Task :opusDecoder:parseDebugLocalResources
+> Task :listenTogetherProto:jar
+> Task :androidApp:parseDebugLocalResources
 > Task :shared:prepareComposeResourceAliases
-> Task :opusDecoder:javaPreCompileDebug
+> Task :opusDecoder:generateDebugRFile
+> Task :opusDecoder:compileDebugKotlin NO-SOURCE
 > Task :shared:convertXmlValueResourcesForJvmSharedMain NO-SOURCE
 > Task :shared:copyNonXmlValueResourcesForJvmSharedMain NO-SOURCE
 > Task :shared:prepareComposeResourcesTaskForJvmSharedMain NO-SOURCE
-> Task :androidApp:processDebugNavigationResources
 > Task :shared:generateResourceAccessorsForJvmSharedMain NO-SOURCE
 > Task :shared:generateBuildConfig
-> Task :opusDecoder:parseDebugLocalResources
-> Task :shared:generateComposeResClass
+> Task :androidApp:generateDebugRFile
 > Task :shared:generateExpectResourceCollectorsForCommonMain
-> Task :androidApp:parseDebugLocalResources
+> Task :shared:generateComposeResClass
 > Task :androidApp:javaPreCompileDebug
-> Task :opusDecoder:generateDebugRFile
 > Task :opusDecoder:writeDebugAarMetadata
 > Task :shared:writeAndroidMainAarMetadata
-> Task :opusDecoder:compileDebugKotlin NO-SOURCE
-> Task :androidApp:generateDebugRFile
 > Task :androidApp:mapDebugSourceSetPaths
 > Task :androidApp:compileDebugNavigationResources
 > Task :androidApp:createDebugCompatibleScreenManifests
 > Task :androidApp:extractDeepLinksDebug
-> Task :androidApp:checkDebugAarMetadata
 > Task :opusDecoder:extractDeepLinksDebug
-> Task :shared:convertXmlValueResourcesForCommonMain
-> Task :shared:copyNonXmlValueResourcesForCommonMain
-> Task :shared:prepareComposeResourcesTaskForCommonMain
+> Task :androidApp:checkDebugAarMetadata
 > Task :shared:processAndroidMainManifest
 > Task :opusDecoder:processDebugManifest
-> Task :shared:copyAndroidMainComposeResourcesToAndroidAssets
-> Task :shared:packageAndroidMainResources
-> Task :shared:parseAndroidMainLocalResources
-> Task :shared:generateAndroidMainRFile
-> Task :androidApp:processDebugMainManifest
-> Task :androidApp:processDebugManifest
-> Task :androidApp:processDebugManifestForPackage
 > Task :opusDecoder:mapDebugSourceSetPaths
+> Task :opusDecoder:compileDebugLibraryResources
 > Task :shared:mapAndroidMainSourceSetPaths
 > Task :androidApp:preDebugUnitTestBuild UP-TO-DATE
 > Task :androidApp:javaPreCompileDebugUnitTest
@@ -136,18 +127,27 @@ Generated Android catalog: 181 keys in 61 resource directories
 > Task :opusDecoder:generateDebugAssets UP-TO-DATE
 > Task :opusDecoder:mergeDebugAssets
 > Task :shared:generateAndroidMainAssets UP-TO-DATE
+> Task :opusDecoder:compressDebugJavaRes
+> Task :shared:convertXmlValueResourcesForCommonMain
+> Task :androidApp:processDebugMainManifest
+> Task :shared:copyNonXmlValueResourcesForCommonMain
+> Task :shared:prepareComposeResourcesTaskForCommonMain
+> Task :androidApp:processDebugManifest
+> Task :shared:copyAndroidMainComposeResourcesToAndroidAssets
+> Task :shared:packageAndroidMainResources
+> Task :shared:parseAndroidMainLocalResources
+> Task :shared:generateAndroidMainRFile
+> Task :androidApp:mergeDebugUnitTestManifest
+> Task :androidApp:processDebugManifestForPackage
 > Task :opusDecoder:compileDebugJavaWithJavac
 > Task :opusDecoder:bundleLibCompileToJarDebug
-> Task :opusDecoder:bundleLibRuntimeToJarDebug
 > Task :shared:mergeAndroidMainAssets
-> Task :androidApp:mergeDebugAssets
-> Task :opusDecoder:compressDebugJavaRes
-> Task :androidApp:mergeDebugUnitTestManifest
+> Task :opusDecoder:bundleLibRuntimeToJarDebug
 > Task :androidApp:processDebugUnitTestManifest
-> Task :androidApp:mergeDebugResources
-> Task :opusDecoder:compileDebugLibraryResources
-> Task :shared:compileAndroidMainLibraryResources
+> Task :androidApp:mergeDebugAssets
 > Task :shared:generateResourceAccessorsForCommonMain
+> Task :androidApp:mergeDebugResources
+> Task :shared:compileAndroidMainLibraryResources
 > Task :shared:generateActualResourceCollectorsForAndroidMain
 > Task :androidApp:processDebugResources
 > Task :androidApp:packageDebugUnitTestForUnitTest
@@ -188,7 +188,7 @@ Problem found: Kotlin compiler: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS (id: TYP
 Problem found: Kotlin compiler: DEPRECATION (id: DEPRECATION, in kotlin > compiler:warning)
   Kotlin compiler warning
     'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
-    Location: /home/runner/work/metrolist/metrolist/androidApp/src/test/kotlin/com/metrolist/android/ui/onda/OndaRenderTest.kt:59
+    Location: /home/runner/work/metrolist/metrolist/androidApp/src/test/kotlin/com/metrolist/android/ui/onda/OndaRenderTest.kt:61
 
 > Task :androidApp:compressDebugUnitTestJavaRes
 > Task :androidApp:generateDebugUnitTestConfig
@@ -198,11 +198,11 @@ Problem found: Kotlin compiler: DEPRECATION (id: DEPRECATION, in kotlin > compil
 
 [Incubating] Problems report is available at: file:///home/runner/work/metrolist/metrolist/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 13m 17s
+BUILD SUCCESSFUL in 14m 37s
 83 actionable tasks: 83 executed
 
 Publishing Build Scan to Develocity...
-https://gradle.com/s/34b2urjfy3aj6
+https://gradle.com/s/hjpvbna6uzly2
 
 Configuration cache entry stored.
 == test failures ==
