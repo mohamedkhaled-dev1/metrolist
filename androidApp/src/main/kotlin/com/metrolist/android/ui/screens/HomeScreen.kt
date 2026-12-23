@@ -184,6 +184,7 @@ fun HomeScreen(
     }
 
     val listState = rememberLazyListState()
+    val mokaScrollState = rememberScrollState()
 
     var lastScrollToTopEvent by rememberSaveable { mutableLongStateOf(-1L) }
     LaunchedEffect(scrollToTopEvents) {
@@ -191,6 +192,7 @@ fun HomeScreen(
             if (event != lastScrollToTopEvent) {
                 lastScrollToTopEvent = event
                 listState.scrollToItem(0)
+                mokaScrollState.animateScrollTo(0)
             }
         }
     }
@@ -380,7 +382,7 @@ fun HomeScreen(
                     modifier =
                         Modifier
                             .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
+                            .verticalScroll(mokaScrollState)
                             .padding(top = topPadding, bottom = miniPlayerInset + 16.dp),
                 ) {
                     MokaHomeScreen(
