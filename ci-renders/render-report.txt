@@ -1,69 +1,74 @@
 == collected files ==
 total 380
-drwxr-xr-x  2 runner runner   4096 Dec 23 09:36 .
-drwxr-xr-x 26 runner runner   4096 Dec 23 09:36 ..
--rw-r--r--  1 runner runner 138870 Dec 23 09:36 home.png
--rw-r--r--  1 runner runner  81284 Dec 23 09:36 library.png
--rw-r--r--  1 runner runner   4820 Dec 23 09:36 logo.png
--rw-r--r--  1 runner runner  85084 Dec 23 09:36 moka-home.png
--rw-r--r--  1 runner runner  55215 Dec 23 09:36 player.png
--rw-r--r--  1 runner runner     22 Dec 23 09:36 render-report.txt
--rw-r--r--  1 runner runner   1003 Dec 23 09:36 tv_banner.png
+drwxr-xr-x  2 runner runner   4096 Dec 23 09:55 .
+drwxr-xr-x 26 runner runner   4096 Dec 23 10:07 ..
+-rw-r--r--  1 runner runner 138870 Dec 23 09:55 home.png
+-rw-r--r--  1 runner runner  81284 Dec 23 09:55 library.png
+-rw-r--r--  1 runner runner   4820 Dec 23 10:07 logo.png
+-rw-r--r--  1 runner runner  85084 Dec 23 10:07 moka-home.png
+-rw-r--r--  1 runner runner  53636 Dec 23 10:07 player.png
+-rw-r--r--  1 runner runner     22 Dec 23 10:07 render-report.txt
+-rw-r--r--  1 runner runner   1003 Dec 23 10:07 tv_banner.png
 == png search ==
-./androidApp/build/onda-renders/library.png
 ./androidApp/build/onda-renders/moka-home.png
-./androidApp/build/onda-renders/home.png
 ./androidApp/build/onda-renders/player.png
 == every png ==
 ./shared/build/generated/composeResourceAliases/drawable/logo.png
 ./shared/build/generated/assets/copyAndroidMainComposeResourcesToAndroidAssets/composeResources/com.metrolist.shared.generated.resources/drawable/logo.png
 ./shared/build/generated/compose/resourceGenerator/preparedResources/commonMain/composeResources/drawable/logo.png
 ./shared/build/intermediates/assets/androidMain/mergeAndroidMainAssets/composeResources/com.metrolist.shared.generated.resources/drawable/logo.png
-./androidApp/build/onda-renders/library.png
 ./androidApp/build/onda-renders/moka-home.png
-./androidApp/build/onda-renders/home.png
 ./androidApp/build/onda-renders/player.png
 ./androidApp/build/intermediates/packaged_res/debug/packageDebugResources/mipmap-xhdpi-v4/tv_banner.png
 ./androidApp/build/intermediates/java_res/debugUnitTest/extractDebugUnitTestJavaRes/out/composeResources/com.metrolist.shared.generated.resources/drawable/logo.png
 ./androidApp/build/intermediates/assets/debug/mergeDebugAssets/composeResources/com.metrolist.shared.generated.resources/drawable/logo.png
 == test log tail ==
+> Task :listenTogetherProto:jar
+> Task :shared:kmpPartiallyResolvedDependenciesChecker
+> Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :shared:convertXmlValueResourcesForAndroidMain NO-SOURCE
 > Task :shared:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
 > Task :shared:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
 > Task :shared:generateResourceAccessorsForAndroidMain NO-SOURCE
 > Task :shared:prepareComposeResourceAliases
-> Task :androidApp:processDebugNavigationResources
 > Task :opusDecoder:javaPreCompileDebug
+> Task :androidApp:processDebugNavigationResources
 > Task :shared:convertXmlValueResourcesForJvmSharedMain NO-SOURCE
 > Task :shared:copyNonXmlValueResourcesForJvmSharedMain NO-SOURCE
 > Task :shared:prepareComposeResourcesTaskForJvmSharedMain NO-SOURCE
 > Task :shared:generateResourceAccessorsForJvmSharedMain NO-SOURCE
 > Task :shared:generateBuildConfig
-> Task :opusDecoder:generateDebugRFile
-> Task :opusDecoder:compileDebugKotlin NO-SOURCE
+> Task :opusDecoder:parseDebugLocalResources
 > Task :shared:generateComposeResClass
-> Task :androidApp:parseDebugLocalResources
 > Task :shared:generateExpectResourceCollectorsForCommonMain
 > Task :androidApp:javaPreCompileDebug
-> Task :androidApp:generateDebugRFile
+> Task :androidApp:parseDebugLocalResources
+> Task :opusDecoder:generateDebugRFile
 > Task :opusDecoder:writeDebugAarMetadata
+> Task :opusDecoder:compileDebugKotlin NO-SOURCE
 > Task :shared:writeAndroidMainAarMetadata
+> Task :androidApp:generateDebugRFile
 > Task :androidApp:mapDebugSourceSetPaths
 > Task :androidApp:compileDebugNavigationResources
 > Task :androidApp:createDebugCompatibleScreenManifests
 > Task :androidApp:extractDeepLinksDebug
-> Task :opusDecoder:extractDeepLinksDebug
 > Task :androidApp:checkDebugAarMetadata
-> Task :shared:processAndroidMainManifest
+> Task :opusDecoder:extractDeepLinksDebug
 > Task :opusDecoder:processDebugManifest
 > Task :opusDecoder:mapDebugSourceSetPaths
 > Task :opusDecoder:compileDebugLibraryResources
 > Task :shared:mapAndroidMainSourceSetPaths
 > Task :androidApp:preDebugUnitTestBuild UP-TO-DATE
+> Task :androidApp:javaPreCompileDebugUnitTest
+> Task :androidApp:generateDebugAssets UP-TO-DATE
+> Task :opusDecoder:generateDebugAssets UP-TO-DATE
 > Task :shared:convertXmlValueResourcesForCommonMain
+> Task :shared:processAndroidMainManifest
+> Task :opusDecoder:mergeDebugAssets
+> Task :shared:generateAndroidMainAssets UP-TO-DATE
+> Task :opusDecoder:compressDebugJavaRes
 > Task :shared:copyNonXmlValueResourcesForCommonMain
 > Task :shared:prepareComposeResourcesTaskForCommonMain
-> Task :androidApp:javaPreCompileDebugUnitTest
 > Task :shared:copyAndroidMainComposeResourcesToAndroidAssets
 > Task :shared:packageAndroidMainResources
 > Task :shared:parseAndroidMainLocalResources
@@ -71,22 +76,17 @@ drwxr-xr-x 26 runner runner   4096 Dec 23 09:36 ..
 > Task :androidApp:processDebugMainManifest
 > Task :androidApp:processDebugManifest
 > Task :androidApp:processDebugManifestForPackage
-> Task :androidApp:generateDebugAssets UP-TO-DATE
-> Task :opusDecoder:generateDebugAssets UP-TO-DATE
-> Task :opusDecoder:mergeDebugAssets
-> Task :shared:generateAndroidMainAssets UP-TO-DATE
 > Task :shared:mergeAndroidMainAssets
+> Task :shared:generateResourceAccessorsForCommonMain
+> Task :shared:generateActualResourceCollectorsForAndroidMain
+> Task :androidApp:mergeDebugAssets
 > Task :opusDecoder:compileDebugJavaWithJavac
 > Task :opusDecoder:bundleLibCompileToJarDebug
 > Task :opusDecoder:bundleLibRuntimeToJarDebug
-> Task :androidApp:mergeDebugAssets
-> Task :opusDecoder:compressDebugJavaRes
-> Task :shared:generateResourceAccessorsForCommonMain
-> Task :shared:generateActualResourceCollectorsForAndroidMain
-> Task :androidApp:mergeDebugUnitTestManifest
-> Task :androidApp:processDebugUnitTestManifest
 > Task :androidApp:mergeDebugResources
 > Task :shared:compileAndroidMainLibraryResources
+> Task :androidApp:mergeDebugUnitTestManifest
+> Task :androidApp:processDebugUnitTestManifest
 > Task :androidApp:processDebugResources
 > Task :androidApp:packageDebugUnitTestForUnitTest
 > Task :shared:kspAndroidMain
@@ -103,10 +103,6 @@ Problem found: Kotlin compiler: ERROR_SUPPRESSION (id: ERROR_SUPPRESSION, in kot
   Kotlin compiler warning
     Suppression of error 'INVISIBLE_REFERENCE' might compile and work, but the compiler behavior is UNSPECIFIED and WILL NOT BE PRESERVED. Please report your use case to the Kotlin issue tracker instead: https://kotl.in/issue
     Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/components/DesktopHorizontalScrollControls.kt:88
-Problem found: Kotlin compiler: DEPRECATION (id: DEPRECATION, in kotlin > compiler:warning)
-  Kotlin compiler warning
-    'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
-    Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/player/OndaPlayerSurface.kt:194
 Problem found: Kotlin compiler: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS (id: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS, in kotlin > compiler:warning)
   Kotlin compiler warning
     Java type mismatch: inferred type is 'String?', but 'String' was expected.
@@ -123,8 +119,6 @@ Problem found: Kotlin compiler: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS (id: TYP
 > Task :androidApp:compressDebugJavaRes
 > Task :androidApp:compileDebugJavaWithJavac
 > Task :androidApp:bundleDebugClassesToCompileJar
-> Task :androidApp:transformDebugClassesWithAsm
-> Task :androidApp:bundleDebugClassesToRuntimeJar
 
 > Task :androidApp:compileDebugUnitTestKotlin
 Problem found: Kotlin compiler: DEPRECATION (id: DEPRECATION, in kotlin > compiler:warning)
@@ -132,18 +126,20 @@ Problem found: Kotlin compiler: DEPRECATION (id: DEPRECATION, in kotlin > compil
     'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
     Location: /home/runner/work/metrolist/metrolist/androidApp/src/test/kotlin/com/metrolist/android/ui/onda/OndaRenderTest.kt:37
 
+> Task :androidApp:transformDebugClassesWithAsm
 > Task :androidApp:compressDebugUnitTestJavaRes
 > Task :androidApp:generateDebugUnitTestConfig
+> Task :androidApp:bundleDebugClassesToRuntimeJar
 > Task :androidApp:extractDebugUnitTestJavaRes
 > Task :androidApp:compileDebugUnitTestJavaWithJavac
 > Task :androidApp:testDebugUnitTest
 
 [Incubating] Problems report is available at: file:///home/runner/work/metrolist/metrolist/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 12m 40s
+BUILD SUCCESSFUL in 11m 42s
 83 actionable tasks: 83 executed
 
 Publishing Build Scan to Develocity...
-https://gradle.com/s/xepq7zpdvk2cs
+https://gradle.com/s/hkwqlzv2xhnzq
 
 Configuration cache entry stored.
