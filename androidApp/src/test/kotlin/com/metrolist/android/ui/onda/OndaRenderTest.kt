@@ -2,6 +2,7 @@ package com.metrolist.android.ui.onda
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,6 +36,8 @@ import com.metrolist.android.ui.moka.MokaShelfItem
 import com.metrolist.android.ui.moka.MokaShelfStyle
 import com.metrolist.shared.ui.player.OndaPlayerState
 import com.metrolist.shared.ui.player.OndaPlayerSurface
+import com.metrolist.android.ui.OndaBottomBar
+import com.metrolist.android.ui.OndaTab
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.ui.components.AlbumHeader
@@ -336,6 +339,75 @@ class OndaRenderTest {
             }
         }
         compose.onRoot().captureRoboImage("build/onda-renders/album-header.png")
+    }
+
+    /**
+     * The shell he actually sees: MOKA content, the real mini player, and the real OndaBottomBar.
+     * Artwork is a real photograph over the network, not a drawn placeholder, so the wash and the
+     * contrast are exercised on photography.
+     */
+    @Test
+    fun appShell() {
+        compose.setContent {
+            MaterialTheme(colorScheme = RestyleColorScheme) {
+                Surface(modifier = Modifier.fillMaxSize(), color = Color.Black, contentColor = Color.White) {
+                    Column(Modifier.fillMaxSize().background(Color.Black)) {
+                        Box(Modifier.weight(1f)) {
+                            MokaHomeScreen(
+                                shelves =
+                                    listOf(
+                                        MokaShelf(
+                                            key = "recently",
+                                            title = "Recently Played",
+                                            style = MokaShelfStyle.COVERS,
+                                            items =
+                                                listOf(
+                                                    MokaShelfItem("a", "Nocturne in Fluted Glass", "Clara Lindholm", "https://picsum.photos/seed/moka-1/600"),
+                                                    MokaShelfItem("b", "Late Night Drive", "Playlist", "https://picsum.photos/seed/moka-2/600"),
+                                                    MokaShelfItem("c", "Amber Corridor", "Clara Lindholm", "https://picsum.photos/seed/moka-3/600"),
+                                                ),
+                                        ),
+                                        MokaShelf(
+                                            key = "made",
+                                            title = "Made for You",
+                                            style = MokaShelfStyle.ROWS,
+                                            items =
+                                                listOf(
+                                                    MokaShelfItem("d", "Deep Focus", "Playlist \u00b7 2 hours", "https://picsum.photos/seed/moka-4/300"),
+                                                    MokaShelfItem("e", "Quiet Hours, Long Evenings", "Soren Halvorsen \u00b7 22 songs", "https://picsum.photos/seed/moka-5/300"),
+                                                ),
+                                        ),
+                                        MokaShelf(
+                                            key = "new",
+                                            title = "New Releases",
+                                            style = MokaShelfStyle.COVERS,
+                                            items =
+                                                listOf(
+                                                    MokaShelfItem("f", "Snowfield", "Soren Halvorsen", "https://picsum.photos/seed/moka-6/600"),
+                                                    MokaShelfItem("g", "Plaster & Oak", "Clara Lindholm", "https://picsum.photos/seed/moka-7/600"),
+                                                ),
+                                        ),
+                                    ),
+                                onItemClick = {},
+                                onSeeAll = {},
+                                miniPlayer =
+                                    MokaMiniPlayerState(
+                                        title = "Amber Corridor",
+                                        subtitle = "Clara Lindholm",
+                                        artwork = "https://picsum.photos/seed/moka-3/300",
+                                        isPlaying = true,
+                                    ),
+                            )
+                        }
+                        OndaBottomBar(selected = OndaTab.Library, onSelect = {})
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+        Thread.sleep(5000)
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("build/onda-renders/shell-home.png")
     }
 }
 
