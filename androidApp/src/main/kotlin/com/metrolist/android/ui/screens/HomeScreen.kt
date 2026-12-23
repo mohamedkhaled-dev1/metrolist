@@ -425,7 +425,6 @@ fun HomeScreen(
                 }
             }
         }
-        )
     }
 
     Box(
