@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.metrolist.android.ui.moka.MokaHomeScreen
 import com.metrolist.android.ui.moka.MokaLibraryCounts
+import com.metrolist.android.ui.moka.MokaDownloadsScreen
 import com.metrolist.android.ui.moka.MokaLibraryScreen
 import com.metrolist.android.ui.moka.MokaSearchScreen
 import com.metrolist.android.ui.moka.MokaMiniPlayerState
@@ -185,6 +186,38 @@ class OndaRenderTest {
             }
         }
         compose.onRoot().captureRoboImage("build/onda-renders/search.png")
+    }
+
+    @Test
+    fun mokaDownloads() {
+        compose.setContent {
+            MaterialTheme(colorScheme = RestyleColorScheme) {
+                Column(Modifier.fillMaxSize().background(Color.Black).verticalScroll(rememberScrollState())) {
+                    MokaDownloadsScreen(
+                        summary = "3 albums \u00b7 12 songs \u00b7 412 MB",
+                        tabs = listOf("Playlists", "Albums", "Songs", "Artists"),
+                        selectedTab = 0,
+                        onTabSelected = {},
+                        featured =
+                            listOf(
+                                MokaShelfItem("f1", "Nocturne in Flute...", "Clara Lindholm", cover(0xFF7B5AA6, 0xFF2B1B3F)),
+                                MokaShelfItem("f2", "Late Night Drive", "Playlist", cover(0xFF2E4A5C, 0xFF101E27)),
+                                MokaShelfItem("f3", "Amber Corridor", "Clara Lindholm", cover(0xFFD9A05B, 0xFF3A2415)),
+                            ),
+                        sectionTitle = "Downloaded Playlists",
+                        rows =
+                            listOf(
+                                MokaShelfItem("p1", "Deep Focus", "2 hours \u00b7 34 songs", cover(0xFF3E5B63, 0xFF15242A)),
+                                MokaShelfItem("p2", "Late Night Drive", "48 songs", cover(0xFF2E4A5C, 0xFF101E27)),
+                                MokaShelfItem("p3", "Quiet Hours", "22 songs", cover(0xFF7B5AA6, 0xFF2B1B3F)),
+                            ),
+                        onBack = {},
+                        onItemClick = {},
+                    )
+                }
+            }
+        }
+        compose.onRoot().captureRoboImage("build/onda-renders/downloads.png")
     }
 }
 
