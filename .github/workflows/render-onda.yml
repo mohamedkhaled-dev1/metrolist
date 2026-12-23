@@ -33,7 +33,8 @@ jobs:
         run: |
           set -o pipefail
           ./gradlew :androidApp:testDebugUnitTest --tests "*OndaRenderTest*" --rerun-tasks --no-daemon --max-workers=4 \
-            "-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" 2>&1 | tee render.log | tail -40
+            "-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" \
+            -Proborazzi.test.record=true 2>&1 | tee render.log | tail -40
 
       - name: Collect the renders
         if: always()
