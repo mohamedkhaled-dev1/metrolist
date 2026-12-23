@@ -1,8 +1,8 @@
 == collected files ==
 total 12
-drwxr-xr-x  2 runner runner 4096 Dec 23 08:26 .
-drwxr-xr-x 25 runner runner 4096 Dec 23 08:26 ..
--rw-r--r--  1 runner runner   22 Dec 23 08:26 render-report.txt
+drwxr-xr-x  2 runner runner 4096 Dec 23 08:39 .
+drwxr-xr-x 26 runner runner 4096 Dec 23 08:55 ..
+-rw-r--r--  1 runner runner   22 Dec 23 08:55 render-report.txt
 == png search ==
 == every png ==
 ./iosApp/Assets.xcassets/LEAP_DARK.appiconset/AppIcon.png
@@ -38,62 +38,28 @@ drwxr-xr-x 25 runner runner 4096 Dec 23 08:26 ..
 ./fastlane/metadata/android/en-US/images/phoneScreenshots/1.png
 ./fastlane/metadata/android/en-US/images/icon.png
 ./androidApp/build/intermediates/packaged_res/debug/packageDebugResources/mipmap-xhdpi-v4/tv_banner.png
+./androidApp/build/intermediates/java_res/debugUnitTest/extractDebugUnitTestJavaRes/out/composeResources/com.metrolist.shared.generated.resources/drawable/logo.png
 ./androidApp/build/intermediates/assets/debug/mergeDebugAssets/composeResources/com.metrolist.shared.generated.resources/drawable/logo.png
 ./androidApp/src/main/res/mipmap-xhdpi/tv_banner.png
 == test log tail ==
-
-For more details see https://docs.gradle.org/9.9.3/release-notes.html
-
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
-Daemon will be stopped at the end of the build 
-Calculating task graph as no cached configuration is available for tasks: :androidApp:testDebugUnitTest --tests *OndaRenderTest*
-> Task :listenTogetherProto:protobufDummy UP-TO-DATE
-> Task :androidApp:preBuild UP-TO-DATE
-> Task :opusDecoder:preBuild UP-TO-DATE
-> Task :androidApp:preDebugBuild UP-TO-DATE
-> Task :listenTogetherProto:extractProto
-> Task :androidApp:generateDebugBuildConfig
-> Task :listenTogetherProto:processProtoResources
-> Task :androidApp:generateDebugResources
-> Task :opusDecoder:preDebugBuild UP-TO-DATE
-> Task :listenTogetherProto:processResources
-> Task :shared:androidPreBuild UP-TO-DATE
-> Task :shared:preAndroidMainBuild UP-TO-DATE
-> Task :opusDecoder:processDebugNavigationResources
-> Task :listenTogetherProto:extractIncludeProto
-> Task :opusDecoder:generateDebugResources
-> Task :opusDecoder:packageDebugResources
-> Task :listenTogetherProto:generateProto
-> Task :shared:generateAndroidMainEmptyResourceFiles
-
-> Task :androidApp:generateAndroidStrings
-Generated Android catalog: 181 keys in 61 resource directories
-
-> Task :opusDecoder:parseDebugLocalResources
-> Task :androidApp:packageDebugResources
-> Task :listenTogetherProto:compileJava
-> Task :listenTogetherProto:classes
-> Task :listenTogetherProto:jar
-> Task :shared:kmpPartiallyResolvedDependenciesChecker
-> Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :shared:convertXmlValueResourcesForAndroidMain NO-SOURCE
 > Task :shared:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
 > Task :shared:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
 > Task :shared:generateResourceAccessorsForAndroidMain NO-SOURCE
+> Task :listenTogetherProto:jar
+> Task :opusDecoder:parseDebugLocalResources
 > Task :shared:prepareComposeResourceAliases
-> Task :androidApp:processDebugNavigationResources
-> Task :opusDecoder:javaPreCompileDebug
-> Task :opusDecoder:generateDebugRFile
 > Task :shared:convertXmlValueResourcesForJvmSharedMain NO-SOURCE
 > Task :shared:copyNonXmlValueResourcesForJvmSharedMain NO-SOURCE
 > Task :shared:prepareComposeResourcesTaskForJvmSharedMain NO-SOURCE
 > Task :shared:generateResourceAccessorsForJvmSharedMain NO-SOURCE
-> Task :opusDecoder:compileDebugKotlin NO-SOURCE
 > Task :shared:generateBuildConfig
 > Task :androidApp:parseDebugLocalResources
+> Task :opusDecoder:generateDebugRFile
+> Task :opusDecoder:compileDebugKotlin NO-SOURCE
+> Task :androidApp:generateDebugRFile
 > Task :shared:generateComposeResClass
 > Task :shared:generateExpectResourceCollectorsForCommonMain
-> Task :androidApp:generateDebugRFile
 > Task :androidApp:javaPreCompileDebug
 > Task :opusDecoder:writeDebugAarMetadata
 > Task :shared:writeAndroidMainAarMetadata
@@ -103,20 +69,10 @@ Generated Android catalog: 181 keys in 61 resource directories
 > Task :androidApp:extractDeepLinksDebug
 > Task :opusDecoder:extractDeepLinksDebug
 > Task :androidApp:checkDebugAarMetadata
-> Task :shared:processAndroidMainManifest
 > Task :opusDecoder:processDebugManifest
+> Task :shared:processAndroidMainManifest
 > Task :opusDecoder:mapDebugSourceSetPaths
-> Task :shared:convertXmlValueResourcesForCommonMain
-> Task :shared:copyNonXmlValueResourcesForCommonMain
-> Task :shared:prepareComposeResourcesTaskForCommonMain
 > Task :opusDecoder:compileDebugLibraryResources
-> Task :shared:copyAndroidMainComposeResourcesToAndroidAssets
-> Task :shared:packageAndroidMainResources
-> Task :shared:parseAndroidMainLocalResources
-> Task :shared:generateAndroidMainRFile
-> Task :androidApp:processDebugMainManifest
-> Task :androidApp:processDebugManifest
-> Task :androidApp:processDebugManifestForPackage
 > Task :shared:mapAndroidMainSourceSetPaths
 > Task :androidApp:preDebugUnitTestBuild UP-TO-DATE
 > Task :androidApp:javaPreCompileDebugUnitTest
@@ -124,40 +80,85 @@ Generated Android catalog: 181 keys in 61 resource directories
 > Task :opusDecoder:generateDebugAssets UP-TO-DATE
 > Task :opusDecoder:mergeDebugAssets
 > Task :shared:generateAndroidMainAssets UP-TO-DATE
-> Task :shared:mergeAndroidMainAssets
-> Task :shared:generateResourceAccessorsForCommonMain
-> Task :shared:generateActualResourceCollectorsForAndroidMain
-> Task :androidApp:mergeDebugAssets
+> Task :opusDecoder:compressDebugJavaRes
+> Task :shared:convertXmlValueResourcesForCommonMain
+> Task :androidApp:processDebugMainManifest
+> Task :shared:copyNonXmlValueResourcesForCommonMain
+> Task :shared:prepareComposeResourcesTaskForCommonMain
+> Task :androidApp:processDebugManifest
+> Task :shared:copyAndroidMainComposeResourcesToAndroidAssets
+> Task :shared:packageAndroidMainResources
+> Task :shared:parseAndroidMainLocalResources
+> Task :shared:generateAndroidMainRFile
+> Task :androidApp:mergeDebugUnitTestManifest
+> Task :androidApp:processDebugManifestForPackage
 > Task :opusDecoder:compileDebugJavaWithJavac
 > Task :opusDecoder:bundleLibCompileToJarDebug
+> Task :shared:mergeAndroidMainAssets
 > Task :opusDecoder:bundleLibRuntimeToJarDebug
-> Task :opusDecoder:compressDebugJavaRes
+> Task :androidApp:processDebugUnitTestManifest
+> Task :androidApp:mergeDebugAssets
 > Task :androidApp:mergeDebugResources
 > Task :shared:compileAndroidMainLibraryResources
-> Task :androidApp:mergeDebugUnitTestManifest
-> Task :androidApp:processDebugUnitTestManifest
-> Task :androidApp:processDebugResources FAILED
+> Task :shared:generateResourceAccessorsForCommonMain
+> Task :shared:generateActualResourceCollectorsForAndroidMain
+> Task :androidApp:processDebugResources
+> Task :androidApp:packageDebugUnitTestForUnitTest
 > Task :shared:kspAndroidMain
+> Task :shared:compileAndroidMain
+Problem found: Kotlin compiler: RETURN_VALUE_NOT_USED (id: RETURN_VALUE_NOT_USED, in kotlin > compiler:warning)
+  Kotlin compiler warning
+    Unused return value of 'invoke'.
+    Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/deviceconnect/DeviceConnectRemote.kt:513
+Problem found: Kotlin compiler: DEPRECATION (id: DEPRECATION, in kotlin > compiler:warning)
+  Kotlin compiler warning
+    'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+    Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/components/CastDeviceDialog.kt:129
+Problem found: Kotlin compiler: ERROR_SUPPRESSION (id: ERROR_SUPPRESSION, in kotlin > compiler:warning)
+  Kotlin compiler warning
+    Suppression of error 'INVISIBLE_REFERENCE' might compile and work, but the compiler behavior is UNSPECIFIED and WILL NOT BE PRESERVED. Please report your use case to the Kotlin issue tracker instead: https://kotl.in/issue
+    Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/components/DesktopHorizontalScrollControls.kt:88
+Problem found: Kotlin compiler: DEPRECATION (id: DEPRECATION, in kotlin > compiler:warning)
+  Kotlin compiler warning
+    'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+    Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/player/OndaPlayerSurface.kt:194
+Problem found: Kotlin compiler: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS (id: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS, in kotlin > compiler:warning)
+  Kotlin compiler warning
+    Java type mismatch: inferred type is 'String?', but 'String' was expected.
+    Location: /home/runner/work/metrolist/metrolist/shared/src/jvmSharedMain/kotlin/com/metrolist/shared/cast/JvmFcastSession.kt:11
+Problem found: Kotlin compiler: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS (id: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS, in kotlin > compiler:warning)
+  Kotlin compiler warning
+    Java type mismatch: inferred type is 'String?', but 'String' was expected.
+    Location: /home/runner/work/metrolist/metrolist/shared/src/jvmSharedMain/kotlin/com/metrolist/shared/cast/JvmGoogleCastSession.kt:10
 
-FAILURE: Build failed with an exception.
+> Task :shared:compressAndroidMainJavaRes
+> Task :shared:bundleAndroidMainClassesToRuntimeJar
+> Task :shared:bundleAndroidMainClassesToCompileJar
+> Task :androidApp:compileDebugKotlin
+> Task :androidApp:compressDebugJavaRes
+> Task :androidApp:compileDebugJavaWithJavac
+> Task :androidApp:bundleDebugClassesToCompileJar
+> Task :androidApp:transformDebugClassesWithAsm
+> Task :androidApp:bundleDebugClassesToRuntimeJar
 
-* What went wrong:
-Execution failed for task ':androidApp:processDebugResources' (registered by plugin 'com.android.internal.application').
-> A failure occurred while executing com.android.build.gradle.internal.res.LinkApplicationAndroidResourcesTask$TaskAction
-   > Android resource linking failed
-     com.metrolist.android.androidApp-main-65:/mipmap-anydpi/ic_launcher.xml: error: <adaptive-icon> elements require a sdk version of at least 26.
-     error: failed linking file resources.
+> Task :androidApp:compileDebugUnitTestKotlin
+Problem found: Kotlin compiler: DEPRECATION (id: DEPRECATION, in kotlin > compiler:warning)
+  Kotlin compiler warning
+    'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+    Location: /home/runner/work/metrolist/metrolist/androidApp/src/test/kotlin/com/metrolist/android/ui/onda/OndaRenderTest.kt:37
 
+> Task :androidApp:compressDebugUnitTestJavaRes
+> Task :androidApp:generateDebugUnitTestConfig
+> Task :androidApp:extractDebugUnitTestJavaRes
+> Task :androidApp:compileDebugUnitTestJavaWithJavac
+> Task :androidApp:testDebugUnitTest
 
-* Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
-> Get more help at https://help.gradle.org.
+[Incubating] Problems report is available at: file:///home/runner/work/metrolist/metrolist/build/reports/problems/problems-report.html
 
-BUILD FAILED in 3m 39s
-66 actionable tasks: 66 executed
+BUILD SUCCESSFUL in 14m 43s
+83 actionable tasks: 83 executed
 
 Publishing Build Scan to Develocity...
-https://gradle.com/s/nq3l7e75mlci2
+https://gradle.com/s/4cs46yowr77yg
 
 Configuration cache entry stored.
