@@ -8,6 +8,7 @@ package com.metrolist.android.ui.screens
 
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import com.metrolist.android.ui.moka.MokaDownloadsScreen
 import com.metrolist.android.ui.moka.MokaLibraryCounts
 import com.metrolist.android.ui.moka.MokaLibraryFilter
 import com.metrolist.android.ui.moka.MokaLibraryScreen
@@ -593,6 +594,46 @@ fun LibraryScreen(
                             uiState.items.firstOrNull { it.id == id }?.let { item ->
                                 handleItemClick(
                                     item,
+                                    onNavigateToAlbum,
+                                    onNavigateToArtist,
+                                    onNavigateToPlaylist,
+                                    onNavigateToPodcast,
+                                    playerConnection,
+                                    scope,
+                                )
+                            }
+                        },
+                    )
+                }
+            } else if (selectedFilter == LibraryFilter.DOWNLOADED) {
+                Column(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                            .padding(top = topPadding, bottom = 16.dp),
+                ) {
+                    MokaDownloadsScreen(
+                        summary = "${uiState.downloadedSongs.size} songs downloaded",
+                        tabs = listOf("Songs"),
+                        selectedTab = 0,
+                        onTabSelected = {},
+                        featured = emptyList(),
+                        sectionTitle = "Downloaded Songs",
+                        rows =
+                            uiState.downloadedSongs.map { song ->
+                                MokaShelfItem(
+                                    id = song.id,
+                                    title = song.title,
+                                    subtitle = song.artists.joinToString(", ") { it.name },
+                                    artwork = song.thumbnail,
+                                )
+                            },
+                        onBack = { onFilterChange(LibraryFilter.ALL) },
+                        onItemClick = { id ->
+                            uiState.downloadedSongs.firstOrNull { it.id == id }?.let { song ->
+                                handleItemClick(
+                                    song,
                                     onNavigateToAlbum,
                                     onNavigateToArtist,
                                     onNavigateToPlaylist,
