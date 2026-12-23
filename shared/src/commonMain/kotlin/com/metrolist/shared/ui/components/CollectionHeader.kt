@@ -1,5 +1,6 @@
 package com.metrolist.shared.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,6 +24,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
@@ -51,39 +54,73 @@ fun collectionCoverShape(): RoundedCornerShape = RoundedCornerShape(uiEnhanced(8
 
 fun collectionInfoCardShape(): RoundedCornerShape = RoundedCornerShape(uiEnhanced(8.dp, 20.dp))
 
+/** The colour a page falls back to when the artwork gives nothing usable. */
+private fun mokaTint(seed: Color?): Color =
+    if (seed == null) {
+        Color(0xFF000000)
+    } else {
+        Color(
+            (seed.red * 0.20f + 0.03f).coerceIn(0f, 1f),
+            (seed.green * 0.20f + 0.03f).coerceIn(0f, 1f),
+            (seed.blue * 0.20f + 0.03f).coerceIn(0f, 1f),
+            1f,
+        )
+    }
+
+/**
+ * MOKA: the artwork is the page. It runs edge to edge at the top of the collection with square
+ * corners and dissolves into a tint of its own colour; the title, the artist and the controls sit
+ * on the page underneath, not in a card.
+ */
 @Composable
 internal fun CollectionHeader(
     isWide: Boolean,
     isMedium: Boolean,
     modifier: Modifier = Modifier,
     mediumArtworkSize: Dp = 176.dp,
+    washColor: Color? = null,
     artwork: @Composable (Modifier, Dp) -> Unit,
     actions: @Composable (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val tint = mokaTint(washColor)
     val headerModifier =
         when {
             isWide -> Modifier.fillMaxWidth()
             isMedium -> Modifier.fillMaxWidth().padding(horizontal = CollectionHeaderHorizontalPadding, vertical = 16.dp)
-            else -> Modifier.fillMaxWidth().padding(horizontal = CollectionHeaderHorizontalPadding).padding(vertical = 8.dp)
+            else -> Modifier.fillMaxWidth()
         }
     Column(modifier.then(headerModifier)) {
         if (isMedium && !isWide) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = CollectionHeaderHorizontalPadding),
                 horizontalArrangement = Arrangement.spacedBy(24.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 artwork(Modifier.size(mediumArtworkSize), uiEnhanced(8.dp, 16.dp))
-                CollectionInfoCard(Modifier.weight(1f), content)
+                Column(Modifier.weight(1f)) { content() }
             }
         } else {
-            artwork(Modifier.fillMaxWidth().aspectRatio(1f), uiEnhanced(8.dp, if (isWide) 20.dp else 28.dp))
-            Spacer(Modifier.height(16.dp))
-            CollectionInfoCard(content = content)
+            Box(Modifier.fillMaxWidth().aspectRatio(if (isWide) 1f else 1.04f)) {
+                artwork(Modifier.fillMaxSize(), 0.dp)
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                0.00f to Color.Transparent,
+                                0.42f to Color.Transparent,
+                                0.70f to tint.copy(alpha = 0.72f),
+                                1.00f to tint,
+                            ),
+                        ),
+                )
+            }
+            Spacer(Modifier.height(14.dp))
+            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) { content() }
         }
         actions?.let {
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(14.dp))
             it()
         }
     }
