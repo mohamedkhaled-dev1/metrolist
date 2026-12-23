@@ -1,5 +1,5 @@
 == badging ==
-package: name='com.moka.music.debug' versionCode='217' versionName='14.1.0-restyle.61' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+package: name='com.moka.music.debug' versionCode='219' versionName='14.1.0-restyle.63' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
 application-label:'MOKA'
 application-label-af:'MOKA'
 application-label-am:'MOKA'
@@ -25,7 +25,7 @@ Onda: 361
      1072  1981-01-01 01:01   res/drawable/ic_launcher_foreground.xml
      1072  1981-01-01 01:01   res/drawable/ic_launcher_monochrome.xml
       640  1981-01-01 01:01   res/drawable/ic_moka_foreground.xml
-      424  1981-01-01 01:01   res/mipmap-anydpi-v21/ic_launcher.xml
+      776  1981-01-01 01:01   res/mipmap-anydpi-v21/ic_launcher.xml
       424  1981-01-01 01:01   res/mipmap-anydpi-v21/ic_launcher_arctic_haze.xml
       424  1981-01-01 01:01   res/mipmap-anydpi-v21/ic_launcher_aurum_dark.xml
       424  1981-01-01 01:01   res/mipmap-anydpi-v21/ic_launcher_aurum_light.xml
