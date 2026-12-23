@@ -2,6 +2,8 @@ package com.metrolist.android.ui.onda
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -32,6 +34,10 @@ import com.metrolist.android.ui.moka.MokaShelfItem
 import com.metrolist.android.ui.moka.MokaShelfStyle
 import com.metrolist.shared.ui.player.OndaPlayerState
 import com.metrolist.shared.ui.player.OndaPlayerSurface
+import com.metrolist.shared.model.AlbumItem
+import com.metrolist.shared.model.ArtistTiny
+import com.metrolist.shared.ui.components.AlbumHeader
+import com.metrolist.shared.ui.components.PlaylistHeaderActions
 import com.metrolist.shared.ui.theme.RestyleColorScheme
 import org.junit.Rule
 import org.junit.Test
@@ -284,6 +290,49 @@ class OndaRenderTest {
             }
         }
         compose.onRoot().captureRoboImage("build/onda-renders/artist.png")
+    }
+
+    /** The real album header the app ships: AlbumHeader inside the shared CollectionHeader. */
+    @Test
+    fun albumHeader() {
+        compose.setContent {
+            MaterialTheme(colorScheme = RestyleColorScheme) {
+                Column(Modifier.fillMaxSize().background(Color.Black)) {
+                    AlbumHeader(
+                        album =
+                            AlbumItem(
+                                id = "album-1",
+                                title = "Nocturne in Fluted Glass",
+                                thumbnail = null,
+                                artists = listOf(ArtistTiny(id = "artist-1", name = "Clara Lindholm")),
+                                year = "2026",
+                                type = "Album",
+                                songCount = 8,
+                            ),
+                        songs = emptyList(),
+                        isWide = false,
+                        onArtistClick = {},
+                        description = null,
+                        showMoreLabel = "Show more",
+                        showLessLabel = "Show less",
+                        actions = {
+                            PlaylistHeaderActions(
+                                onPlayAll = {},
+                                onShuffle = {},
+                                playLabel = "Play",
+                                shuffleLabel = "Shuffle",
+                                showPlayback = true,
+                                isFavorite = false,
+                                onFavorite = {},
+                                buttonHeight = 52.dp,
+                            )
+                        },
+                    )
+                    Spacer(Modifier.height(28.dp))
+                }
+            }
+        }
+        compose.onRoot().captureRoboImage("build/onda-renders/album-header.png")
     }
 }
 
