@@ -143,7 +143,7 @@ fun MokaLibraryScreen(
 
 @Composable
 private fun MokaLibraryFilterRow(
-    glyph: MokaGlyph,
+    glyphIndex: Int,
     label: String,
     count: Int,
     onClick: () -> Unit,
