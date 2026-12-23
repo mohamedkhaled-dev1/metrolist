@@ -249,25 +249,16 @@ fun OndaPlayerSurface(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    imageVector = MetrolistIcons.Outlined.Lyrics,
-                    contentDescription = "Lyrics",
-                    tint = MokaMuted,
-                    modifier = Modifier.size(25.dp).clickable { onShowLyrics() },
-                )
-                Spacer(Modifier.width(54.dp))
-                Icon(
-                    imageVector = MetrolistIcons.Outlined.QueueMusic,
-                    contentDescription = "Queue",
-                    tint = MokaMuted,
-                    modifier = Modifier.size(25.dp).clickable { onShowQueue() },
-                )
-                Spacer(Modifier.width(54.dp))
-                Icon(
-                    imageVector = if (state.repeatMode == RepeatMode.ONE) MetrolistIcons.Filled.RepeatOne else MetrolistIcons.Filled.Repeat,
-                    contentDescription = "Repeat",
-                    tint = if (state.repeatMode == RepeatMode.OFF) MokaFaint else MokaInk,
-                    modifier = Modifier.size(25.dp).clickable { onRepeat() },
+                // Text labels rather than glyphs: the icon set in this app has no queue mark that
+                // resolves, and a label is honest where a borrowed icon would not be.
+                PlayerFooterLabel(text = "Lyrics", onClick = onShowLyrics)
+                Spacer(Modifier.width(34.dp))
+                PlayerFooterLabel(text = "Queue", onClick = onShowQueue)
+                Spacer(Modifier.width(34.dp))
+                PlayerFooterLabel(
+                    text = "Repeat",
+                    highlighted = state.repeatMode != RepeatMode.OFF,
+                    onClick = onRepeat,
                 )
             }
 
@@ -282,4 +273,20 @@ fun ondaTimeText(millis: Long): String {
     val minutes = totalSeconds / 60
     val seconds = totalSeconds % 60
     return "$minutes:${if (seconds < 10) "0$seconds" else "$seconds"}"
+}
+
+@Composable
+private fun PlayerFooterLabel(
+    text: String,
+    highlighted: Boolean = false,
+    onClick: () -> Unit,
+) {
+    Text(
+        text = text,
+        color = if (highlighted) MokaInk else MokaMuted,
+        fontSize = 13.sp,
+        fontWeight = FontWeight.SemiBold,
+        letterSpacing = 0.4.sp,
+        modifier = Modifier.clickable { onClick() }.padding(vertical = 6.dp, horizontal = 4.dp),
+    )
 }
