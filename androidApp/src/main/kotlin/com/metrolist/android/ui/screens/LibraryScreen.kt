@@ -629,7 +629,7 @@ fun LibraryScreen(
                                     artwork = song.thumbnail,
                                 )
                             },
-                        onBack = { onFilterChange(LibraryFilter.ALL) },
+                        onBack = { onFilterChange(null) },
                         onItemClick = { id ->
                             uiState.downloadedSongs.firstOrNull { it.id == id }?.let { song ->
                                 handleItemClick(
