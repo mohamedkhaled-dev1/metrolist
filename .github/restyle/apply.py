@@ -827,6 +827,61 @@ def patch_gradle_roborazzi():
     print("roborazzi: record enabled for unit tests")
 
 
+SEARCH_CONTENT = ROOT / "shared/src/commonMain/kotlin/com/metrolist/shared/ui/screens/SearchContent.kt"
+SEARCH_SCREEN = ROOT / "androidApp/src/main/kotlin/com/metrolist/android/ui/screens/SearchScreen.kt"
+
+
+def patch_moka_search_landing():
+    """Route the search landing (empty query) through the MOKA search screen, keeping the stock search bar and results."""
+    if not SEARCH_CONTENT.exists() or not SEARCH_SCREEN.exists():
+        print("search landing: files missing")
+        return
+    src = SEARCH_CONTENT.read_text()
+    if "mokaLanding" in src:
+        print("search landing: slot already present")
+    else:
+        param_anchor = "    onAlbumPlay: ((AlbumItem) -> Unit)? = null,\n"
+        idle_anchor = "                    SearchPresentation.IDLE -> {\n                        SearchEmptyState("
+        if param_anchor not in src or idle_anchor not in src:
+            print("search landing: anchors missing in SearchContent")
+        else:
+            src = src.replace(param_anchor, param_anchor + "    mokaLanding: (@Composable () -> Unit)? = null,\n", 1)
+            src = src.replace(
+                idle_anchor,
+                "                    SearchPresentation.IDLE -> {\n                        if (mokaLanding != null) {\n                            mokaLanding()\n                        } else SearchEmptyState(",
+                1,
+            )
+            SEARCH_CONTENT.write_text(src)
+            print("search landing: slot added to SearchContent")
+    screen = SEARCH_SCREEN.read_text()
+    if "MokaSearchScreen(" in screen:
+        print("search landing: screen already wired")
+        return
+    call_anchor = "                        onAlbumPlay = { album ->"
+    if call_anchor not in screen:
+        print("search landing: call anchor missing in SearchScreen")
+        return
+    block = (
+        "                        mokaLanding = {\n"
+        "                            MokaSearchScreen(\n"
+        "                                genres = listOf(\"Pop\", \"Hip-Hop\", \"Classical\", \"Electronic\", \"Jazz\", \"Arabic\", \"Rock\", \"Focus\"),\n"
+        "                                recent = uiState.searchHistory,\n"
+        "                                onGenreClick = { genre -> submitSearch(genre) },\n"
+        "                                onRecentClick = { history -> submitSearch(history) },\n"
+        "                                onSearchClick = {\n"
+        "                                    focusRequester.requestFocus()\n"
+        "                                    keyboardController?.show()\n"
+        "                                },\n"
+        "                            )\n"
+        "                        },\n"
+    )
+    screen = screen.replace(call_anchor, block + call_anchor, 1)
+    if "import com.metrolist.android.ui.moka.MokaSearchScreen" not in screen:
+        screen = screen.replace("import androidx.compose.ui.unit.dp\n", "import androidx.compose.ui.unit.dp\nimport com.metrolist.android.ui.moka.MokaSearchScreen\n", 1)
+    SEARCH_SCREEN.write_text(screen)
+    print("search landing: MokaSearchScreen wired into SearchScreen")
+
+
 def main():
     patch_app()
     patch_player()
@@ -845,6 +900,7 @@ def main():
     patch_stream_client()
     patch_gradle_debug()
     patch_strings()
+    patch_moka_search_landing()
     return 0
 
 
