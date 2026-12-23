@@ -21,6 +21,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.metrolist.android.ui.moka.MokaHomeScreen
 import com.metrolist.android.ui.moka.MokaLibraryCounts
 import com.metrolist.android.ui.moka.MokaLibraryScreen
+import com.metrolist.android.ui.moka.MokaSearchScreen
 import com.metrolist.android.ui.moka.MokaMiniPlayerState
 import com.metrolist.android.ui.moka.MokaShelf
 import com.metrolist.android.ui.moka.MokaShelfItem
@@ -166,6 +167,24 @@ class OndaRenderTest {
             }
         }
         compose.onRoot().captureRoboImage("build/onda-renders/library.png")
+    }
+
+    @Test
+    fun mokaSearch() {
+        compose.setContent {
+            MaterialTheme(colorScheme = RestyleColorScheme) {
+                Column(Modifier.fillMaxSize().background(Color.Black).verticalScroll(rememberScrollState())) {
+                    MokaSearchScreen(
+                        genres = listOf("Pop", "Hip-Hop", "Classical", "Electronic", "Jazz", "Arabic", "Rock", "Focus"),
+                        recent = listOf("clara lindholm", "nocturne in fluted glass"),
+                        onGenreClick = {},
+                        onRecentClick = {},
+                        onSearchClick = {},
+                    )
+                }
+            }
+        }
+        compose.onRoot().captureRoboImage("build/onda-renders/search.png")
     }
 }
 
