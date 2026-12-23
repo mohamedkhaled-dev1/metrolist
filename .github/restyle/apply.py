@@ -583,27 +583,29 @@ def patch_restore_artist_screen():
     import subprocess
 
     target = ROOT / RESTORE_PATH
-    try:
+    # The workflow checks out shallow, so the parent commit is not in the local object store yet.
+    for fetch in (["git", "fetch", "--depth=2", "origin", RESTORE_SHA], ["git", "fetch", "--unshallow"]):
+        subprocess.run(fetch, cwd=str(ROOT), capture_output=True, text=True)
         show = subprocess.run(
             ["git", "show", RESTORE_SHA + "^:" + RESTORE_PATH],
             cwd=str(ROOT),
             capture_output=True,
             text=True,
-            check=True,
         )
-    except Exception as error:  # noqa: BLE001
-        print("restore: git show failed: %s" % error)
-        return
-    original = show.stdout
-    if not original:
-        print("restore: nothing to restore")
-        return
-    current = target.read_text() if target.exists() else ""
-    if current == original:
-        print("restore: ArtistScreen.kt already matches the previous commit")
-        return
-    target.write_text(original)
-    print("restore: ArtistScreen.kt restored from %s^ (%d bytes)" % (RESTORE_SHA, len(original)))
+        if show.returncode == 0 and show.stdout:
+            original = show.stdout
+            current = target.read_text() if target.exists() else ""
+            if current == original:
+                print("restore: ArtistScreen.kt already matches the previous commit")
+                return
+            target.write_text(original)
+            print(
+                "restore: ArtistScreen.kt restored from %s^ (%d bytes, has ArtistActionSize: %s)"
+                % (RESTORE_SHA, len(original), "ArtistActionSize" in original)
+            )
+            return
+        print("restore: attempt %s did not produce the file" % " ".join(fetch[:3]))
+    print("restore: could not restore ArtistScreen.kt")
 
 
 def main():
