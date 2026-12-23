@@ -100,10 +100,30 @@ fun MokaLibraryScreen(
 
         Spacer(Modifier.height(14.dp))
 
-        MokaLibraryFilterRow(MokaLibraryGlyphType.PLAYLIST, "Playlists", counts.playlists) { onOpenFilter(MokaLibraryFilter.PLAYLISTS) }
-        MokaLibraryFilterRow(MokaLibraryGlyphType.ALBUM, "Albums", counts.albums) { onOpenFilter(MokaLibraryFilter.ALBUMS) }
-        MokaLibraryFilterRow(MokaLibraryGlyphType.NOTE, "Songs", counts.songs) { onOpenFilter(MokaLibraryFilter.SONGS) }
-        MokaLibraryFilterRow(MokaLibraryGlyphType.ARTIST, "Artists", counts.artists) { onOpenFilter(MokaLibraryFilter.ARTISTS) }
+        MokaLibraryFilterRow(
+            glyph = MokaLibraryGlyphType.PLAYLIST,
+            label = "Playlists",
+            count = counts.playlists,
+            onClick = { onOpenFilter(MokaLibraryFilter.PLAYLISTS) },
+        )
+        MokaLibraryFilterRow(
+            glyph = MokaLibraryGlyphType.ALBUM,
+            label = "Albums",
+            count = counts.albums,
+            onClick = { onOpenFilter(MokaLibraryFilter.ALBUMS) },
+        )
+        MokaLibraryFilterRow(
+            glyph = MokaLibraryGlyphType.NOTE,
+            label = "Songs",
+            count = counts.songs,
+            onClick = { onOpenFilter(MokaLibraryFilter.SONGS) },
+        )
+        MokaLibraryFilterRow(
+            glyph = MokaLibraryGlyphType.ARTIST,
+            label = "Artists",
+            count = counts.artists,
+            onClick = { onOpenFilter(MokaLibraryFilter.ARTISTS) },
+        )
 
         Spacer(Modifier.height(20.dp))
         MokaSectionHeader(title = "Downloads", actionLabel = "See All", onSeeAll = { onSeeAll("downloads") })
