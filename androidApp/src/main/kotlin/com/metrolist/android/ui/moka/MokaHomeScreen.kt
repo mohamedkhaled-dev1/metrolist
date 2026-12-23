@@ -1,6 +1,7 @@
 package com.metrolist.android.ui.moka
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -28,6 +29,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.text.font.FontWeight
@@ -218,8 +220,14 @@ fun MokaArtwork(
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier.background(MokaChip)) {
-        if (model != null) {
-            AsyncImage(
+        when {
+            model is Painter -> Image(
+                painter = model,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+            model != null -> AsyncImage(
                 model = model,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
