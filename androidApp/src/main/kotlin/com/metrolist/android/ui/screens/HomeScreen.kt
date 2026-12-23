@@ -375,6 +375,7 @@ fun HomeScreen(
                         }
                     }
                 },
+            )
         } else {
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val mokaShelves = viewModel.shared.shelfCache.build(state = uiState, text = sharedText, pageWidth = maxWidth)
