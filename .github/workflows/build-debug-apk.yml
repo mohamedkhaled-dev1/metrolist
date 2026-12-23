@@ -75,6 +75,20 @@ jobs:
       - name: Apply the Onda chrome patch
         run: python3 .github/restyle/apply.py
 
+      # One-off repair: commit 4082677 wrote a truncated ArtistScreen.kt. Put the complete
+      # file back from its parent commit before anything is compiled.
+      - name: Restore ArtistScreen.kt from the previous commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          PATH_TO_FILE=shared/src/commonMain/kotlin/com/metrolist/shared/ui/screens/ArtistScreen.kt
+          PARENT=$(gh api "repos/${GITHUB_REPOSITORY}/commits/4082677" --jq '.parents[0].sha')
+          echo "parent commit: $PARENT"
+          gh api "repos/${GITHUB_REPOSITORY}/contents/${PATH_TO_FILE}?ref=${PARENT}" --jq '.content' | base64 -d > "$PATH_TO_FILE"
+          wc -c "$PATH_TO_FILE"
+          grep -c "ArtistActionSize" "$PATH_TO_FILE"
+
       - name: Build debug-signed APK
         env:
           BUILD_NUMBER: ${{ github.run_number }}
