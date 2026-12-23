@@ -865,7 +865,7 @@ def patch_moka_search_landing():
         "                        mokaLanding = {\n"
         "                            MokaSearchScreen(\n"
         "                                genres = listOf(\"Pop\", \"Hip-Hop\", \"Classical\", \"Electronic\", \"Jazz\", \"Arabic\", \"Rock\", \"Focus\"),\n"
-        "                                recent = uiState.searchHistory,\n"
+        "                                recent = emptyList(),\n"
         "                                onGenreClick = { genre -> submitSearch(genre) },\n"
         "                                onRecentClick = { history -> submitSearch(history) },\n"
         "                                onSearchClick = {\n"
