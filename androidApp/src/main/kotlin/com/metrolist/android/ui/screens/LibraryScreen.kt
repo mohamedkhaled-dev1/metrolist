@@ -12,8 +12,6 @@ import com.metrolist.android.ui.moka.MokaLibraryCounts
 import com.metrolist.android.ui.moka.MokaLibraryFilter
 import com.metrolist.android.ui.moka.MokaLibraryScreen
 import com.metrolist.android.ui.moka.MokaShelfItem
-import com.metrolist.shared.model.ArtistItem
-import com.metrolist.shared.model.PlaylistItem
 import android.content.Context
 import android.content.Intent
 import android.net.ConnectivityManager
