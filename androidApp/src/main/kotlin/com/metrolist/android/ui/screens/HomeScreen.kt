@@ -76,6 +76,16 @@ import com.metrolist.android.ui.component.tabContentTopPadding
 import com.metrolist.android.ui.components.ErrorBox
 import com.metrolist.android.ui.components.handleItemClick
 import com.metrolist.android.ui.utils.playSong
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.metrolist.android.ui.moka.MokaHomeScreen
+import com.metrolist.shared.model.AlbumItem
+import com.metrolist.shared.model.PlaylistItem
+import com.metrolist.shared.ui.screens.HomeShelfStyle
+import com.metrolist.android.ui.moka.MokaShelf
+import com.metrolist.android.ui.moka.MokaShelfItem
+import com.metrolist.android.ui.moka.MokaShelfStyle
 import com.metrolist.android.ui.onda.OndaGreeting
 import com.metrolist.android.ui.onda.OndaHeroCard
 import com.metrolist.android.ui.onda.OndaSectionHeader
@@ -250,116 +260,137 @@ fun HomeScreen(
                 startVideo = false,
             )
         }
-        HomeContent(
-            uiState = uiState,
-            shelfCache = viewModel.shared.shelfCache,
-            onLoadMore = viewModel.shared::loadMoreSections,
-            text = sharedText,
-            onVideoItemClick = { item ->
-                when (item) {
-                    is SongItem -> playSong(item, playerConnection, scope)
-                    is BrowseItem -> onNavigateToVideoBrowse(item.id, item.params, item.title)
-                    else -> Unit
-                }
-            },
-            onItemClick = onHomeItemClick,
-            onSpeedDialItemClick = { item ->
-                if (item is SongItem) {
-                    playerConnection?.startRadio(item)
-                } else {
-                    onHomeItemClick(item)
-                }
-            },
-            onItemLongClick = { selectedMenuItem = it },
-            onShuffleSongs = { songs -> playerConnection?.shuffleQueue(songs, queueTitle = sharedText.shuffle) },
-            onPlaySongs = { songs -> playerConnection?.playQueue(songs, queueTitle = sharedText.quickPicks) },
-            onLibraryClick = onNavigateToLibrary,
-            onLocalShelfClick = onNavigateToHomeSection,
-            onArtistClick = { artistId -> onNavigateToArtist(artistId) },
-            onPlayAlbum = { album ->
-                playerConnection?.playAlbum(album.id, album.title)
-            },
-            isItemEnabled = isHomeItemEnabled,
-            onShowSurpriseMenu = { showSpeedDialSurpriseMenu = true },
-            currentSongId = remember(currentSong) { derivedStateOf { currentSong.value?.id } },
-            isPlaying = isPlaying,
-            speedDialSurpriseAtEndOfFirstPage = true,
-            listState = listState,
-            contentPadding =
-                PaddingValues(
-                    top = topPadding,
-                    bottom = miniPlayerInset + 16.dp,
-                ),
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .onGloballyPositioned {
-                        startupPresentation?.homeLaidOut = true
-                    }.focusGroup()
-                    .focusRestorer(),
-            header = { horizontalShelves ->
-                if (isTv) {
-                    item(key = "tv_refresh") {
-                        Button(
-                            onClick = {
-                                isRefreshing = true
-                                viewModel.shared.refresh { isRefreshing = false }
-                            },
-                            enabled = rootActive && !showTopRefreshIndicator,
-                            modifier =
-                                Modifier
-                                    .padding(horizontal = 16.dp, vertical = 8.dp)
-                                    .focusRequester(initialTvFocusRequester)
-                                    .tvFocusHighlight(),
-                            shapes = ButtonDefaults.shapes(),
-                        ) {
-                            Text(stringResource(if (showTopRefreshIndicator) Res.string.refreshing else Res.string.refresh))
-                        }
+        val showFallback =
+            uiState.showLoadingPlaceholder ||
+                (!isOffline && uiState.error != null) ||
+                (isOffline && uiState.hasNoHomeContent())
+        if (showFallback) {
+            HomeContent(
+                uiState = uiState,
+                shelfCache = viewModel.shared.shelfCache,
+                onLoadMore = viewModel.shared::loadMoreSections,
+                text = sharedText,
+                onVideoItemClick = { item ->
+                    when (item) {
+                        is SongItem -> playSong(item, playerConnection, scope)
+                        is BrowseItem -> onNavigateToVideoBrowse(item.id, item.params, item.title)
+                        else -> Unit
                     }
-                }
-                when {
-                    uiState.showLoadingPlaceholder -> {
-                        item(key = "home_loading") {
-                            HomeLoadingPlaceholder(horizontalShelves = horizontalShelves)
-                        }
+                },
+                onItemClick = onHomeItemClick,
+                onSpeedDialItemClick = { item ->
+                    if (item is SongItem) {
+                        playerConnection?.startRadio(item)
+                    } else {
+                        onHomeItemClick(item)
                     }
-
-                    isOffline && uiState.hasNoHomeContent() -> {
-                        item(key = "home_offline") {
-                            Text(stringResource(Res.string.home_offline_empty), modifier = Modifier.padding(24.dp))
-                        }
-                    }
-
-                    !isOffline && uiState.error != null -> {
-                        item {
-                            Column(
-                                modifier = Modifier.padding(16.dp),
+                },
+                onItemLongClick = { selectedMenuItem = it },
+                onShuffleSongs = { songs -> playerConnection?.shuffleQueue(songs, queueTitle = sharedText.shuffle) },
+                onPlaySongs = { songs -> playerConnection?.playQueue(songs, queueTitle = sharedText.quickPicks) },
+                onLibraryClick = onNavigateToLibrary,
+                onLocalShelfClick = onNavigateToHomeSection,
+                onArtistClick = { artistId -> onNavigateToArtist(artistId) },
+                onPlayAlbum = { album ->
+                    playerConnection?.playAlbum(album.id, album.title)
+                },
+                isItemEnabled = isHomeItemEnabled,
+                onShowSurpriseMenu = { showSpeedDialSurpriseMenu = true },
+                currentSongId = remember(currentSong) { derivedStateOf { currentSong.value?.id } },
+                isPlaying = isPlaying,
+                speedDialSurpriseAtEndOfFirstPage = true,
+                listState = listState,
+                contentPadding =
+                    PaddingValues(
+                        top = topPadding,
+                        bottom = miniPlayerInset + 16.dp,
+                    ),
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .onGloballyPositioned {
+                            startupPresentation?.homeLaidOut = true
+                        }.focusGroup()
+                        .focusRestorer(),
+                header = { horizontalShelves ->
+                    if (isTv) {
+                        item(key = "tv_refresh") {
+                            Button(
+                                onClick = {
+                                    isRefreshing = true
+                                    viewModel.shared.refresh { isRefreshing = false }
+                                },
+                                enabled = rootActive && !showTopRefreshIndicator,
+                                modifier =
+                                    Modifier
+                                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                                        .focusRequester(initialTvFocusRequester)
+                                        .tvFocusHighlight(),
+                                shapes = ButtonDefaults.shapes(),
                             ) {
-                                Text(stringResource(Res.string.error_occurred))
-                                ErrorBox(
-                                    uiState.error?.localizedYouTubeRequestError(Res.string.home_load_failed)
-                                        ?: stringResource(Res.string.home_load_failed),
-                                )
-                                TextButton(onClick = { viewModel.shared.refresh {} }, shapes = ButtonDefaults.shapes()) {
-                                    Text(stringResource(Res.string.try_again))
-                                }
+                                Text(stringResource(if (showTopRefreshIndicator) Res.string.refreshing else Res.string.refresh))
                             }
                         }
                     }
-
-                    else -> {
-                        item(key = "moka_title") {
-                            MokaHomeTitle()
+                    when {
+                        uiState.showLoadingPlaceholder -> {
+                            item(key = "home_loading") {
+                                HomeLoadingPlaceholder(horizontalShelves = horizontalShelves)
+                            }
                         }
-                        item(key = "wrapped_card") {
-                            WrappedHomeCard(
-                                onClick = onNavigateToWrapped,
-                                onDismissed = { Toast.makeText(context, it, Toast.LENGTH_LONG).show() },
-                            )
+
+                        isOffline && uiState.hasNoHomeContent() -> {
+                            item(key = "home_offline") {
+                                Text(stringResource(Res.string.home_offline_empty), modifier = Modifier.padding(24.dp))
+                            }
+                        }
+
+                        !isOffline && uiState.error != null -> {
+                            item {
+                                Column(
+                                    modifier = Modifier.padding(16.dp),
+                                ) {
+                                    Text(stringResource(Res.string.error_occurred))
+                                    ErrorBox(
+                                        uiState.error?.localizedYouTubeRequestError(Res.string.home_load_failed)
+                                            ?: stringResource(Res.string.home_load_failed),
+                                    )
+                                    TextButton(onClick = { viewModel.shared.refresh {} }, shapes = ButtonDefaults.shapes()) {
+                                        Text(stringResource(Res.string.try_again))
+                                    }
+                                }
+                            }
+                        }
+
+                        else -> {
+                            item(key = "wrapped_card") {
+                                WrappedHomeCard(
+                                    onClick = onNavigateToWrapped,
+                                    onDismissed = { Toast.makeText(context, it, Toast.LENGTH_LONG).show() },
+                                )
+                            }
                         }
                     }
+                },
+        } else {
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                val mokaShelves = viewModel.shared.shelfCache.build(uiState, sharedText, maxWidth)
+                val itemsById = mokaShelves.flatMap { it.items }.associateBy { it.id }
+                Column(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                            .padding(top = topPadding, bottom = miniPlayerInset + 16.dp),
+                ) {
+                    MokaHomeScreen(
+                        shelves = mokaShelves.mapNotNull { it.toMokaShelf() },
+                        onItemClick = { id -> itemsById[id]?.let(onHomeItemClick) },
+                        onSeeAll = { key -> mokaShelves.firstOrNull { it.key == key }?.let(onNavigateToHomeSection) },
+                    )
                 }
-            },
+            }
+        }
         )
     }
 
@@ -448,19 +479,32 @@ private fun HomeSpeedDialSurpriseMenu(
     }
 }
 
-@Composable
-private fun MokaHomeTitle() {
-    // MOKA: the page names itself. No greeting, no featured card, no chip row.
-    Text(
-        text = "Home",
-        color = Color.White,
-        fontSize = 34.sp,
-        lineHeight = 40.sp,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = (-1).sp,
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 4.dp),
+private fun HomeShelf.toMokaShelf(): MokaShelf? {
+    val usable = items.filter { it.thumbnail != null }
+    if (usable.isEmpty()) return null
+    val shelfStyle =
+        when (style) {
+            HomeShelfStyle.SPEED_DIAL, HomeShelfStyle.MOOD_AND_GENRES -> return null
+            HomeShelfStyle.SONG_LIST -> MokaShelfStyle.ROWS
+            else -> MokaShelfStyle.COVERS
+        }
+    return MokaShelf(
+        title = headerTitle ?: title,
+        style = shelfStyle,
+        items =
+            usable.take(12).map { item ->
+                MokaShelfItem(
+                    id = item.id,
+                    title = item.title,
+                    subtitle =
+                        when (item) {
+                            is SongItem -> item.artists.joinToString(", ") { it.name }
+                            is AlbumItem -> item.artists.joinToString(", ") { it.name }
+                            is PlaylistItem -> listOfNotNull(item.author, item.songCount).joinToString(" \u00b7 ")
+                            else -> ""
+                        },
+                    artwork = item.thumbnail,
+                )
+            },
     )
 }
