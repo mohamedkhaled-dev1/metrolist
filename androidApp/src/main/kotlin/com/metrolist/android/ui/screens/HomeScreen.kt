@@ -385,7 +385,12 @@ fun HomeScreen(
                 ) {
                     MokaHomeScreen(
                         shelves = mokaShelves.mapNotNull { it.toMokaShelf() },
-                        onItemClick = { id -> itemsById[id]?.let(onHomeItemClick) },
+                        onItemClick = { id ->
+                            itemsById[id]?.let { item ->
+                                if (isHomeItemEnabled(item)) onHomeItemClick(item)
+                            }
+                        },
+                        onItemLongClick = { id -> itemsById[id]?.let { selectedMenuItem = it } },
                         onSeeAll = { key -> mokaShelves.firstOrNull { it.key == key }?.let(onNavigateToHomeSection) },
                     )
                 }
