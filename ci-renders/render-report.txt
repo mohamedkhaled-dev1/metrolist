@@ -1,0 +1,163 @@
+== collected files ==
+total 12
+drwxr-xr-x  2 runner runner 4096 Dec 23 08:26 .
+drwxr-xr-x 25 runner runner 4096 Dec 23 08:26 ..
+-rw-r--r--  1 runner runner   22 Dec 23 08:26 render-report.txt
+== png search ==
+== every png ==
+./iosApp/Assets.xcassets/LEAP_DARK.appiconset/AppIcon.png
+./iosApp/Assets.xcassets/PRIDE_SPECTRUM.appiconset/AppIcon.png
+./iosApp/Assets.xcassets/TRAIN_WHITE.appiconset/AppIcon.png
+./iosApp/Assets.xcassets/TRAIN_BLACK.appiconset/AppIcon.png
+./iosApp/Assets.xcassets/GRADIENT.appiconset/AppIcon.png
+./iosApp/Assets.xcassets/AURUM_LIGHT.appiconset/AppIcon.png
+./iosApp/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+./iosApp/Assets.xcassets/METROMALLOW.appiconset/AppIcon.png
+./iosApp/Assets.xcassets/AURUM_DARK.appiconset/AppIcon.png
+./iosApp/Assets.xcassets/ZENITH_BLACK.appiconset/AppIcon.png
+./iosApp/Assets.xcassets/PRIDE_SPECIAL.appiconset/AppIcon.png
+./iosApp/Assets.xcassets/GRADIENT_LIGHT.appiconset/AppIcon.png
+./iosApp/Assets.xcassets/HAZE_DARK.appiconset/AppIcon.png
+./iosApp/Assets.xcassets/LAVENDER_LEAP.appiconset/AppIcon.png
+./iosApp/Assets.xcassets/STATIC.appiconset/AppIcon.png
+./iosApp/Assets.xcassets/ZENITH_WHITE.appiconset/AppIcon.png
+./iosApp/Assets.xcassets/ARCTIC_HAZE.appiconset/AppIcon.png
+./shared/build/generated/composeResourceAliases/drawable/logo.png
+./shared/build/generated/assets/copyAndroidMainComposeResourcesToAndroidAssets/composeResources/com.metrolist.shared.generated.resources/drawable/logo.png
+./shared/build/generated/compose/resourceGenerator/preparedResources/commonMain/composeResources/drawable/logo.png
+./shared/build/intermediates/assets/androidMain/mergeAndroidMainAssets/composeResources/com.metrolist.shared.generated.resources/drawable/logo.png
+./shared/src/commonMain/composeResources/drawable/logo.png
+./flatpak/com.metrolist.desktop.png
+./desktopApp/src/desktopMain/resources/logo.png
+./desktopApp/src/desktopMain/resources/logo_dark.png
+./assets/ic_launcher-playstore.png
+./assets/XMR.png
+./fastlane/metadata/android/en-US/images/phoneScreenshots/4.png
+./fastlane/metadata/android/en-US/images/phoneScreenshots/2.png
+./fastlane/metadata/android/en-US/images/phoneScreenshots/3.png
+./fastlane/metadata/android/en-US/images/phoneScreenshots/1.png
+./fastlane/metadata/android/en-US/images/icon.png
+./androidApp/build/intermediates/packaged_res/debug/packageDebugResources/mipmap-xhdpi-v4/tv_banner.png
+./androidApp/build/intermediates/assets/debug/mergeDebugAssets/composeResources/com.metrolist.shared.generated.resources/drawable/logo.png
+./androidApp/src/main/res/mipmap-xhdpi/tv_banner.png
+== test log tail ==
+
+For more details see https://docs.gradle.org/9.9.3/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+Calculating task graph as no cached configuration is available for tasks: :androidApp:testDebugUnitTest --tests *OndaRenderTest*
+> Task :listenTogetherProto:protobufDummy UP-TO-DATE
+> Task :androidApp:preBuild UP-TO-DATE
+> Task :opusDecoder:preBuild UP-TO-DATE
+> Task :androidApp:preDebugBuild UP-TO-DATE
+> Task :listenTogetherProto:extractProto
+> Task :androidApp:generateDebugBuildConfig
+> Task :listenTogetherProto:processProtoResources
+> Task :androidApp:generateDebugResources
+> Task :opusDecoder:preDebugBuild UP-TO-DATE
+> Task :listenTogetherProto:processResources
+> Task :shared:androidPreBuild UP-TO-DATE
+> Task :shared:preAndroidMainBuild UP-TO-DATE
+> Task :opusDecoder:processDebugNavigationResources
+> Task :listenTogetherProto:extractIncludeProto
+> Task :opusDecoder:generateDebugResources
+> Task :opusDecoder:packageDebugResources
+> Task :listenTogetherProto:generateProto
+> Task :shared:generateAndroidMainEmptyResourceFiles
+
+> Task :androidApp:generateAndroidStrings
+Generated Android catalog: 181 keys in 61 resource directories
+
+> Task :opusDecoder:parseDebugLocalResources
+> Task :androidApp:packageDebugResources
+> Task :listenTogetherProto:compileJava
+> Task :listenTogetherProto:classes
+> Task :listenTogetherProto:jar
+> Task :shared:kmpPartiallyResolvedDependenciesChecker
+> Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :shared:convertXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
+> Task :shared:generateResourceAccessorsForAndroidMain NO-SOURCE
+> Task :shared:prepareComposeResourceAliases
+> Task :androidApp:processDebugNavigationResources
+> Task :opusDecoder:javaPreCompileDebug
+> Task :opusDecoder:generateDebugRFile
+> Task :shared:convertXmlValueResourcesForJvmSharedMain NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForJvmSharedMain NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForJvmSharedMain NO-SOURCE
+> Task :shared:generateResourceAccessorsForJvmSharedMain NO-SOURCE
+> Task :opusDecoder:compileDebugKotlin NO-SOURCE
+> Task :shared:generateBuildConfig
+> Task :androidApp:parseDebugLocalResources
+> Task :shared:generateComposeResClass
+> Task :shared:generateExpectResourceCollectorsForCommonMain
+> Task :androidApp:generateDebugRFile
+> Task :androidApp:javaPreCompileDebug
+> Task :opusDecoder:writeDebugAarMetadata
+> Task :shared:writeAndroidMainAarMetadata
+> Task :androidApp:mapDebugSourceSetPaths
+> Task :androidApp:compileDebugNavigationResources
+> Task :androidApp:createDebugCompatibleScreenManifests
+> Task :androidApp:extractDeepLinksDebug
+> Task :opusDecoder:extractDeepLinksDebug
+> Task :androidApp:checkDebugAarMetadata
+> Task :shared:processAndroidMainManifest
+> Task :opusDecoder:processDebugManifest
+> Task :opusDecoder:mapDebugSourceSetPaths
+> Task :shared:convertXmlValueResourcesForCommonMain
+> Task :shared:copyNonXmlValueResourcesForCommonMain
+> Task :shared:prepareComposeResourcesTaskForCommonMain
+> Task :opusDecoder:compileDebugLibraryResources
+> Task :shared:copyAndroidMainComposeResourcesToAndroidAssets
+> Task :shared:packageAndroidMainResources
+> Task :shared:parseAndroidMainLocalResources
+> Task :shared:generateAndroidMainRFile
+> Task :androidApp:processDebugMainManifest
+> Task :androidApp:processDebugManifest
+> Task :androidApp:processDebugManifestForPackage
+> Task :shared:mapAndroidMainSourceSetPaths
+> Task :androidApp:preDebugUnitTestBuild UP-TO-DATE
+> Task :androidApp:javaPreCompileDebugUnitTest
+> Task :androidApp:generateDebugAssets UP-TO-DATE
+> Task :opusDecoder:generateDebugAssets UP-TO-DATE
+> Task :opusDecoder:mergeDebugAssets
+> Task :shared:generateAndroidMainAssets UP-TO-DATE
+> Task :shared:mergeAndroidMainAssets
+> Task :shared:generateResourceAccessorsForCommonMain
+> Task :shared:generateActualResourceCollectorsForAndroidMain
+> Task :androidApp:mergeDebugAssets
+> Task :opusDecoder:compileDebugJavaWithJavac
+> Task :opusDecoder:bundleLibCompileToJarDebug
+> Task :opusDecoder:bundleLibRuntimeToJarDebug
+> Task :opusDecoder:compressDebugJavaRes
+> Task :androidApp:mergeDebugResources
+> Task :shared:compileAndroidMainLibraryResources
+> Task :androidApp:mergeDebugUnitTestManifest
+> Task :androidApp:processDebugUnitTestManifest
+> Task :androidApp:processDebugResources FAILED
+> Task :shared:kspAndroidMain
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':androidApp:processDebugResources' (registered by plugin 'com.android.internal.application').
+> A failure occurred while executing com.android.build.gradle.internal.res.LinkApplicationAndroidResourcesTask$TaskAction
+   > Android resource linking failed
+     com.metrolist.android.androidApp-main-65:/mipmap-anydpi/ic_launcher.xml: error: <adaptive-icon> elements require a sdk version of at least 26.
+     error: failed linking file resources.
+
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 3m 39s
+66 actionable tasks: 66 executed
+
+Publishing Build Scan to Develocity...
+https://gradle.com/s/nq3l7e75mlci2
+
+Configuration cache entry stored.
