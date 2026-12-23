@@ -1,0 +1,309 @@
+package com.metrolist.android.ui.moka
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+data class MokaTrack(
+    val id: String,
+    val title: String,
+    val artist: String,
+    val duration: String,
+)
+
+/** MOKA album: the artwork bleeds off the top and dissolves into the tinted page that holds the tracks. */
+@Composable
+fun MokaAlbumScreen(
+    kind: String,
+    title: String,
+    artist: String,
+    meta: String,
+    artwork: Any?,
+    tracks: List<MokaTrack>,
+    onBack: () -> Unit,
+    onPlay: () -> Unit,
+    onShuffle: () -> Unit,
+    onTrackClick: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    onMore: () -> Unit = {},
+    onShare: () -> Unit = {},
+    onDownload: () -> Unit = {},
+    onTrackMore: (String) -> Unit = {},
+) {
+    Column(modifier = modifier.fillMaxWidth().background(Color.Black)) {
+        Box(modifier = Modifier.fillMaxWidth().height(430.dp)) {
+            MokaArtwork(model = artwork, modifier = Modifier.fillMaxSize())
+            Box(
+                modifier =
+                    Modifier.fillMaxSize().background(
+                        Brush.verticalGradient(
+                            0f to Color.Black.copy(alpha = 0.35f),
+                            0.45f to Color.Black.copy(alpha = 0.45f),
+                            1f to Color.Black,
+                        ),
+                    ),
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                MokaCircleButton(onClick = onBack) { MokaBackGlyph() }
+                Spacer(Modifier.weight(1f))
+                MokaCircleButton(onClick = onShare) { MokaShareGlyph() }
+                Spacer(Modifier.width(10.dp))
+                MokaCircleButton(onClick = onMore) { MokaDotsGlyph() }
+            }
+            Column(
+                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 28.dp, vertical = 18.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    text = kind.uppercase(),
+                    color = Color.White.copy(alpha = 0.7f),
+                    fontSize = 12.sp,
+                    letterSpacing = 1.6.sp,
+                    fontWeight = FontWeight.Medium,
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = title,
+                    color = MokaInk,
+                    fontSize = 34.sp,
+                    lineHeight = 38.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = (-1).sp,
+                    textAlign = TextAlign.Center,
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(text = artist, color = Color.White.copy(alpha = 0.8f), fontSize = 19.sp)
+                Spacer(Modifier.height(4.dp))
+                Text(text = meta, color = Color.White.copy(alpha = 0.55f), fontSize = 14.sp)
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .height(52.dp)
+                        .clip(RoundedCornerShape(26.dp))
+                        .background(MokaInk)
+                        .clickable { onPlay() },
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                MokaPlayGlyph(dark = true)
+                Spacer(Modifier.width(10.dp))
+                Text(text = "Play", color = Color.Black, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+            }
+            MokaCircleButton(onClick = onShuffle, size = 52) { MokaShuffleGlyph() }
+            MokaCircleButton(onClick = onDownload, size = 52) { MokaDownloadGlyph() }
+        }
+
+        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
+            tracks.forEachIndexed { index, track ->
+                Row(
+                    modifier = Modifier.fillMaxWidth().clickable { onTrackClick(track.id) }.padding(vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = (index + 1).toString(),
+                        color = MokaMuted,
+                        fontSize = 14.sp,
+                        modifier = Modifier.width(22.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = track.title,
+                            color = MokaInk,
+                            fontSize = 17.sp,
+                            lineHeight = 21.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            text = track.artist,
+                            color = MokaMuted,
+                            fontSize = 14.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    Text(text = track.duration, color = MokaMuted, fontSize = 14.sp)
+                    Spacer(Modifier.width(10.dp))
+                    Box(modifier = Modifier.size(24.dp).clickable { onTrackMore(track.id) }, contentAlignment = Alignment.Center) {
+                        MokaDotsGlyph()
+                    }
+                }
+                Box(Modifier.fillMaxWidth().padding(start = 28.dp).height(0.5.dp).background(MokaHairline))
+            }
+        }
+    }
+}
+
+@Composable
+private fun MokaCircleButton(
+    onClick: () -> Unit,
+    size: Int = 44,
+    content: @Composable () -> Unit,
+) {
+    Box(
+        modifier = Modifier.size(size.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.45f)).clickable { onClick() },
+        contentAlignment = Alignment.Center,
+    ) {
+        content()
+    }
+}
+
+@Composable
+private fun MokaBackGlyph() {
+    Canvas(modifier = Modifier.size(18.dp)) {
+        drawLine(
+            color = MokaInk,
+            start = Offset(size.width * 0.62f, size.height * 0.2f),
+            end = Offset(size.width * 0.32f, size.height * 0.5f),
+            strokeWidth = size.minDimension * 0.11f,
+            cap = StrokeCap.Round,
+        )
+        drawLine(
+            color = MokaInk,
+            start = Offset(size.width * 0.32f, size.height * 0.5f),
+            end = Offset(size.width * 0.62f, size.height * 0.8f),
+            strokeWidth = size.minDimension * 0.11f,
+            cap = StrokeCap.Round,
+        )
+    }
+}
+
+@Composable
+private fun MokaDotsGlyph() {
+    Canvas(modifier = Modifier.size(18.dp)) {
+        val r = size.minDimension * 0.09f
+        listOf(0.22f, 0.5f, 0.78f).forEach { x ->
+            drawCircle(color = MokaInk, radius = r, center = Offset(size.width * x, size.height * 0.5f))
+        }
+    }
+}
+
+@Composable
+private fun MokaShareGlyph() {
+    Canvas(modifier = Modifier.size(18.dp)) {
+        drawLine(
+            color = MokaInk,
+            start = Offset(size.width * 0.5f, size.height * 0.62f),
+            end = Offset(size.width * 0.5f, size.height * 0.08f),
+            strokeWidth = size.minDimension * 0.1f,
+            cap = StrokeCap.Round,
+        )
+        val path = Path()
+        path.moveTo(size.width * 0.3f, size.height * 0.26f)
+        path.lineTo(size.width * 0.5f, size.height * 0.06f)
+        path.lineTo(size.width * 0.7f, size.height * 0.26f)
+        drawPath(path, color = MokaInk, style = Stroke(width = size.minDimension * 0.1f))
+        drawRect(
+            color = MokaInk,
+            topLeft = Offset(size.width * 0.24f, size.height * 0.62f),
+            size = Size(size.width * 0.52f, size.height * 0.3f),
+            style = Stroke(width = size.minDimension * 0.1f),
+        )
+    }
+}
+
+@Composable
+private fun MokaPlayGlyph(dark: Boolean = false) {
+    val tint = if (dark) Color.Black else MokaInk
+    Canvas(modifier = Modifier.size(16.dp)) {
+        val path = Path()
+        path.moveTo(size.width * 0.16f, size.height * 0.06f)
+        path.lineTo(size.width * 0.92f, size.height * 0.5f)
+        path.lineTo(size.width * 0.16f, size.height * 0.94f)
+        path.close()
+        drawPath(path, color = tint)
+    }
+}
+
+@Composable
+private fun MokaShuffleGlyph() {
+    Canvas(modifier = Modifier.size(20.dp)) {
+        val w = size.minDimension * 0.09f
+        drawLine(
+            color = MokaInk,
+            start = Offset(size.width * 0.08f, size.height * 0.26f),
+            end = Offset(size.width * 0.9f, size.height * 0.72f),
+            strokeWidth = w,
+            cap = StrokeCap.Round,
+        )
+        drawLine(
+            color = MokaInk,
+            start = Offset(size.width * 0.08f, size.height * 0.72f),
+            end = Offset(size.width * 0.9f, size.height * 0.26f),
+            strokeWidth = w,
+            cap = StrokeCap.Round,
+        )
+    }
+}
+
+@Composable
+private fun MokaDownloadGlyph() {
+    Canvas(modifier = Modifier.size(20.dp)) {
+        val w = size.minDimension * 0.09f
+        drawLine(
+            color = MokaInk,
+            start = Offset(size.width * 0.5f, size.height * 0.12f),
+            end = Offset(size.width * 0.5f, size.height * 0.66f),
+            strokeWidth = w,
+            cap = StrokeCap.Round,
+        )
+        val path = Path()
+        path.moveTo(size.width * 0.28f, size.height * 0.46f)
+        path.lineTo(size.width * 0.5f, size.height * 0.68f)
+        path.lineTo(size.width * 0.72f, size.height * 0.46f)
+        drawPath(path, color = MokaInk, style = Stroke(width = w))
+        drawLine(
+            color = MokaInk,
+            start = Offset(size.width * 0.24f, size.height * 0.86f),
+            end = Offset(size.width * 0.76f, size.height * 0.86f),
+            strokeWidth = w,
+            cap = StrokeCap.Round,
+        )
+    }
+}
