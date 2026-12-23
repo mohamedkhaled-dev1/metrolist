@@ -6,6 +6,14 @@
 
 package com.metrolist.android.ui.screens
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.metrolist.android.ui.moka.MokaLibraryCounts
+import com.metrolist.android.ui.moka.MokaLibraryFilter
+import com.metrolist.android.ui.moka.MokaLibraryScreen
+import com.metrolist.android.ui.moka.MokaShelfItem
+import com.metrolist.shared.model.ArtistItem
+import com.metrolist.shared.model.PlaylistItem
 import android.content.Context
 import android.content.Intent
 import android.net.ConnectivityManager
@@ -533,6 +541,69 @@ fun LibraryScreen(
                         onNavigateToPodcast = onNavigateToPodcast,
                         onNavigateToArtist = onNavigateToArtist,
                         onNavigateToAutoPlaylist = onNavigateToAutoPlaylist ?: {},
+                    )
+                }
+            } else if (selectedFilter == null) {
+                Column(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                            .padding(top = topPadding, bottom = 16.dp),
+                ) {
+                    MokaLibraryScreen(
+                        counts =
+                            MokaLibraryCounts(
+                                playlists = uiState.items.count { it is PlaylistItem },
+                                albums = uiState.albums.size,
+                                songs = uiState.items.count { it is SongItem },
+                                artists = uiState.items.count { it is ArtistItem },
+                            ),
+                        downloads =
+                            uiState.downloadedSongs.take(3).map { song ->
+                                MokaShelfItem(
+                                    id = song.id,
+                                    title = song.title,
+                                    subtitle = song.artists.joinToString(", ") { it.name },
+                                    artwork = song.thumbnail,
+                                )
+                            },
+                        recentlyAdded =
+                            uiState.albums.take(5).map { album ->
+                                MokaShelfItem(
+                                    id = album.id,
+                                    title = album.title,
+                                    subtitle = album.artists.joinToString(", ") { it.name } + " \u00b7 Album",
+                                    artwork = album.thumbnail,
+                                )
+                            },
+                        onOpenFilter = { filter ->
+                            onFilterChange(
+                                when (filter) {
+                                    MokaLibraryFilter.PLAYLISTS -> LibraryFilter.PLAYLISTS
+                                    MokaLibraryFilter.ALBUMS -> LibraryFilter.ALBUMS
+                                    MokaLibraryFilter.SONGS -> LibraryFilter.TRACKS
+                                    MokaLibraryFilter.ARTISTS -> LibraryFilter.ARTISTS
+                                },
+                            )
+                        },
+                        onSearchClick = { onFilterChange(LibraryFilter.TRACKS) },
+                        onSeeAll = { key ->
+                            onFilterChange(if (key == "downloads") LibraryFilter.DOWNLOADED else LibraryFilter.ALBUMS)
+                        },
+                        onItemClick = { id ->
+                            uiState.items.firstOrNull { it.id == id }?.let { item ->
+                                handleItemClick(
+                                    item,
+                                    onNavigateToAlbum,
+                                    onNavigateToArtist,
+                                    onNavigateToPlaylist,
+                                    onNavigateToPodcast,
+                                    playerConnection,
+                                    scope,
+                                )
+                            }
+                        },
                     )
                 }
             } else {
