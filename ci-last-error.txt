@@ -1,69 +1,67 @@
 == matches ==
 15:To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
-598:FAILURE: Build failed with an exception.
-600:* What went wrong:
-601:Execution failed for task ':androidApp:processDebugResources' (registered by plugin 'com.android.internal.application').
-604:     com.metrolist.android.androidApp-main-65:/mipmap-anydpi/ic_launcher.xml: error: <adaptive-icon> elements require a sdk version of at least 26.
-605:     error: failed linking file resources.
+644:FAILURE: Build failed with an exception.
+646:* What went wrong:
+647:Execution failed for task ':androidApp:compileDebugKotlin' (registered by plugin 'com.android.internal.application').
 == context around the first kotlin error ==
 == last 60 lines ==
-[117/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/find_pitch_lags_FLP.c.o
-[118/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/find_pred_coefs_FLP.c.o
-[119/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/LTP_analysis_filter_FLP.c.o
-[120/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/LPC_analysis_filter_FLP.c.o
-[121/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/LTP_scale_ctrl_FLP.c.o
-[122/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/process_gains_FLP.c.o
-[123/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/residual_energy_FLP.c.o
-[124/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/regularize_correlations_FLP.c.o
-[125/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/noise_shape_analysis_FLP.c.o
-[126/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/warped_autocorrelation_FLP.c.o
-[127/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/autocorrelation_FLP.c.o
-[128/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/bwexpander_FLP.c.o
-[129/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/burg_modified_FLP.c.o
-[130/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/wrappers_FLP.c.o
-[131/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/energy_FLP.c.o
-[132/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/inner_product_FLP.c.o
-[133/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/k2a_FLP.c.o
-[134/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/LPC_inv_pred_gain_FLP.c.o
-[135/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/scale_copy_vector_FLP.c.o
-[136/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/scale_vector_FLP.c.o
-[137/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/sort_FLP.c.o
-[138/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/schur_FLP.c.o
-[139/153] Building C object libopus/CMakeFiles/opus.dir/celt/arm/armcpu.c.o
-[140/153] Building C object libopus/CMakeFiles/opus.dir/silk/arm/arm_silk_map.c.o
-[141/153] Building C object libopus/CMakeFiles/opus.dir/celt/arm/arm_celt_map.c.o
-[142/153] Building C object libopus/CMakeFiles/opus.dir/dnn/arm/arm_dnn_map.c.o
-[143/153] Building C object libopus/CMakeFiles/opus.dir/celt/arm/celt_mdct_tx.c.o
-[144/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/pitch_analysis_core_FLP.c.o
-[145/153] Building C object libopus/CMakeFiles/opus.dir/celt/arm/celt_neon_intr.c.o
-[146/153] Building C object libopus/CMakeFiles/opus.dir/celt/arm/pitch_neon_intr.c.o
-[147/153] Building C object libopus/CMakeFiles/opus.dir/silk/arm/biquad_alt_neon_intr.c.o
-[148/153] Building C object libopus/CMakeFiles/opus.dir/silk/arm/LPC_inv_pred_gain_neon_intr.c.o
-[149/153] Building C object libopus/CMakeFiles/opus.dir/silk/arm/NSQ_neon.c.o
-[150/153] Building CXX object CMakeFiles/opusV2JNI.dir/opus_jni.cc.o
-[151/153] Building C object libopus/CMakeFiles/opus.dir/silk/arm/NSQ_del_dec_neon_intr.c.o
-[152/153] Linking C static library libopus/libopus.a
-[153/153] Linking CXX shared library libopusV2JNI.so
+> Task :opusDecoder:copyDebugJniLibsProjectOnly
+> Task :androidApp:mergeDebugNativeLibs
+> Task :androidApp:stripDebugDebugSymbols
+> Task :shared:compileAndroidMain
+Problem found: Kotlin compiler: RETURN_VALUE_NOT_USED (id: RETURN_VALUE_NOT_USED, in kotlin > compiler:warning)
+  Kotlin compiler warning
+    Unused return value of 'invoke'.
+    Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/deviceconnect/DeviceConnectRemote.kt:513
+Problem found: Kotlin compiler: DEPRECATION (id: DEPRECATION, in kotlin > compiler:warning)
+  Kotlin compiler warning
+    'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+    Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/components/CastDeviceDialog.kt:129
+Problem found: Kotlin compiler: ERROR_SUPPRESSION (id: ERROR_SUPPRESSION, in kotlin > compiler:warning)
+  Kotlin compiler warning
+    Suppression of error 'INVISIBLE_REFERENCE' might compile and work, but the compiler behavior is UNSPECIFIED and WILL NOT BE PRESERVED. Please report your use case to the Kotlin issue tracker instead: https://kotl.in/issue
+    Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/components/DesktopHorizontalScrollControls.kt:88
+Problem found: Kotlin compiler: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS (id: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS, in kotlin > compiler:warning)
+  Kotlin compiler warning
+    Java type mismatch: inferred type is 'String?', but 'String' was expected.
+    Location: /home/runner/work/metrolist/metrolist/shared/src/jvmSharedMain/kotlin/com/metrolist/shared/cast/JvmFcastSession.kt:11
+Problem found: Kotlin compiler: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS (id: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS, in kotlin > compiler:warning)
+  Kotlin compiler warning
+    Java type mismatch: inferred type is 'String?', but 'String' was expected.
+    Location: /home/runner/work/metrolist/metrolist/shared/src/jvmSharedMain/kotlin/com/metrolist/shared/cast/JvmGoogleCastSession.kt:10
+
+> Task :shared:compressAndroidMainJavaRes
+> Task :shared:bundleAndroidMainClassesToCompileJar
+> Task :shared:bundleAndroidMainClassesToRuntimeJar
+> Task :androidApp:compileDebugKotlin
+Problem found: Kotlin compiler: MIXING_NAMED_AND_POSITIONAL_ARGUMENTS (id: MIXING_NAMED_AND_POSITIONAL_ARGUMENTS, in kotlin > compiler:error)
+  Kotlin compiler error
+    Mixing named and positional arguments is not allowed unless the order of the arguments matches the order of the parameters.
+    Location: /home/runner/work/metrolist/metrolist/androidApp/src/main/kotlin/com/metrolist/android/ui/screens/HomeScreen.kt:375
+
+> Task :androidApp:compileDebugKotlin FAILED
+
+[Incubating] Problems report is available at: file:///home/runner/work/metrolist/metrolist/build/reports/problems/problems-report.html
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':androidApp:processDebugResources' (registered by plugin 'com.android.internal.application').
-> A failure occurred while executing com.android.build.gradle.internal.res.LinkApplicationAndroidResourcesTask$TaskAction
-   > Android resource linking failed
-     com.metrolist.android.androidApp-main-65:/mipmap-anydpi/ic_launcher.xml: error: <adaptive-icon> elements require a sdk version of at least 26.
-     error: failed linking file resources.
-
+Execution failed for task ':androidApp:compileDebugKotlin' (registered by plugin 'com.android.internal.application').
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+   > Kotlin compiler: MIXING_NAMED_AND_POSITIONAL_ARGUMENTS
+       Kotlin compiler error
+         Mixing named and positional arguments is not allowed unless the order of the arguments matches the order of the parameters.
+         Location: /home/runner/work/metrolist/metrolist/androidApp/src/main/kotlin/com/metrolist/android/ui/screens/HomeScreen.kt:375
 
 * Try:
 > Run with --stacktrace option to get the stack trace.
 > Run with --info or --debug option to get more log output.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 6m 25s
-71 actionable tasks: 69 executed, 2 from cache
+BUILD FAILED in 12m 2s
+86 actionable tasks: 84 executed, 2 from cache
 
 Publishing Build Scan to Develocity...
-https://gradle.com/s/yh32ong43upva
+https://gradle.com/s/knpe4i4poz4a2
 
 Configuration cache entry stored.
