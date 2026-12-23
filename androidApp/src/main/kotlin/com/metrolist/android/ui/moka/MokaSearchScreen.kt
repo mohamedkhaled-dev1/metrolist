@@ -90,9 +90,11 @@ fun MokaSearchScreen(
             }
         }
 
-        Spacer(Modifier.height(22.dp))
-        MokaSectionHeader(title = "Recent", actionLabel = "", onSeeAll = {})
-        Spacer(Modifier.height(6.dp))
+        if (recent.isNotEmpty()) {
+            Spacer(Modifier.height(22.dp))
+            MokaSectionHeader(title = "Recent", actionLabel = "", onSeeAll = {})
+            Spacer(Modifier.height(6.dp))
+        }
 
         recent.forEach { query ->
             Row(
