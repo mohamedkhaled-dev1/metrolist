@@ -75,23 +75,6 @@ jobs:
       - name: Apply the Onda chrome patch
         run: python3 .github/restyle/apply.py
 
-      # Renders the MOKA surfaces on the JVM so the screens can be checked before they are sent.
-      - name: Render the screens
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          ./gradlew :androidApp:testDebugUnitTest --tests '*OndaRenderTest*' --no-daemon --max-workers=4 2>&1 | tail -60
-          mkdir -p renders
-          cp -f androidApp/build/onda-renders/*.png renders/ 2>/dev/null || true
-          ls -l renders
-          if [ -d renders ] && [ "$(ls -A renders)" ]; then
-            git config user.name "metrolist-ci"
-            git config user.email "ci@users.noreply.github.com"
-            git add -f renders
-            git commit -m "ci: rendered screens from build ${GITHUB_RUN_NUMBER}" || true
-            git push || true
-          fi
-
       - name: Build debug-signed APK
         env:
           BUILD_NUMBER: ${{ github.run_number }}
@@ -115,16 +98,23 @@ jobs:
         run: |
           {
             echo "== matches =="
-            grep -E "^e: |error:|What went wrong|FAILURE:|Conflicting|Unresolved|Execution failed|Caused by|OutOfMemory|Could not resolve|duplicate" gradle-build.log | head -60
-            echo "== last 150 lines =="
-            tail -150 gradle-build.log
+            grep -nE "^e: |e: file|error:|What went wrong|FAILURE:|Conflicting|Unresolved|Execution failed|Caused by|OutOfMemory|Could not resolve|duplicate|No space left|Killed|daemon" gradle-build.log | head -80
+            echo "== context around the first kotlin error =="
+            LINE=$(grep -nE "e: file|^e: " gradle-build.log | head -1 | cut -d: -f1)
+            if [ -n "$LINE" ]; then
+              START=$(( LINE > 3 ? LINE - 3 : 1 ))
+              sed -n "${START},$(( LINE + 12 ))p" gradle-build.log
+            fi
+            echo "== last 60 lines =="
+            tail -60 gradle-build.log
           } > ci-last-error.txt 2>&1 || true
           if [ -s ci-last-error.txt ]; then
             git config user.name "metrolist-ci"
             git config user.email "ci@users.noreply.github.com"
             git add -f ci-last-error.txt
             git commit -m "ci: compiler errors from build ${GITHUB_RUN_NUMBER}"
-            git push
+            git pull --rebase --autostash || true
+            git push || true
           fi
 
       - name: Re-sign the APK with v1, v2 and v3 schemes
