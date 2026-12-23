@@ -615,7 +615,7 @@ fun LibraryScreen(
                 ) {
                     MokaDownloadsScreen(
                         summary = "${uiState.downloadedSongs.size} songs downloaded",
-                        tabs = listOf("Songs"),
+                        tabs = emptyList(),
                         selectedTab = 0,
                         onTabSelected = {},
                         featured = emptyList(),
