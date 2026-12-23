@@ -135,14 +135,14 @@ fun MetrolistTheme(
 // the shipped bytes actually contain this theme.
 const val MetrolistRestyleMarker = "metrolist-restyle-scheme-v3"
 
-// Restyle palette: pure black page, near-black surfaces, one warm red accent.
-val RestyleBackground = Color(0xFF0B0B0C)
-val RestyleSurface = Color(0xFF121215)
-val RestyleSurfaceRaised = Color(0xFF18181C)
-val RestyleSurfaceHighest = Color(0xFF232325)
-val RestyleAccent = Color(0xFFF56B3B)
+// MOKA palette: black page, near-black surfaces, white as the only accent.
+val RestyleBackground = Color(0xFF000000)
+val RestyleSurface = Color(0xFF0C0C0D)
+val RestyleSurfaceRaised = Color(0xFF141416)
+val RestyleSurfaceHighest = Color(0xFF1E1E20)
+val RestyleAccent = Color(0xFFFFFFFF)
 val RestyleOnSurface = Color(0xFFFFFFFF)
-val RestyleOnSurfaceMuted = Color(0xFFA0A0A6)
+val RestyleOnSurfaceMuted = Color(0xFF8E8E93)
 
 /**
  * The restyle scheme. Every role is fixed so nothing is derived from artwork or wallpaper:
@@ -152,9 +152,9 @@ val RestyleOnSurfaceMuted = Color(0xFFA0A0A6)
 val RestyleColorScheme: ColorScheme =
     darkColorScheme(
         primary = RestyleAccent,
-        onPrimary = Color.White,
+        onPrimary = Color.Black,
         primaryContainer = RestyleAccent,
-        onPrimaryContainer = Color.White,
+        onPrimaryContainer = Color.Black,
         inversePrimary = RestyleAccent,
         secondary = RestyleSurfaceRaised,
         onSecondary = Color.White,
