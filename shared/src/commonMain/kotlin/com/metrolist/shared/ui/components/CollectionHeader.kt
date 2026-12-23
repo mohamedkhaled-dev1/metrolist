@@ -22,10 +22,21 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
@@ -66,6 +77,56 @@ private fun mokaTint(seed: Color?): Color =
             1f,
         )
     }
+
+/**
+ * The page colour taken from the artwork itself: the average of a 16x16 sample, darkened, so white
+ * type stays legible on it. Returns null when there is nothing to sample yet, and the caller then
+ * keeps the plain page colour. Keyed on the painter's intrinsic size so it recomputes once the
+ * image has actually loaded.
+ */
+@Composable
+fun rememberArtworkTint(
+    painter: Painter?,
+    fallback: Color? = null,
+): Color? {
+    if (painter == null) return fallback
+    return remember(painter, painter.intrinsicSize) {
+        runCatching {
+            val side = 16
+            val bitmap = ImageBitmap(side, side)
+            val canvas = Canvas(bitmap)
+            val extent = Size(side.toFloat(), side.toFloat())
+            CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, canvas, extent) {
+                with(painter) { draw(extent) }
+            }
+            val pixels = bitmap.toPixelMap()
+            var r = 0f
+            var g = 0f
+            var b = 0f
+            var n = 0
+            for (y in 0 until side) {
+                for (x in 0 until side) {
+                    val c = pixels[x, y]
+                    if (c.alpha > 0.5f) {
+                        r += c.red
+                        g += c.green
+                        b += c.blue
+                        n++
+                    }
+                }
+            }
+            if (n == 0) {
+                fallback
+            } else {
+                Color(
+                    (r / n * 0.52f + 0.02f).coerceIn(0f, 1f),
+                    (g / n * 0.52f + 0.02f).coerceIn(0f, 1f),
+                    (b / n * 0.52f + 0.02f).coerceIn(0f, 1f),
+                )
+            }
+        }.getOrNull() ?: fallback
+    }
+}
 
 /**
  * MOKA: the artwork is the page. It runs edge to edge at the top of the collection with square
@@ -160,15 +221,22 @@ fun DetailBackButton(
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    IconButton(
-        onClick = onBackClick,
-        modifier = modifier.padding(start = 8.dp, top = 8.dp).tvFocusHighlight(CircleShape),
-        shapes = IconButtonDefaults.shapes(),
+    Box(
+        modifier =
+            modifier
+                .padding(start = 12.dp, top = 12.dp)
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(Color.Black.copy(alpha = 0.45f))
+                .clickable(onClick = onBackClick)
+                .tvFocusHighlight(CircleShape),
+        contentAlignment = Alignment.Center,
     ) {
         Icon(
             MetrolistIcons.AutoMirrored.Filled.ArrowBack,
             contentDescription = stringResource(Res.string.go_back),
-            tint = MaterialTheme.colorScheme.onSurface,
+            tint = Color.White,
+            modifier = Modifier.size(20.dp),
         )
     }
 }
@@ -196,18 +264,25 @@ fun CollectionHeaderNavigation(
                 }
                 DetailBackButton(onBackClick)
                 if (onMoreOptions != null) {
-                    IconButton(
-                        onClick = onMoreOptions,
+                    Box(
                         modifier =
                             Modifier
-                                .align(
-                                    Alignment.TopEnd,
-                                ).padding(end = 8.dp, top = 8.dp)
+                                .align(Alignment.TopEnd)
+                                .padding(end = 12.dp, top = 12.dp)
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .background(Color.Black.copy(alpha = 0.45f))
+                                .clickable(onClick = onMoreOptions)
                                 .tvFocusHighlight(CircleShape)
                                 .navigationPopupSource(),
-                        shapes = IconButtonDefaults.shapes(),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.more_options))
+                        Icon(
+                            MetrolistIcons.Default.MoreVert,
+                            contentDescription = stringResource(Res.string.more_options),
+                            tint = Color.White,
+                            modifier = Modifier.size(20.dp),
+                        )
                     }
                 }
             }
