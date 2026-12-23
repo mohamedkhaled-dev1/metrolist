@@ -107,7 +107,7 @@ val Screen.iconFilled: ImageVector?
 
 /** The four MOKA tabs, in the order the design shows them. Downloads is not one of them: it is
  * a section inside Library, and the long press on Library opens the rest of the app. */
-private enum class OndaTab(
+internal enum class OndaTab(
     val label: String,
     val icon: ImageVector,
     val selectedIcon: ImageVector,
@@ -191,7 +191,7 @@ fun MetrolistNavigationScaffold(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun OndaBottomBar(
+internal fun OndaBottomBar(
     selected: OndaTab?,
     onSelect: (OndaTab) -> Unit,
     onLongPressLibrary: () -> Unit = {},
