@@ -129,13 +129,15 @@ internal fun MokaSectionHeader(
             letterSpacing = (-0.6).sp,
         )
         Spacer(Modifier.weight(1f))
-        Text(
-            text = actionLabel,
-            color = MokaMuted,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.clickable { onSeeAll() },
-        )
+        if (actionLabel.isNotEmpty()) {
+            Text(
+                text = actionLabel,
+                color = MokaMuted,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.clickable { onSeeAll() },
+            )
+        }
     }
 }
 
