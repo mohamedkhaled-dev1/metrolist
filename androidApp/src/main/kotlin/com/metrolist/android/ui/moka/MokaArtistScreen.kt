@@ -114,7 +114,7 @@ fun MokaArtistScreen(
                         Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(14.dp))
-                            .background(pageColor.copy(alpha = 0.85f))
+                            .background(Color.White.copy(alpha = 0.55f))
                             .clickable { onFeaturedClick() }
                             .padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
