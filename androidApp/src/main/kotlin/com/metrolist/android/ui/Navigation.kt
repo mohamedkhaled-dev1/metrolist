@@ -1,6 +1,11 @@
 package com.metrolist.android.ui
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -100,17 +105,17 @@ val Screen.iconFilled: ImageVector?
             else -> null
         }
 
-/** The five Onda tabs, in the order the design shows them. */
+/** The four MOKA tabs, in the order the design shows them. Downloads is not one of them: it is
+ * a section inside Library, and the long press on Library opens the rest of the app. */
 private enum class OndaTab(
     val label: String,
     val icon: ImageVector,
     val selectedIcon: ImageVector,
 ) {
     Home("Home", MetrolistIcons.Outlined.Home, MetrolistIcons.Filled.Home),
-    Discover("Discover", MetrolistIcons.Outlined.GridView, MetrolistIcons.Filled.GridView),
-    Search("Search", MetrolistIcons.Outlined.Search, MetrolistIcons.Filled.Search),
+    Explore("Explore", MetrolistIcons.Outlined.GridView, MetrolistIcons.Filled.GridView),
     Library("Library", MetrolistIcons.Outlined.LibraryMusic, MetrolistIcons.Filled.LibraryMusic),
-    More("More", MetrolistIcons.Filled.Menu, MetrolistIcons.Filled.Menu),
+    Search("Search", MetrolistIcons.Outlined.Search, MetrolistIcons.Filled.Search),
 }
 
 private val exploreScreen = Screen.Browse(browseId = "FEmusic_explore", title = "Discover")
@@ -120,7 +125,7 @@ private fun ondaTabFor(route: Screen?): OndaTab? =
         Screen.Home -> OndaTab.Home
         Screen.Search -> OndaTab.Search
         Screen.Library -> OndaTab.Library
-        is Screen.Browse -> OndaTab.Discover
+        is Screen.Browse -> OndaTab.Explore
         else -> null
     }
 
@@ -162,12 +167,12 @@ fun MetrolistNavigationScaffold(
                     onSelect = { tab ->
                         when (tab) {
                             OndaTab.Home -> navigator.navigate(Screen.Home)
-                            OndaTab.Discover -> navigator.navigate(exploreScreen)
-                            OndaTab.Search -> navigator.navigate(Screen.Search)
+                            OndaTab.Explore -> navigator.navigate(exploreScreen)
                             OndaTab.Library -> navigator.navigate(Screen.Library)
-                            OndaTab.More -> showMenu = true
+                            OndaTab.Search -> navigator.navigate(Screen.Search)
                         }
                     },
+                    onLongPressLibrary = { showMenu = true },
                 )
             }
         }
@@ -184,31 +189,44 @@ fun MetrolistNavigationScaffold(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun OndaBottomBar(
     selected: OndaTab?,
     onSelect: (OndaTab) -> Unit,
+    onLongPressLibrary: () -> Unit = {},
 ) {
     Column(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .background(Onda.Background)
-                .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)),
+                .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
+                .padding(horizontal = 12.dp)
+                .padding(top = 6.dp, bottom = 10.dp),
     ) {
-        Box(Modifier.fillMaxWidth().height(1.dp).background(Onda.Border))
+        // A floating glass pill: translucent white over the black page, one hairline, no bar line.
         Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(26.dp))
+                    .background(Color(0x14FFFFFF))
+                    .border(0.5.dp, Color(0x1FFFFFFF), RoundedCornerShape(26.dp))
+                    .padding(vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             OndaTab.entries.forEach { tab ->
                 val isSelected = tab == selected
-                val tint = if (isSelected) Onda.Accent else Onda.Muted
+                val tint = if (isSelected) Color.White else Color(0x61FFFFFF)
                 Column(
                     modifier =
                         Modifier
                             .weight(1f)
-                            .clickable { onSelect(tab) }
+                            .combinedClickable(
+                                onClick = { onSelect(tab) },
+                                onLongClick = if (tab == OndaTab.Library) onLongPressLibrary else null,
+                            )
                             .padding(vertical = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -222,9 +240,9 @@ private fun OndaBottomBar(
                     Text(
                         text = tab.label,
                         color = tint,
-                        fontSize = 11.sp,
-                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                        letterSpacing = 0.1.sp,
+                        fontSize = 10.sp,
+                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                        letterSpacing = 0.2.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
