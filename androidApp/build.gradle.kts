@@ -531,3 +531,8 @@ tasks.matching { it.name.endsWith("UnitTestJavaRes") }.configureEach {
 tasks.withType<Test>().configureEach {
     jvmArgs("--enable-native-access=ALL-UNNAMED", "--sun-misc-unsafe-memory-access=allow")
 }
+
+// MOKA: the JVM render tests write their PNGs; without this Roborazzi is a no-op.
+tasks.withType<Test>().configureEach {
+    systemProperty("roborazzi.test.record", "true")
+}
