@@ -1,18 +1,18 @@
 == collected files ==
 total 788
-drwxr-xr-x  2 runner runner   4096 Dec 23 15:21 .
-drwxr-xr-x 26 runner runner   4096 Dec 23 15:29 ..
--rw-r--r--  1 runner runner 106312 Dec 23 15:21 album.png
--rw-r--r--  1 runner runner  98100 Dec 23 15:21 artist.png
--rw-r--r--  1 runner runner  96153 Dec 23 15:21 downloads.png
--rw-r--r--  1 runner runner 138870 Dec 23 15:21 home.png
--rw-r--r--  1 runner runner 106723 Dec 23 15:21 library.png
--rw-r--r--  1 runner runner   4820 Dec 23 15:29 logo.png
--rw-r--r--  1 runner runner 137208 Dec 23 15:21 moka-home.png
--rw-r--r--  1 runner runner  30727 Dec 23 15:21 player.png
--rw-r--r--  1 runner runner     22 Dec 23 15:29 render-report.txt
--rw-r--r--  1 runner runner  54244 Dec 23 15:21 search.png
--rw-r--r--  1 runner runner   1003 Dec 23 15:29 tv_banner.png
+drwxr-xr-x  2 runner runner   4096 Dec 23 15:35 .
+drwxr-xr-x 26 runner runner   4096 Dec 23 15:44 ..
+-rw-r--r--  1 runner runner 106312 Dec 23 15:35 album.png
+-rw-r--r--  1 runner runner  98100 Dec 23 15:35 artist.png
+-rw-r--r--  1 runner runner  96153 Dec 23 15:35 downloads.png
+-rw-r--r--  1 runner runner 138870 Dec 23 15:35 home.png
+-rw-r--r--  1 runner runner 106723 Dec 23 15:35 library.png
+-rw-r--r--  1 runner runner   4820 Dec 23 15:44 logo.png
+-rw-r--r--  1 runner runner 137208 Dec 23 15:35 moka-home.png
+-rw-r--r--  1 runner runner  30727 Dec 23 15:35 player.png
+-rw-r--r--  1 runner runner     22 Dec 23 15:44 render-report.txt
+-rw-r--r--  1 runner runner  54244 Dec 23 15:35 search.png
+-rw-r--r--  1 runner runner   1003 Dec 23 15:44 tv_banner.png
 == png search ==
 == every png ==
 ./shared/build/generated/composeResourceAliases/drawable/logo.png
@@ -44,28 +44,25 @@ Calculating task graph as no cached configuration is available for tasks: :andro
 > Task :opusDecoder:preBuild UP-TO-DATE
 > Task :opusDecoder:preDebugBuild UP-TO-DATE
 > Task :androidApp:preDebugBuild UP-TO-DATE
-> Task :listenTogetherProto:extractProto
 > Task :androidApp:generateDebugBuildConfig
-> Task :listenTogetherProto:processProtoResources
-> Task :listenTogetherProto:extractIncludeProto
-> Task :listenTogetherProto:processResources
-> Task :opusDecoder:processDebugNavigationResources
+> Task :listenTogetherProto:extractProto
 > Task :androidApp:generateDebugResources
+> Task :opusDecoder:processDebugNavigationResources
 > Task :shared:androidPreBuild UP-TO-DATE
+> Task :listenTogetherProto:processProtoResources
 > Task :shared:preAndroidMainBuild UP-TO-DATE
+> Task :listenTogetherProto:processResources
+> Task :listenTogetherProto:extractIncludeProto
 > Task :opusDecoder:generateDebugResources
-> Task :listenTogetherProto:generateProto
 > Task :opusDecoder:packageDebugResources
+> Task :listenTogetherProto:generateProto
 > Task :shared:generateAndroidMainEmptyResourceFiles
 
 > Task :androidApp:generateAndroidStrings
 Generated Android catalog: 181 keys in 61 resource directories
 
-> Task :opusDecoder:parseDebugLocalResources
 > Task :androidApp:packageDebugResources
-> Task :listenTogetherProto:compileJava
-> Task :listenTogetherProto:classes
-> Task :listenTogetherProto:jar
+> Task :opusDecoder:javaPreCompileDebug
 > Task :shared:kmpPartiallyResolvedDependenciesChecker
 > Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :shared:convertXmlValueResourcesForAndroidMain NO-SOURCE
@@ -73,61 +70,64 @@ Generated Android catalog: 181 keys in 61 resource directories
 > Task :shared:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
 > Task :shared:generateResourceAccessorsForAndroidMain NO-SOURCE
 > Task :shared:prepareComposeResourceAliases
-> Task :opusDecoder:javaPreCompileDebug
+> Task :shared:convertXmlValueResourcesForCommonMain
+> Task :shared:copyNonXmlValueResourcesForCommonMain
+> Task :shared:prepareComposeResourcesTaskForCommonMain
+> Task :listenTogetherProto:compileJava
+> Task :listenTogetherProto:classes
+> Task :listenTogetherProto:jar
 > Task :shared:convertXmlValueResourcesForJvmSharedMain NO-SOURCE
 > Task :shared:copyNonXmlValueResourcesForJvmSharedMain NO-SOURCE
 > Task :shared:prepareComposeResourcesTaskForJvmSharedMain NO-SOURCE
 > Task :shared:generateResourceAccessorsForJvmSharedMain NO-SOURCE
-> Task :androidApp:processDebugNavigationResources
-> Task :shared:generateBuildConfig
-> Task :opusDecoder:generateDebugRFile
-> Task :opusDecoder:compileDebugKotlin NO-SOURCE
-> Task :shared:generateComposeResClass
-> Task :androidApp:parseDebugLocalResources
-> Task :shared:generateExpectResourceCollectorsForCommonMain
-> Task :androidApp:javaPreCompileDebug
-> Task :opusDecoder:writeDebugAarMetadata
-> Task :androidApp:generateDebugRFile
-> Task :shared:writeAndroidMainAarMetadata
-> Task :androidApp:mapDebugSourceSetPaths
-> Task :androidApp:compileDebugNavigationResources
-> Task :androidApp:createDebugCompatibleScreenManifests
-> Task :androidApp:extractDeepLinksDebug
-> Task :opusDecoder:extractDeepLinksDebug
-> Task :androidApp:checkDebugAarMetadata
-> Task :opusDecoder:processDebugManifest
-> Task :shared:convertXmlValueResourcesForCommonMain
-> Task :opusDecoder:mapDebugSourceSetPaths
-> Task :shared:processAndroidMainManifest
-> Task :shared:copyNonXmlValueResourcesForCommonMain
-> Task :shared:prepareComposeResourcesTaskForCommonMain
-> Task :opusDecoder:compileDebugLibraryResources
 > Task :shared:copyAndroidMainComposeResourcesToAndroidAssets
 > Task :shared:packageAndroidMainResources
 > Task :shared:parseAndroidMainLocalResources
+> Task :opusDecoder:parseDebugLocalResources
 > Task :shared:generateAndroidMainRFile
+> Task :shared:generateBuildConfig
+> Task :shared:generateComposeResClass
+> Task :shared:generateExpectResourceCollectorsForCommonMain
+> Task :androidApp:javaPreCompileDebug
+> Task :opusDecoder:generateDebugRFile
+> Task :androidApp:processDebugNavigationResources
+> Task :opusDecoder:compileDebugKotlin NO-SOURCE
+> Task :opusDecoder:writeDebugAarMetadata
+> Task :shared:writeAndroidMainAarMetadata
+> Task :androidApp:parseDebugLocalResources
+> Task :androidApp:generateDebugRFile
+> Task :androidApp:checkDebugAarMetadata
+> Task :androidApp:mapDebugSourceSetPaths
+> Task :androidApp:createDebugCompatibleScreenManifests
+> Task :androidApp:extractDeepLinksDebug
+> Task :opusDecoder:extractDeepLinksDebug
+> Task :opusDecoder:processDebugManifest
+> Task :shared:processAndroidMainManifest
 > Task :androidApp:processDebugMainManifest
 > Task :androidApp:processDebugManifest
+> Task :shared:generateResourceAccessorsForCommonMain
+> Task :shared:generateActualResourceCollectorsForAndroidMain
 > Task :androidApp:processDebugManifestForPackage
+> Task :opusDecoder:mapDebugSourceSetPaths
 > Task :shared:mapAndroidMainSourceSetPaths
 > Task :androidApp:preDebugUnitTestBuild UP-TO-DATE
 > Task :androidApp:javaPreCompileDebugUnitTest
 > Task :androidApp:generateDebugAssets UP-TO-DATE
 > Task :opusDecoder:generateDebugAssets UP-TO-DATE
-> Task :opusDecoder:mergeDebugAssets
-> Task :shared:generateAndroidMainAssets UP-TO-DATE
-> Task :shared:mergeAndroidMainAssets
-> Task :androidApp:mergeDebugAssets
-> Task :shared:generateResourceAccessorsForCommonMain
-> Task :shared:generateActualResourceCollectorsForAndroidMain
 > Task :opusDecoder:compileDebugJavaWithJavac
-> Task :opusDecoder:bundleLibCompileToJarDebug
+> Task :opusDecoder:mergeDebugAssets
 > Task :opusDecoder:bundleLibRuntimeToJarDebug
-> Task :opusDecoder:compressDebugJavaRes
-> Task :androidApp:mergeDebugResources
-> Task :shared:compileAndroidMainLibraryResources
+> Task :shared:generateAndroidMainAssets UP-TO-DATE
+> Task :opusDecoder:bundleLibCompileToJarDebug
+> Task :shared:mergeAndroidMainAssets
 > Task :androidApp:mergeDebugUnitTestManifest
 > Task :androidApp:processDebugUnitTestManifest
+> Task :opusDecoder:compressDebugJavaRes
+> Task :androidApp:mergeDebugAssets
+> Task :androidApp:mergeDebugResources
+> Task :androidApp:compileDebugNavigationResources
+> Task :opusDecoder:compileDebugLibraryResources
+> Task :shared:compileAndroidMainLibraryResources
 > Task :androidApp:processDebugResources
 > Task :androidApp:packageDebugUnitTestForUnitTest
 > Task :shared:kspAndroidMain
@@ -157,47 +157,10 @@ Problem found: Kotlin compiler: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS (id: TYP
 > Task :shared:bundleAndroidMainClassesToCompileJar
 > Task :shared:bundleAndroidMainClassesToRuntimeJar
 > Task :androidApp:compileDebugKotlin
-Problem found: Kotlin compiler: NONE_APPLICABLE (id: NONE_APPLICABLE, in kotlin > compiler:error)
+Problem found: Kotlin compiler: UNRESOLVED_REFERENCE (id: UNRESOLVED_REFERENCE, in kotlin > compiler:error)
   Kotlin compiler error
-    None of the following candidates is applicable:
-
-    fun SearchScreen(navigator: Navigator, floatingActionsBottomInset: State<Dp>, initialQuery: String? = ..., onInitialQueryConsumed: () -> Unit = ..., onSearchResultsVisible: (Boolean) -> Unit = ..., searchViewModel: SearchViewModel = ...): Unit:
-      No parameter with name 'uiState' found.
-      No parameter with name 'text' found.
-      No parameter with name 'onQueryChange' found.
-      No parameter with name 'onSearch' found.
-      No parameter with name 'onBack' found.
-      No parameter with name 'onVideoItemClick' found.
-      No parameter with name 'onItemClick' found.
-      No parameter with name 'onAlbumPlay' found.
-      No parameter with name 'onItemLongClick' found.
-      No parameter with name 'onSongSave' found.
-      No parameter with name 'onHistoryItemClick' found.
-      No parameter with name 'onHistoryItemInsert' found.
-      No parameter with name 'onRemoveHistoryItem' found.
-      No parameter with name 'onClearHistory' found.
-      No parameter with name 'onRemoveRecentItem' found.
-      No parameter with name 'onClearRecentItems' found.
-      No parameter with name 'onFilterSelected' found.
-      No parameter with name 'onLoadMore' found.
-      No parameter with name 'onRetryLoadMore' found.
-      No parameter with name 'currentSongId' found.
-      No parameter with name 'isPlaying' found.
-      No parameter with name 'contentPadding' found.
-      No parameter with name 'onArtistClick' found.
-      No parameter with name 'onAlbumClick' found.
-      No parameter with name 'onShuffleClick' found.
-      No parameter with name 'onMixClick' found.
-      No parameter with name 'itemContainer' found.
-      No parameter with name 'onMicrophoneClick' found.
-      No parameter with name 'focusRequester' found.
-      No parameter with name 'searchBarEndPadding' found.
-      No parameter with name 'modifier' found.
-      No value passed for parameter 'navigator'.
-      No value passed for parameter 'floatingActionsBottomInset'.
-
-    fun SearchScreen(uiState: SearchViewModel.SearchUiState, text: SearchScreenText, onQueryChange: (String) -> Unit, onSearch: (String) -> Unit, onBack: () -> Unit, onItemClick: (YTItem) -> Unit, onVideoItemClick: (YTItem) -> Unit = ..., onItemLongClick: (YTItem) -> Unit, onSongSave: (SongItem) -> Unit, onHistoryItemClick: (String) -> Unit, onHistoryItemInsert: (String) -> Unit, onClearHistory: () -> Unit, onFilterSelected: (SearchFilter?) -> Unit, onLoadMore: () -> Unit, onRetryLoadMore: () -> Unit, modifier: Modifier = ..., contentPadding: PaddingValues = ..., onRemoveHistoryItem: (String) -> Unit = ..., onRemoveRecentItem: (YTItem) -> Unit = ..., onClearRecentItems: () -> Unit = ..., currentSongId: String? = ..., isPlaying: Boolean = ..., onArtistClick: ((String) -> Unit)? = ..., onAlbumClick: ((String) -> Unit)? = ..., onShuffleClick: (YTItem) -> Unit = ..., onMixClick: (YTItem) -> Unit = ..., itemContainer: ComposableFunction2<YTItem, ComposableFunction0<Unit>, Unit> = ..., onMicrophoneClick: (() -> Unit)? = ..., focusRequester: FocusRequester = ..., showSearchBar: Boolean = ..., searchBarEndPadding: Dp = ..., onAlbumPlay: ((AlbumItem) -> Unit)? = ...): Unit
-    Location: /home/runner/work/metrolist/metrolist/androidApp/src/main/kotlin/com/metrolist/android/ui/screens/SearchScreen.kt:444
+    Unresolved reference 'uiState'.
+    Location: /home/runner/work/metrolist/metrolist/androidApp/src/main/kotlin/com/metrolist/android/ui/screens/SearchScreen.kt:502
 
 > Task :androidApp:compileDebugKotlin FAILED
 
@@ -208,60 +171,23 @@ FAILURE: Build failed with an exception.
 * What went wrong:
 Execution failed for task ':androidApp:compileDebugKotlin' (registered by plugin 'com.android.internal.application').
 > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-   > Kotlin compiler: NONE_APPLICABLE
+   > Kotlin compiler: UNRESOLVED_REFERENCE
        Kotlin compiler error
-         None of the following candidates is applicable:
-     
-         fun SearchScreen(navigator: Navigator, floatingActionsBottomInset: State<Dp>, initialQuery: String? = ..., onInitialQueryConsumed: () -> Unit = ..., onSearchResultsVisible: (Boolean) -> Unit = ..., searchViewModel: SearchViewModel = ...): Unit:
-           No parameter with name 'uiState' found.
-           No parameter with name 'text' found.
-           No parameter with name 'onQueryChange' found.
-           No parameter with name 'onSearch' found.
-           No parameter with name 'onBack' found.
-           No parameter with name 'onVideoItemClick' found.
-           No parameter with name 'onItemClick' found.
-           No parameter with name 'onAlbumPlay' found.
-           No parameter with name 'onItemLongClick' found.
-           No parameter with name 'onSongSave' found.
-           No parameter with name 'onHistoryItemClick' found.
-           No parameter with name 'onHistoryItemInsert' found.
-           No parameter with name 'onRemoveHistoryItem' found.
-           No parameter with name 'onClearHistory' found.
-           No parameter with name 'onRemoveRecentItem' found.
-           No parameter with name 'onClearRecentItems' found.
-           No parameter with name 'onFilterSelected' found.
-           No parameter with name 'onLoadMore' found.
-           No parameter with name 'onRetryLoadMore' found.
-           No parameter with name 'currentSongId' found.
-           No parameter with name 'isPlaying' found.
-           No parameter with name 'contentPadding' found.
-           No parameter with name 'onArtistClick' found.
-           No parameter with name 'onAlbumClick' found.
-           No parameter with name 'onShuffleClick' found.
-           No parameter with name 'onMixClick' found.
-           No parameter with name 'itemContainer' found.
-           No parameter with name 'onMicrophoneClick' found.
-           No parameter with name 'focusRequester' found.
-           No parameter with name 'searchBarEndPadding' found.
-           No parameter with name 'modifier' found.
-           No value passed for parameter 'navigator'.
-           No value passed for parameter 'floatingActionsBottomInset'.
-     
-         fun SearchScreen(uiState: SearchViewModel.SearchUiState, text: SearchScreenText, onQueryChange: (String) -> Unit, onSearch: (String) -> Unit, onBack: () -> Unit, onItemClick: (YTItem) -> Unit, onVideoItemClick: (YTItem) -> Unit = ..., onItemLongClick: (YTItem) -> Unit, onSongSave: (SongItem) -> Unit, onHistoryItemClick: (String) -> Unit, onHistoryItemInsert: (String) -> Unit, onClearHistory: () -> Unit, onFilterSelected: (SearchFilter?) -> Unit, onLoadMore: () -> Unit, onRetryLoadMore: () -> Unit, modifier: Modifier = ..., contentPadding: PaddingValues = ..., onRemoveHistoryItem: (String) -> Unit = ..., onRemoveRecentItem: (YTItem) -> Unit = ..., onClearRecentItems: () -> Unit = ..., currentSongId: String? = ..., isPlaying: Boolean = ..., onArtistClick: ((String) -> Unit)? = ..., onAlbumClick: ((String) -> Unit)? = ..., onShuffleClick: (YTItem) -> Unit = ..., onMixClick: (YTItem) -> Unit = ..., itemContainer: ComposableFunction2<YTItem, ComposableFunction0<Unit>, Unit> = ..., onMicrophoneClick: (() -> Unit)? = ..., focusRequester: FocusRequester = ..., showSearchBar: Boolean = ..., searchBarEndPadding: Dp = ..., onAlbumPlay: ((AlbumItem) -> Unit)? = ...): Unit
-         Location: /home/runner/work/metrolist/metrolist/androidApp/src/main/kotlin/com/metrolist/android/ui/screens/SearchScreen.kt:444
+         Unresolved reference 'uiState'.
+         Location: /home/runner/work/metrolist/metrolist/androidApp/src/main/kotlin/com/metrolist/android/ui/screens/SearchScreen.kt:502
 
 * Try:
 > Run with --stacktrace option to get the stack trace.
 > Run with --info or --debug option to get more log output.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 7m 47s
+BUILD FAILED in 8m 49s
 72 actionable tasks: 72 executed
 
 Publishing Build Scan to Develocity...
-https://gradle.com/s/qktzxac7b5vfg
+https://gradle.com/s/big4cy7cnovnk
 
 Configuration cache entry stored.
 == test failures ==
-178:> Task :androidApp:compileDebugKotlin FAILED
-234:BUILD FAILED in 7m 47s
+141:> Task :androidApp:compileDebugKotlin FAILED
+160:BUILD FAILED in 8m 49s
