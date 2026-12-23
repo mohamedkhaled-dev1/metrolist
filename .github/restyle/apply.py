@@ -608,6 +608,95 @@ def patch_restore_artist_screen():
     print("restore: could not restore ArtistScreen.kt")
 
 
+
+HOME = ROOT / "androidApp/src/main/kotlin/com/metrolist/android/ui/screens/HomeScreen.kt"
+
+MOKA_HOME_TITLE_ITEM = """                        item(key = "moka_title") {
+                            MokaHomeTitle()
+                        }
+"""
+
+MOKA_HOME_TITLE_FUN = """
+@Composable
+private fun MokaHomeTitle() {
+    // MOKA: the page names itself. No greeting, no featured card, no chip row.
+    Text(
+        text = "Home",
+        color = Color.White,
+        fontSize = 34.sp,
+        lineHeight = 40.sp,
+        fontWeight = FontWeight.Bold,
+        letterSpacing = (-1).sp,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 4.dp),
+    )
+}
+"""
+
+
+def patch_moka_home():
+    """Replace the Onda home furniture with the MOKA page: title, then the real shelves."""
+    if not HOME.exists():
+        print("home: HomeScreen.kt missing")
+        return
+    src = HOME.read_text()
+    if 'item(key = "moka_title")' in src:
+        print("home: already the MOKA home")
+        return
+    changed = False
+    start = src.find('                        item(key = "onda_greeting") {')
+    chip = src.find('                        item {\n                            ChipShelf(')
+    if start != -1 and chip > start:
+        src = src[:start] + MOKA_HOME_TITLE_ITEM + src[chip:]
+        changed = True
+        print("home: greeting, featured card and continue rows replaced by the page title")
+    chip = src.find('                        item {\n                            ChipShelf(')
+    if chip != -1:
+        end = src.find('                        item(key = "wrapped_card") {', chip)
+        if end > chip:
+            src = src[:chip] + src[end:]
+            changed = True
+            print("home: chip row removed")
+    fab = src.find('        if (!isTv) {\n            AnimatedVisibility(')
+    if fab != -1:
+        close = src.find('\n    }\n\n    HomeItemMenu(', fab)
+        if close > fab:
+            src = src[:fab] + src[close:]
+            changed = True
+            print("home: floating buttons removed")
+    for imp in (
+        "import androidx.compose.ui.graphics.Color",
+        "import androidx.compose.ui.text.font.FontWeight",
+        "import androidx.compose.ui.unit.sp",
+    ):
+        if imp not in src and "import androidx.compose.ui.Modifier\n" in src:
+            src = src.replace("import androidx.compose.ui.Modifier\n", "import androidx.compose.ui.Modifier\n" + imp + "\n", 1)
+    if "private fun MokaHomeTitle" not in src:
+        src = src.rstrip() + "\n" + MOKA_HOME_TITLE_FUN
+        changed = True
+    if changed:
+        HOME.write_text(src)
+        print("home: MOKA home written")
+
+
+def patch_moka_wordmark():
+    """The top bar still says Onda because the one-shot patch had already been consumed."""
+    if not APP.exists():
+        print("wordmark: MetrolistApp.kt missing")
+        return
+    src = APP.read_text()
+    if 'text = "MOKA",' in src:
+        print("wordmark: already MOKA")
+        return
+    if 'text = "Onda",' in src:
+        APP.write_text(src.replace('text = "Onda",', 'text = "MOKA",', 1))
+        print("wordmark: Onda -> MOKA in the top bar")
+    else:
+        print("wordmark: no Onda literal found")
+
+
 def main():
     patch_app()
     patch_player()
@@ -617,6 +706,8 @@ def main():
     patch_songlist()
     patch_gradle()
     patch_moka_identity()
+    patch_moka_home()
+    patch_moka_wordmark()
     patch_restore_artist_screen()
     patch_updater_default()
     patch_stream_client()
