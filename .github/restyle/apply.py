@@ -427,6 +427,72 @@ def patch_updater_default():
         print("updater default already patched or anchor missing")
 
 
+# ONDA_CHROME_PATCH: prefer the web player's InnerTube client for playback, with the normal chain as a fallback.
+STREAM_FILE = ROOT / "shared/src/commonMain/kotlin/com/metrolist/shared/youtube/playback/DefaultStreamResolver.kt"
+STREAM_IMPORT_ANCHOR = "import com.metrolist.shared.youtube.logging.YtLogger"
+STREAM_IMPORT_LINE = "import com.metrolist.shared.youtube.extraction.models.withWebRemixFirst"
+STREAM_OLD = '''    private suspend fun resolveInternal(
+        videoId: String,
+        requestedHints: ContentHints,
+        audioQuality: AudioQuality,
+        sourceSong: SongItem?,
+        refresh: Boolean,
+        preferLocal: Boolean = true,
+        excludedProfiles: Set<String> = emptySet(),
+    ): PlaybackResource =
+        withTimeoutOrNull(resolveTimeoutMs.milliseconds) {'''
+STREAM_NEW = '''    private suspend fun resolveInternal(
+        videoId: String,
+        requestedHints: ContentHints,
+        audioQuality: AudioQuality,
+        sourceSong: SongItem?,
+        refresh: Boolean,
+        preferLocal: Boolean = true,
+        excludedProfiles: Set<String> = emptySet(),
+    ): PlaybackResource {
+        // ONDA_CHROME_PATCH: ask the web player's client first, then degrade to the normal chain.
+        val webRemixHints = requestedHints.withWebRemixFirst()
+        if (webRemixHints == null) {
+            return resolveWithBudget(videoId, requestedHints, audioQuality, sourceSong, refresh, preferLocal, excludedProfiles)
+        }
+        try {
+            return resolveWithBudget(videoId, webRemixHints, audioQuality, sourceSong, refresh, preferLocal, excludedProfiles)
+        } catch (error: StreamResolveException) {
+            if (error.reason == StreamResolveException.Reason.NETWORK) throw error
+            YtLogger.w(TAG, "WEB_REMIX refused this track (${error.reason}); falling back to the automatic client chain")
+            return resolveWithBudget(videoId, requestedHints, audioQuality, sourceSong, refresh, preferLocal, excludedProfiles)
+        }
+    }
+
+    private suspend fun resolveWithBudget(
+        videoId: String,
+        requestedHints: ContentHints,
+        audioQuality: AudioQuality,
+        sourceSong: SongItem?,
+        refresh: Boolean,
+        preferLocal: Boolean = true,
+        excludedProfiles: Set<String> = emptySet(),
+    ): PlaybackResource =
+        withTimeoutOrNull(resolveTimeoutMs.milliseconds) {'''
+
+def patch_stream_client():
+    if not STREAM_FILE.exists():
+        print("DefaultStreamResolver.kt missing")
+        return
+    src = STREAM_FILE.read_text()
+    if "resolveWithBudget" in src:
+        print("stream client preference already applied")
+        return
+    if STREAM_OLD not in src:
+        print("stream client anchor missing")
+        return
+    src = src.replace(STREAM_OLD, STREAM_NEW, 1)
+    if STREAM_IMPORT_LINE not in src and STREAM_IMPORT_ANCHOR in src:
+        src = src.replace(STREAM_IMPORT_ANCHOR, STREAM_IMPORT_LINE + "\n" + STREAM_IMPORT_ANCHOR, 1)
+    STREAM_FILE.write_text(src)
+    print("playback prefers WEB_REMIX with an automatic-chain fallback")
+
+
 def patch_gradle_debug():
     if not GRADLE.exists():
         print("gradle file missing")
@@ -489,6 +555,7 @@ def main():
     patch_songlist()
     patch_gradle()
     patch_updater_default()
+    patch_stream_client()
     patch_gradle_debug()
     patch_strings()
     return 0
