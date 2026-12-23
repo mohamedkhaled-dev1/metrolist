@@ -36,6 +36,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.albumTotalDuration
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.menu.artistLinksText
+import com.metrolist.shared.ui.theme.rememberArtworkSeedColor
 import com.metrolist.shared.ui.navigation.AlbumArtworkRole
 import com.metrolist.shared.ui.navigation.AlbumArtworkSource
 import com.metrolist.shared.ui.navigation.albumArtworkTransition
@@ -62,6 +63,7 @@ fun AlbumHeader(
         isMedium = isMedium,
         modifier = modifier,
         mediumArtworkSize = mediumArtworkSize,
+        washColor = rememberArtworkSeedColor(album.thumbnail),
         artwork = { artworkModifier, cornerRadius -> AlbumHeaderArtwork(album, artworkModifier, cornerRadius) },
         actions = actions,
     ) {
