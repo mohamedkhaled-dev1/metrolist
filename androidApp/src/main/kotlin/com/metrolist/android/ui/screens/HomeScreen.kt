@@ -377,7 +377,7 @@ fun HomeScreen(
                 },
         } else {
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                val mokaShelves = viewModel.shared.shelfCache.build(uiState, sharedText, maxWidth)
+                val mokaShelves = viewModel.shared.shelfCache.build(state = uiState, text = sharedText, pageWidth = maxWidth)
                 val itemsById = mokaShelves.flatMap { it.items }.associateBy { it.id }
                 Column(
                     modifier =
@@ -425,7 +425,7 @@ fun HomeScreen(
             }
         }
         )
-        }
+    }
 
     Box(
         modifier = Modifier.fillMaxSize().nestedScroll(fabNestedScrollConnection),
