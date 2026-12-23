@@ -41,6 +41,9 @@ import com.metrolist.shared.ui.player.OndaPlayerSurface
 import com.metrolist.android.ui.OndaBottomBar
 import com.metrolist.android.ui.OndaTab
 import com.metrolist.shared.model.AlbumItem
+import com.metrolist.shared.ui.screens.AlbumContentText
+import com.metrolist.shared.ui.screens.AlbumContent
+import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.ui.components.AlbumHeader
 import com.metrolist.shared.ui.components.PlaylistHeaderActions
@@ -345,6 +348,58 @@ class OndaRenderTest {
         Thread.sleep(2500)
         compose.waitForIdle()
         compose.onRoot().captureRoboImage("build/onda-renders/album-header.png")
+    }
+
+    /** The whole album page: header on the artwork, rows on the tint the header sampled. */
+    @Test
+    fun albumPage() {
+        val album =
+            AlbumItem(
+                id = "album-1",
+                title = "Nocturne in Fluted Glass",
+                thumbnail = null,
+                artists = listOf(ArtistTiny(id = "artist-1", name = "Clara Lindholm")),
+                year = "2026",
+                type = "Album",
+                songCount = 6,
+            )
+        val songs =
+            listOf(
+                "Amber Corridor" to "3:38",
+                "Refraction II" to "4:12",
+                "Plaster & Oak" to "4:47",
+                "Close the Shutter" to "3:21",
+                "Long Exposure" to "5:02",
+                "Tuning Fork" to "4:28",
+            ).mapIndexed { index, (title, length) ->
+                SongItem(
+                    id = "song-$index",
+                    title = title,
+                    thumbnail = null,
+                    artists = listOf(ArtistTiny(id = "artist-1", name = "Clara Lindholm")),
+                    album = null,
+                    duration = 200_000L,
+                )
+            }
+        compose.setContent {
+            MaterialTheme(colorScheme = RestyleColorScheme) {
+                Surface(modifier = Modifier.fillMaxSize(), color = Color.Black, contentColor = Color.White) {
+                    AlbumContent(
+                        album = album,
+                        songs = songs,
+                        text = AlbumContentText("Play", "Shuffle", "Songs", "Other versions", "Show more", "Show less"),
+                        onPlayAll = {},
+                        onShuffle = {},
+                        onArtistClick = {},
+                        onTrackClick = { _, _, _ -> },
+                        onTrackMenuClick = {},
+                        artworkPainter = artPainter("art1.b64"),
+                    )
+                }
+            }
+        }
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("build/onda-renders/album-page.png")
     }
 
     /**
