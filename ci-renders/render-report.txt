@@ -1,14 +1,14 @@
 == collected files ==
 total 408
-drwxr-xr-x  2 runner runner   4096 Dec 23 13:11 .
-drwxr-xr-x 26 runner runner   4096 Dec 23 13:22 ..
--rw-r--r--  1 runner runner 138870 Dec 23 13:11 home.png
--rw-r--r--  1 runner runner  81284 Dec 23 13:11 library.png
--rw-r--r--  1 runner runner   4820 Dec 23 13:22 logo.png
--rw-r--r--  1 runner runner 137208 Dec 23 13:11 moka-home.png
--rw-r--r--  1 runner runner  30727 Dec 23 13:11 player.png
--rw-r--r--  1 runner runner     22 Dec 23 13:22 render-report.txt
--rw-r--r--  1 runner runner   1003 Dec 23 13:22 tv_banner.png
+drwxr-xr-x  2 runner runner   4096 Dec 23 13:28 .
+drwxr-xr-x 26 runner runner   4096 Dec 23 13:40 ..
+-rw-r--r--  1 runner runner 138870 Dec 23 13:28 home.png
+-rw-r--r--  1 runner runner  81284 Dec 23 13:28 library.png
+-rw-r--r--  1 runner runner   4820 Dec 23 13:40 logo.png
+-rw-r--r--  1 runner runner 137208 Dec 23 13:28 moka-home.png
+-rw-r--r--  1 runner runner  30727 Dec 23 13:28 player.png
+-rw-r--r--  1 runner runner     22 Dec 23 13:40 render-report.txt
+-rw-r--r--  1 runner runner   1003 Dec 23 13:40 tv_banner.png
 == png search ==
 == every png ==
 ./shared/build/generated/composeResourceAliases/drawable/logo.png
@@ -35,32 +35,30 @@ For more details see https://docs.gradle.org/9.9.3/release-notes.html
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
 Calculating task graph as no cached configuration is available for tasks: :androidApp:testDebugUnitTest --tests *OndaRenderTest*
-> Task :listenTogetherProto:protobufDummy UP-TO-DATE
-> Task :androidApp:preBuild UP-TO-DATE
 > Task :opusDecoder:preBuild UP-TO-DATE
+> Task :androidApp:preBuild UP-TO-DATE
+> Task :listenTogetherProto:protobufDummy UP-TO-DATE
 > Task :androidApp:preDebugBuild UP-TO-DATE
 > Task :listenTogetherProto:extractProto
 > Task :androidApp:generateDebugBuildConfig
 > Task :listenTogetherProto:processProtoResources
 > Task :listenTogetherProto:processResources
 > Task :opusDecoder:preDebugBuild UP-TO-DATE
-> Task :listenTogetherProto:extractIncludeProto
-> Task :opusDecoder:processDebugNavigationResources
+> Task :androidApp:generateDebugResources
 > Task :shared:androidPreBuild UP-TO-DATE
 > Task :shared:preAndroidMainBuild UP-TO-DATE
-> Task :androidApp:generateDebugResources
+> Task :opusDecoder:processDebugNavigationResources
 > Task :opusDecoder:generateDebugResources
-> Task :listenTogetherProto:generateProto
-> Task :opusDecoder:packageDebugResources
+> Task :listenTogetherProto:extractIncludeProto
 > Task :shared:generateAndroidMainEmptyResourceFiles
+> Task :opusDecoder:packageDebugResources
+> Task :listenTogetherProto:generateProto
 
 > Task :androidApp:generateAndroidStrings
 Generated Android catalog: 181 keys in 61 resource directories
 
 > Task :androidApp:packageDebugResources
-> Task :listenTogetherProto:compileJava
-> Task :listenTogetherProto:classes
-> Task :listenTogetherProto:jar
+> Task :opusDecoder:javaPreCompileDebug
 > Task :shared:kmpPartiallyResolvedDependenciesChecker
 > Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :shared:convertXmlValueResourcesForAndroidMain NO-SOURCE
@@ -68,61 +66,63 @@ Generated Android catalog: 181 keys in 61 resource directories
 > Task :shared:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
 > Task :shared:generateResourceAccessorsForAndroidMain NO-SOURCE
 > Task :shared:prepareComposeResourceAliases
-> Task :androidApp:processDebugNavigationResources
-> Task :opusDecoder:javaPreCompileDebug
+> Task :shared:convertXmlValueResourcesForCommonMain
+> Task :shared:copyNonXmlValueResourcesForCommonMain
+> Task :shared:prepareComposeResourcesTaskForCommonMain
+> Task :listenTogetherProto:compileJava
+> Task :listenTogetherProto:classes
+> Task :listenTogetherProto:jar
 > Task :shared:convertXmlValueResourcesForJvmSharedMain NO-SOURCE
 > Task :shared:copyNonXmlValueResourcesForJvmSharedMain NO-SOURCE
 > Task :shared:prepareComposeResourcesTaskForJvmSharedMain NO-SOURCE
 > Task :shared:generateResourceAccessorsForJvmSharedMain NO-SOURCE
-> Task :shared:generateBuildConfig
-> Task :opusDecoder:parseDebugLocalResources
-> Task :shared:generateComposeResClass
-> Task :shared:generateExpectResourceCollectorsForCommonMain
-> Task :androidApp:javaPreCompileDebug
-> Task :opusDecoder:writeDebugAarMetadata
-> Task :shared:writeAndroidMainAarMetadata
-> Task :androidApp:parseDebugLocalResources
-> Task :opusDecoder:generateDebugRFile
-> Task :opusDecoder:compileDebugKotlin NO-SOURCE
-> Task :androidApp:checkDebugAarMetadata
-> Task :androidApp:mapDebugSourceSetPaths
-> Task :androidApp:generateDebugRFile
-> Task :androidApp:createDebugCompatibleScreenManifests
-> Task :androidApp:extractDeepLinksDebug
-> Task :opusDecoder:extractDeepLinksDebug
-> Task :androidApp:compileDebugNavigationResources
-> Task :shared:processAndroidMainManifest
-> Task :opusDecoder:processDebugManifest
-> Task :opusDecoder:mapDebugSourceSetPaths
-> Task :opusDecoder:compileDebugLibraryResources
-> Task :shared:mapAndroidMainSourceSetPaths
-> Task :androidApp:preDebugUnitTestBuild UP-TO-DATE
-> Task :shared:convertXmlValueResourcesForCommonMain
-> Task :shared:copyNonXmlValueResourcesForCommonMain
-> Task :shared:prepareComposeResourcesTaskForCommonMain
-> Task :androidApp:javaPreCompileDebugUnitTest
 > Task :shared:copyAndroidMainComposeResourcesToAndroidAssets
 > Task :shared:packageAndroidMainResources
 > Task :shared:parseAndroidMainLocalResources
+> Task :androidApp:processDebugNavigationResources
+> Task :opusDecoder:parseDebugLocalResources
 > Task :shared:generateAndroidMainRFile
+> Task :shared:generateBuildConfig
+> Task :opusDecoder:generateDebugRFile
+> Task :opusDecoder:compileDebugKotlin NO-SOURCE
+> Task :shared:generateComposeResClass
+> Task :shared:generateExpectResourceCollectorsForCommonMain
+> Task :androidApp:parseDebugLocalResources
+> Task :androidApp:javaPreCompileDebug
+> Task :opusDecoder:writeDebugAarMetadata
+> Task :shared:writeAndroidMainAarMetadata
+> Task :androidApp:generateDebugRFile
+> Task :androidApp:mapDebugSourceSetPaths
+> Task :androidApp:compileDebugNavigationResources
+> Task :androidApp:checkDebugAarMetadata
+> Task :androidApp:createDebugCompatibleScreenManifests
+> Task :androidApp:extractDeepLinksDebug
+> Task :opusDecoder:extractDeepLinksDebug
+> Task :opusDecoder:processDebugManifest
+> Task :shared:processAndroidMainManifest
 > Task :androidApp:processDebugMainManifest
 > Task :androidApp:processDebugManifest
 > Task :androidApp:processDebugManifestForPackage
+> Task :opusDecoder:mapDebugSourceSetPaths
+> Task :shared:mapAndroidMainSourceSetPaths
+> Task :androidApp:preDebugUnitTestBuild UP-TO-DATE
+> Task :androidApp:javaPreCompileDebugUnitTest
 > Task :androidApp:generateDebugAssets UP-TO-DATE
 > Task :opusDecoder:generateDebugAssets UP-TO-DATE
 > Task :opusDecoder:mergeDebugAssets
 > Task :shared:generateAndroidMainAssets UP-TO-DATE
 > Task :shared:mergeAndroidMainAssets
-> Task :shared:generateResourceAccessorsForCommonMain
-> Task :shared:generateActualResourceCollectorsForAndroidMain
 > Task :opusDecoder:compileDebugJavaWithJavac
-> Task :androidApp:mergeDebugAssets
 > Task :opusDecoder:bundleLibCompileToJarDebug
+> Task :androidApp:mergeDebugAssets
 > Task :opusDecoder:bundleLibRuntimeToJarDebug
 > Task :opusDecoder:compressDebugJavaRes
+> Task :shared:generateResourceAccessorsForCommonMain
+> Task :shared:generateActualResourceCollectorsForAndroidMain
 > Task :androidApp:mergeDebugUnitTestManifest
 > Task :androidApp:processDebugUnitTestManifest
 > Task :androidApp:mergeDebugResources
+> Task :opusDecoder:compileDebugLibraryResources
 > Task :shared:compileAndroidMainLibraryResources
 > Task :androidApp:processDebugResources
 > Task :androidApp:packageDebugUnitTestForUnitTest
@@ -153,10 +153,10 @@ Problem found: Kotlin compiler: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS (id: TYP
 > Task :shared:bundleAndroidMainClassesToCompileJar
 > Task :shared:bundleAndroidMainClassesToRuntimeJar
 > Task :androidApp:compileDebugKotlin
-Problem found: Kotlin compiler: SYNTAX (id: SYNTAX, in kotlin > compiler:error)
+Problem found: Kotlin compiler: CONFLICTING_IMPORT (id: CONFLICTING_IMPORT, in kotlin > compiler:error)
   Kotlin compiler error
-    Syntax error: Expecting an element.
-    Location: /home/runner/work/metrolist/metrolist/androidApp/src/main/kotlin/com/metrolist/android/ui/screens/HomeScreen.kt:428
+    Conflicting import: imported name 'ArtistItem' is ambiguous.
+    Location: /home/runner/work/metrolist/metrolist/androidApp/src/main/kotlin/com/metrolist/android/ui/screens/LibraryScreen.kt:15
 
 > Task :androidApp:compileDebugKotlin FAILED
 
@@ -167,25 +167,23 @@ FAILURE: Build failed with an exception.
 * What went wrong:
 Execution failed for task ':androidApp:compileDebugKotlin' (registered by plugin 'com.android.internal.application').
 > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-   > Kotlin compiler: SYNTAX
+   > Kotlin compiler: CONFLICTING_IMPORT
        Kotlin compiler error
-         Syntax error: Expecting an element.
-         Location: /home/runner/work/metrolist/metrolist/androidApp/src/main/kotlin/com/metrolist/android/ui/screens/HomeScreen.kt:428
+         Conflicting import: imported name 'ArtistItem' is ambiguous.
+         Location: /home/runner/work/metrolist/metrolist/androidApp/src/main/kotlin/com/metrolist/android/ui/screens/LibraryScreen.kt:15
 
 * Try:
 > Run with --stacktrace option to get the stack trace.
 > Run with --info or --debug option to get more log output.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 10m 29s
+BUILD FAILED in 12m 19s
 72 actionable tasks: 72 executed
 
 Publishing Build Scan to Develocity...
-https://gradle.com/s/ceuu6nnpw7cu6
+https://gradle.com/s/rcqav4jnwimqs
 
 Configuration cache entry stored.
 == test failures ==
-138:    Syntax error: Expecting an element.
 141:> Task :androidApp:compileDebugKotlin FAILED
-152:         Syntax error: Expecting an element.
-160:BUILD FAILED in 10m 29s
+160:BUILD FAILED in 12m 19s
