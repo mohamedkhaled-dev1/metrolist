@@ -881,6 +881,29 @@ def patch_moka_search_landing():
     SEARCH_SCREEN.write_text(screen)
     print("search landing: MokaSearchScreen wired into SearchScreen")
 
+SEARCH_SCREEN_SHARED = ROOT / "shared/src/commonMain/kotlin/com/metrolist/shared/ui/screens/SearchScreen.kt"
+
+
+def patch_moka_search_landing_shared():
+    """Thread the MOKA landing slot through the shared SearchScreen into SearchContent."""
+    if not SEARCH_SCREEN_SHARED.exists():
+        print("search landing shared: file missing")
+        return
+    src = SEARCH_SCREEN_SHARED.read_text()
+    if "mokaLanding" in src:
+        print("search landing shared: already threaded")
+        return
+    param_anchor = "    itemContainer: @Composable (YTItem, @Composable () -> Unit) -> Unit = { _, content -> content() },\n"
+    call_anchor = "SearchContent(\n                    uiState = uiState,"
+    if param_anchor not in src or call_anchor not in src:
+        print("search landing shared: anchors missing")
+        return
+    src = src.replace(param_anchor, param_anchor + "    mokaLanding: (@Composable () -> Unit)? = null,\n", 1)
+    src = src.replace(call_anchor, "SearchContent(\n                    mokaLanding = mokaLanding,\n                    uiState = uiState,", 1)
+    SEARCH_SCREEN_SHARED.write_text(src)
+    print("search landing shared: slot threaded through SearchScreen")
+
+
 
 def main():
     patch_app()
@@ -901,6 +924,7 @@ def main():
     patch_gradle_debug()
     patch_strings()
     patch_moka_search_landing()
+    patch_moka_search_landing_shared()
     return 0
 
 
