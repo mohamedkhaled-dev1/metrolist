@@ -41,8 +41,9 @@ jobs:
         run: |
           mkdir -p ci-renders
           echo "searching for renders"
-          find . -name '*.png' -path '*onda-renders*' -print 2>/dev/null | head -40 || true
-          find . -name '*.png' -path '*onda-renders*' -exec cp {} ci-renders/ \; 2>/dev/null || true
+          find . -path '*/build/*' -name '*.png' -print 2>/dev/null | head -80 || true
+          find . -path '*/build/*' -name '*.png' -exec cp {} ci-renders/ \; 2>/dev/null || true
+          find . -path '*roborazzi*' -name '*.png' -exec cp {} ci-renders/ \; 2>/dev/null || true
           echo "--- every png in the tree (first 40) ---"
           find . -name '*.png' -not -path './.git/*' -print 2>/dev/null | head -40 || true
           echo "--- build dirs ---"
@@ -55,7 +56,7 @@ jobs:
             echo "== png search =="
             find . -name '*.png' -path '*onda-renders*' -print 2>/dev/null | head -40
             echo "== every png =="
-            find . -name '*.png' -not -path './.git/*' -print 2>/dev/null | head -60
+            find . -path '*/build/*' -name '*.png' -print 2>/dev/null | head -80
             echo "== test log tail =="
             tail -120 render.log 2>/dev/null || echo "no render.log"
           } > ci-renders/render-report.txt 2>&1 || true
