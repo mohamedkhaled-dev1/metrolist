@@ -806,6 +806,27 @@ def patch_moka_library():
     print("library: MOKA library header written")
 
 
+
+ROBO_BLOCK = """
+// MOKA: the JVM render tests write their PNGs; without this Roborazzi is a no-op.
+tasks.withType<Test>().configureEach {
+    systemProperty("roborazzi.test.record", "true")
+}
+"""
+
+
+def patch_gradle_roborazzi():
+    if not GRADLE.exists():
+        print("roborazzi: gradle file missing")
+        return
+    src = GRADLE.read_text()
+    if "roborazzi.test.record" in src:
+        print("roborazzi: record already enabled")
+        return
+    GRADLE.write_text(src.rstrip() + "\n" + ROBO_BLOCK)
+    print("roborazzi: record enabled for unit tests")
+
+
 def main():
     patch_app()
     patch_player()
@@ -817,6 +838,7 @@ def main():
     patch_moka_identity()
     patch_moka_home()
     patch_moka_library()
+    patch_gradle_roborazzi()
     patch_moka_wordmark()
     patch_restore_artist_screen()
     patch_updater_default()
