@@ -20,9 +20,11 @@ import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.metrolist.android.ui.moka.MokaHomeScreen
 import com.metrolist.android.ui.moka.MokaLibraryCounts
+import com.metrolist.android.ui.moka.MokaAlbumScreen
 import com.metrolist.android.ui.moka.MokaDownloadsScreen
 import com.metrolist.android.ui.moka.MokaLibraryScreen
 import com.metrolist.android.ui.moka.MokaSearchScreen
+import com.metrolist.android.ui.moka.MokaTrack
 import com.metrolist.android.ui.moka.MokaMiniPlayerState
 import com.metrolist.android.ui.moka.MokaShelf
 import com.metrolist.android.ui.moka.MokaShelfItem
@@ -218,6 +220,37 @@ class OndaRenderTest {
             }
         }
         compose.onRoot().captureRoboImage("build/onda-renders/downloads.png")
+    }
+
+    @Test
+    fun mokaAlbum() {
+        compose.setContent {
+            MaterialTheme(colorScheme = RestyleColorScheme) {
+                Column(Modifier.fillMaxSize().background(Color.Black).verticalScroll(rememberScrollState())) {
+                    MokaAlbumScreen(
+                        kind = "Album",
+                        title = "Nocturne in Fluted Glass",
+                        artist = "Clara Lindholm",
+                        meta = "2026 \u00b7 8 songs \u00b7 34 minutes",
+                        artwork = cover(0xFF7B5AA6, 0xFF2B1B3F),
+                        tracks =
+                            listOf(
+                                MokaTrack("t1", "Amber Corridor", "Clara Lindholm", "3:38"),
+                                MokaTrack("t2", "Refraction II", "Clara Lindholm", "4:12"),
+                                MokaTrack("t3", "Plaster & Oak", "Clara Lindholm", "4:47"),
+                                MokaTrack("t4", "Close the Shutter", "Clara Lindholm", "3:21"),
+                                MokaTrack("t5", "Long Exposure", "Clara Lindholm", "5:02"),
+                                MokaTrack("t6", "Tuning Fork", "Clara Lindholm", "4:28"),
+                            ),
+                        onBack = {},
+                        onPlay = {},
+                        onShuffle = {},
+                        onTrackClick = {},
+                    )
+                }
+            }
+        }
+        compose.onRoot().captureRoboImage("build/onda-renders/album.png")
     }
 }
 
