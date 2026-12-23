@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MOKA mark: a white M on the black adaptive background. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M30,76 L30,34 L41,34 L54,55 L67,34 L78,34 L78,76 L67,76 L67,55 L57,72 L51,72 L41,55 L41,76 Z" />
+</vector>
