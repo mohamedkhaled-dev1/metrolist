@@ -72,6 +72,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
@@ -530,12 +537,10 @@ fun LibraryScreen(
                 }
             } else {
                 Column(Modifier.fillMaxSize()) {
-                    OndaLibraryHeader(
-                        songs = uiState.items.size,
-                        albums = uiState.albums.size,
-                        playlists = autoPlaylists.size,
-                        downloads = uiState.downloadedSongs.size,
+                    MokaLibraryHeader(
                         topPadding = topPadding,
+                        downloadCount = uiState.downloadedSongs.size,
+                        onOpenDownloads = { onFilterChange(LibraryFilter.DOWNLOADED) },
                     )
                     LibraryContent(
                     presentation = viewModel.shared.presentation,
@@ -1102,5 +1107,59 @@ private fun OndaLibraryHeader(
                 ),
         )
         Spacer(Modifier.height(10.dp))
+    }
+}
+
+@Composable
+private fun MokaLibraryHeader(
+    topPadding: Dp,
+    downloadCount: Int,
+    onOpenDownloads: () -> Unit,
+) {
+    // MOKA: the page names itself, and Downloads lives here rather than in the tab bar.
+    Column(Modifier.fillMaxWidth().padding(top = topPadding)) {
+        Text(
+            text = "Library",
+            color = Color.White,
+            fontSize = 34.sp,
+            lineHeight = 40.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-1).sp,
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 10.dp),
+        )
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(Color(0xFF141416))
+                    .clickable { onOpenDownloads() }
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = MetrolistIcons.Outlined.Download,
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(22.dp),
+            )
+            Spacer(Modifier.width(14.dp))
+            Text(
+                text = "Downloads",
+                color = Color.White,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = if (downloadCount > 0) downloadCount.toString() else "",
+                color = Color(0xFF8E8E93),
+                fontSize = 14.sp,
+            )
+        }
     }
 }
