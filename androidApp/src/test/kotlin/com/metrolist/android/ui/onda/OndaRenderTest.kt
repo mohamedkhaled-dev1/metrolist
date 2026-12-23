@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -297,7 +298,8 @@ class OndaRenderTest {
     fun albumHeader() {
         compose.setContent {
             MaterialTheme(colorScheme = RestyleColorScheme) {
-                Column(Modifier.fillMaxSize().background(Color.Black)) {
+                Surface(modifier = Modifier.fillMaxSize(), color = Color.Black, contentColor = Color.White) {
+                    Column(Modifier.fillMaxSize().background(Color.Black)) {
                     AlbumHeader(
                         album =
                             AlbumItem(
@@ -329,6 +331,7 @@ class OndaRenderTest {
                         },
                     )
                     Spacer(Modifier.height(28.dp))
+                    }
                 }
             }
         }
