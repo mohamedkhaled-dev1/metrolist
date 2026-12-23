@@ -80,6 +80,7 @@ class OndaRenderTest {
                         shelves =
                             listOf(
                                 MokaShelf(
+                                    key = "recently",
                                     title = "Recently Played",
                                     style = MokaShelfStyle.COVERS,
                                     items =
@@ -90,6 +91,7 @@ class OndaRenderTest {
                                         ),
                                 ),
                                 MokaShelf(
+                                    key = "made",
                                     title = "Made for You",
                                     style = MokaShelfStyle.ROWS,
                                     items =
@@ -99,6 +101,7 @@ class OndaRenderTest {
                                         ),
                                 ),
                                 MokaShelf(
+                                    key = "new",
                                     title = "New Releases",
                                     style = MokaShelfStyle.COVERS,
                                     items =
@@ -108,6 +111,7 @@ class OndaRenderTest {
                                         ),
                                 ),
                                 MokaShelf(
+                                    key = "because",
                                     title = "Because You Like Clara",
                                     style = MokaShelfStyle.COVERS,
                                     items =
