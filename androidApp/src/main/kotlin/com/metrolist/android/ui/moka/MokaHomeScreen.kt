@@ -111,7 +111,7 @@ fun MokaHomeScreen(
 }
 
 @Composable
-private fun MokaSectionHeader(
+internal fun MokaSectionHeader(
     title: String,
     actionLabel: String,
     onSeeAll: () -> Unit,
