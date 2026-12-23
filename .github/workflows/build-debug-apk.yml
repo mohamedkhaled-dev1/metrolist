@@ -103,7 +103,7 @@ jobs:
           echo "VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
           echo "APK_NAME=metrolist-debug-b${BUILD_NUMBER}.apk" >> "$GITHUB_ENV"
           set -o pipefail
-          ./gradlew :androidApp:assembleDebug --no-daemon --max-workers=4 \
+          ./gradlew :androidApp:assembleDebug --no-daemon --max-workers=4 --build-cache -Dorg.gradle.caching=true \
             "-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
             -PversionCodeOverride="$VERSION_CODE" -PappVersion="$VERSION_NAME" 2>&1 | tee gradle-build.log
 
@@ -219,7 +219,7 @@ jobs:
           rm -rf /tmp/dexcheck && mkdir -p /tmp/dexcheck
           unzip -o -q "$APK_PATH" 'classes*.dex' -d /tmp/dexcheck
           ls /tmp/dexcheck
-          for marker in metrolist-restyle-scheme-v3 RestyleColorScheme OndaBottomBar MokaHomeTitle MokaLibraryHeader; do
+          for marker in metrolist-restyle-scheme-v3 RestyleColorScheme MokaHomeScreen MokaLibraryScreen MokaSearchScreen MokaDownloadsScreen MokaAlbumScreen MokaArtistScreen; do
             if ! grep -a -q "$marker" /tmp/dexcheck/*.dex; then
               echo "::error::$marker is missing from the APK's DEX"
               exit 1
