@@ -42,6 +42,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
+import coil3.compose.rememberAsyncImagePainter
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
@@ -137,7 +141,12 @@ fun AlbumContent(
     selectionControls: @Composable (() -> Unit)? = null,
     trackTrailingContent: @Composable ((SongItem, Int) -> Unit)? = null,
     isTrackSelected: (SongItem) -> Boolean = { false },
+    artworkPainter: Painter? = null,
 ) {
+    // MOKA: the page takes its colour from the artwork, so the whole page sits on that colour
+    // rather than on black, and the header dissolves into it instead of stopping at an edge.
+    val pageArtwork = artworkPainter ?: rememberAsyncImagePainter(model = album.thumbnail)
+    val pageTint = rememberArtworkTint(pageArtwork)
     val currentSongIdState = rememberUpdatedState(currentSongId)
     val isPlayingState = rememberUpdatedState(isPlaying)
     var sort by remember(album.id) { mutableStateOf(PlaylistSongSort.ORIGINAL) }
@@ -270,6 +279,7 @@ fun AlbumContent(
                         modifier =
                             Modifier
                                 .fillMaxSize()
+                                .background(pageTint ?: Color.Transparent)
                                 .padding(top = contentPadding.calculateTopPadding()),
                         contentAlignment = Alignment.TopCenter,
                     ) {
@@ -300,6 +310,7 @@ fun AlbumContent(
                                         album = album,
                                         songs = songs,
                                         isWide = true,
+                                        artworkPainter = artworkPainter,
                                         onArtistClick = onArtistClick,
                                         description = description,
                                         showMoreLabel = text.showMore,
@@ -442,7 +453,7 @@ fun AlbumContent(
                         )
                     }
                 } else {
-                    Box(modifier = Modifier.fillMaxSize()) {
+                    Box(modifier = Modifier.fillMaxSize().background(pageTint ?: Color.Transparent)) {
                         DragScrollableColumn(
                             state = activeListState,
                             modifier = Modifier.fillMaxSize().onGloballyPositioned { listTop = it.positionInWindow().y },
@@ -479,6 +490,7 @@ fun AlbumContent(
                                         album = album,
                                         songs = songs,
                                         isWide = false,
+                                        artworkPainter = artworkPainter,
                                         onArtistClick = onArtistClick,
                                         description = description,
                                         showMoreLabel = text.showMore,
