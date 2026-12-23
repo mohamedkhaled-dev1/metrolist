@@ -2,22 +2,27 @@ package com.metrolist.android.ui.onda
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.metrolist.android.ui.moka.MokaHomeScreen
+import com.metrolist.android.ui.moka.MokaMiniPlayerState
+import com.metrolist.android.ui.moka.MokaShelf
+import com.metrolist.android.ui.moka.MokaShelfItem
+import com.metrolist.android.ui.moka.MokaShelfStyle
 import com.metrolist.shared.ui.player.OndaPlayerState
 import com.metrolist.shared.ui.player.OndaPlayerSurface
 import com.metrolist.shared.ui.theme.RestyleColorScheme
@@ -28,10 +33,10 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** Renders the Onda components on the JVM so CI can publish what they actually look like. */
+/** Renders the MOKA screens on the JVM so CI can publish what they actually look like. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [33], qualifiers = "w412dp-h915dp-xxhdpi")
+@Config(sdk = [33], qualifiers = "w412dp-h915dp-xhdpi")
 class OndaRenderTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
@@ -70,40 +75,82 @@ class OndaRenderTest {
     fun mokaHome() {
         compose.setContent {
             MaterialTheme(colorScheme = RestyleColorScheme) {
-                Column(Modifier.fillMaxSize().background(Color.Black)) {
-                    Text(
-                        text = "Home",
-                        color = Color.White,
-                        fontSize = 34.sp,
-                        lineHeight = 40.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = (-1).sp,
-                        modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 6.dp),
-                    )
-                    OndaSectionHeader(title = "Recently played", action = "See All", onAction = {})
-                    OndaTrackRow(
-                        title = "Amber Corridor",
-                        subtitle = "Clara Lindholm \u00b7 3:38",
-                        thumbnail = null,
-                        playing = true,
-                        onClick = {},
-                    )
-                    OndaTrackRow(
-                        title = "Nocturne in Fluted Glass",
-                        subtitle = "Clara Lindholm \u00b7 2026",
-                        thumbnail = null,
-                        onClick = {},
-                    )
-                    OndaSectionHeader(title = "Made for you", action = "See All", onAction = {})
-                    OndaTrackRow(
-                        title = "Deep Focus",
-                        subtitle = "Playlist \u00b7 2 hours",
-                        thumbnail = null,
-                        onClick = {},
+                Column(Modifier.fillMaxSize().background(Color.Black).verticalScroll(rememberScrollState())) {
+                    MokaHomeScreen(
+                        shelves =
+                            listOf(
+                                MokaShelf(
+                                    title = "Recently Played",
+                                    style = MokaShelfStyle.COVERS,
+                                    items =
+                                        listOf(
+                                            MokaShelfItem("a", "Nocturne in Flute...", "Clara Lindholm", cover(0xFF7B5AA6, 0xFF2B1B3F)),
+                                            MokaShelfItem("b", "Late Night Drive", "Playlist", cover(0xFF2E4A5C, 0xFF101E27)),
+                                            MokaShelfItem("c", "Amber Corridor", "Clara Lindholm", cover(0xFFD9A05B, 0xFF3A2415)),
+                                        ),
+                                ),
+                                MokaShelf(
+                                    title = "Made for You",
+                                    style = MokaShelfStyle.ROWS,
+                                    items =
+                                        listOf(
+                                            MokaShelfItem("d", "Deep Focus", "Playlist \u00b7 2 hours", cover(0xFF3E5B63, 0xFF15242A)),
+                                            MokaShelfItem("e", "Late Night Drive", "Playlist \u00b7 48 songs", cover(0xFF2E4A5C, 0xFF101E27)),
+                                        ),
+                                ),
+                                MokaShelf(
+                                    title = "New Releases",
+                                    style = MokaShelfStyle.COVERS,
+                                    items =
+                                        listOf(
+                                            MokaShelfItem("f", "Amber Corridor", "Clara Lindholm", cover(0xFFD9A05B, 0xFF3A2415)),
+                                            MokaShelfItem("g", "Snowfield", "Soren Halvorsen", cover(0xFFB9C4CC, 0xFF4A5A66)),
+                                        ),
+                                ),
+                                MokaShelf(
+                                    title = "Because You Like Clara",
+                                    style = MokaShelfStyle.COVERS,
+                                    items =
+                                        listOf(
+                                            MokaShelfItem("h", "Nocturne in Fluted Glass", "Clara Lindholm", cover(0xFF7B5AA6, 0xFF2B1B3F)),
+                                            MokaShelfItem("i", "Quiet Rooms", "Clara Lindholm", cover(0xFF5C5A56, 0xFF1D1C1A)),
+                                        ),
+                                ),
+                            ),
+                        onItemClick = {},
+                        onSeeAll = {},
+                        miniPlayer =
+                            MokaMiniPlayerState(
+                                title = "Amber Corridor",
+                                subtitle = "Clara Lindholm",
+                                artwork = cover(0xFFD9A05B, 0xFF3A2415),
+                                isPlaying = true,
+                            ),
                     )
                 }
             }
         }
         compose.onRoot().captureRoboImage("build/onda-renders/moka-home.png")
+    }
+}
+
+private fun cover(
+    top: Long,
+    bottom: Long,
+): Painter = object : Painter() {
+    override val intrinsicSize: Size = Size.Unspecified
+
+    override fun DrawScope.onDraw() {
+        drawRect(Brush.verticalGradient(listOf(Color(top), Color(bottom))))
+        drawCircle(
+            color = Color.White.copy(alpha = 0.10f),
+            radius = size.minDimension * 0.34f,
+            center = Offset(size.width * 0.32f, size.height * 0.42f),
+        )
+        drawRect(
+            color = Color.Black.copy(alpha = 0.18f),
+            topLeft = Offset(0f, size.height * 0.72f),
+            size = Size(size.width, size.height * 0.28f),
+        )
     }
 }
