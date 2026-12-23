@@ -573,6 +573,39 @@ def patch_gradle():
     print("added " + str(len(missing)) + " renderer dependency line(s)")
 
 
+
+RESTORE_SHA = "4082677"
+RESTORE_PATH = "shared/src/commonMain/kotlin/com/metrolist/shared/ui/screens/ArtistScreen.kt"
+
+
+def patch_restore_artist_screen():
+    """One-off repair: commit 4082677 wrote a truncated ArtistScreen.kt. Restore it from git."""
+    import subprocess
+
+    target = ROOT / RESTORE_PATH
+    try:
+        show = subprocess.run(
+            ["git", "show", RESTORE_SHA + "^:" + RESTORE_PATH],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+    except Exception as error:  # noqa: BLE001
+        print("restore: git show failed: %s" % error)
+        return
+    original = show.stdout
+    if not original:
+        print("restore: nothing to restore")
+        return
+    current = target.read_text() if target.exists() else ""
+    if current == original:
+        print("restore: ArtistScreen.kt already matches the previous commit")
+        return
+    target.write_text(original)
+    print("restore: ArtistScreen.kt restored from %s^ (%d bytes)" % (RESTORE_SHA, len(original)))
+
+
 def main():
     patch_app()
     patch_player()
@@ -582,6 +615,7 @@ def main():
     patch_songlist()
     patch_gradle()
     patch_moka_identity()
+    patch_restore_artist_screen()
     patch_updater_default()
     patch_stream_client()
     patch_gradle_debug()
