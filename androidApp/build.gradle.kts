@@ -268,7 +268,8 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.metrolist.music"
+        // MOKA_CHROME_PATCH: the app is MOKA, and it installs beside the old build.
+        applicationId = "com.moka.music"
         minSdk = 24
         targetSdk = 37
         // CI passes versionCodeOverride/appVersion so every build is a distinct, installable update.
@@ -334,7 +335,7 @@ android {
         }
         debug {
             applicationIdSuffix = ".debug"
-            manifestPlaceholders["appLabel"] = "Metrolist KMP Debug"
+            manifestPlaceholders["appLabel"] = "MOKA"
             // ONDA_CHROME_PATCH: our builds never check for, prompt for, or install an update.
             buildConfigField("Boolean", "UPDATER_ENABLED", "false")
         }

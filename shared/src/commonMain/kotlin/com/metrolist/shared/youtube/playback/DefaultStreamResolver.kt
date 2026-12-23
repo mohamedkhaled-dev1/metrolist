@@ -37,6 +37,7 @@ import com.metrolist.shared.playback.PlaybackFailureCategory
 import com.metrolist.shared.playback.PlaybackFailureClassifier
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.targetHeight
+import com.metrolist.shared.youtube.extraction.models.withWebRemixFirst
 import com.metrolist.shared.youtube.logging.YtLogger
 import com.metrolist.shared.youtube.strategy.ClientHealthTracker
 import io.ktor.client.HttpClient
@@ -374,6 +375,29 @@ class DefaultStreamResolver(
     }
 
     private suspend fun resolveInternal(
+        videoId: String,
+        requestedHints: ContentHints,
+        audioQuality: AudioQuality,
+        sourceSong: SongItem?,
+        refresh: Boolean,
+        preferLocal: Boolean = true,
+        excludedProfiles: Set<String> = emptySet(),
+    ): PlaybackResource {
+        // ONDA_CHROME_PATCH: ask the web player's client first, then degrade to the normal chain.
+        val webRemixHints = requestedHints.withWebRemixFirst()
+        if (webRemixHints == null) {
+            return resolveWithBudget(videoId, requestedHints, audioQuality, sourceSong, refresh, preferLocal, excludedProfiles)
+        }
+        try {
+            return resolveWithBudget(videoId, webRemixHints, audioQuality, sourceSong, refresh, preferLocal, excludedProfiles)
+        } catch (error: StreamResolveException) {
+            if (error.reason == StreamResolveException.Reason.NETWORK) throw error
+            YtLogger.w(TAG, "WEB_REMIX refused this track (${error.reason}); falling back to the automatic client chain")
+            return resolveWithBudget(videoId, requestedHints, audioQuality, sourceSong, refresh, preferLocal, excludedProfiles)
+        }
+    }
+
+    private suspend fun resolveWithBudget(
         videoId: String,
         requestedHints: ContentHints,
         audioQuality: AudioQuality,
