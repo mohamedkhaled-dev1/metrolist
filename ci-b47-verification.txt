@@ -1,5 +1,5 @@
 == asset ==
--rw-r--r-- 1 runner runner 50029011 Dec 23 09:54 /tmp/b47/metrolist-debug-b47.apk
+-rw-r--r-- 1 runner runner 50029011 Dec 23 10:43 /tmp/b47/metrolist-debug-b47.apk
 35bcd0f48dd9a1600095a5a7584112f6dbd260ee4993be5fb76bb53e241055c5  /tmp/b47/metrolist-debug-b47.apk
 == file ==
 /tmp/b47/metrolist-debug-b47.apk: Android package (APK), with gradle app-metadata.properties
