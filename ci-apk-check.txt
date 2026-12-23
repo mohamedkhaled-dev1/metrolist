@@ -1,5 +1,5 @@
 == badging ==
-package: name='com.moka.music.debug' versionCode='220' versionName='14.1.0-restyle.64' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+package: name='com.moka.music.debug' versionCode='227' versionName='14.1.0-restyle.71' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
 application-label:'MOKA'
 application-label-af:'MOKA'
 application-label-am:'MOKA'
@@ -17,8 +17,8 @@ application-label-be:'MOKA'
         A: android:label(0x01010001)="MOKA" (Raw: "MOKA")
         A: android:icon(0x01010002)=@0x7f0e000e
 == strings in the shipped dex ==
-MokaHomeTitle: 5
-moka_title: 1
+MokaHomeTitle: 0
+moka_title: 0
 MOKA: 1
 Onda: 399
 == launcher icon entries ==
