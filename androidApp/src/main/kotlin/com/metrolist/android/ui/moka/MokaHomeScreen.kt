@@ -3,7 +3,9 @@ package com.metrolist.android.ui.moka
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -48,6 +50,7 @@ fun MokaHomeScreen(
     onItemClick: (String) -> Unit,
     onSeeAll: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onItemLongClick: (String) -> Unit = {},
     contentPadding: PaddingValues = PaddingValues(bottom = 96.dp),
     miniPlayer: MokaMiniPlayerState? = null,
     onMiniPlayerToggle: () -> Unit = {},
@@ -85,8 +88,8 @@ fun MokaHomeScreen(
             MokaSectionHeader(title = shelf.title, onSeeAll = { onSeeAll(shelf.title) })
             Spacer(Modifier.height(12.dp))
             when (shelf.style) {
-                MokaShelfStyle.COVERS -> MokaCoverRow(shelf.items, onItemClick)
-                MokaShelfStyle.ROWS -> MokaListRows(shelf.items, onItemClick)
+                MokaShelfStyle.COVERS -> MokaCoverRow(shelf.items, onItemClick, onItemLongClick)
+                MokaShelfStyle.ROWS -> MokaListRows(shelf.items, onItemClick, onItemLongClick)
             }
         }
 
@@ -131,17 +134,25 @@ private fun MokaSectionHeader(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun MokaCoverRow(
     items: List<MokaShelfItem>,
     onItemClick: (String) -> Unit,
+    onItemLongClick: (String) -> Unit,
 ) {
     LazyRow(
         contentPadding = PaddingValues(horizontal = 20.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         items(items, key = { it.id }) { item ->
-            Column(modifier = Modifier.width(116.dp).clickable { onItemClick(item.id) }) {
+            Column(
+                modifier =
+                    Modifier.width(116.dp).combinedClickable(
+                        onClick = { onItemClick(item.id) },
+                        onLongClick = { onItemLongClick(item.id) },
+                    ),
+            ) {
                 MokaArtwork(
                     model = item.artwork,
                     modifier = Modifier.size(116.dp).clip(RoundedCornerShape(4.dp)),
@@ -170,15 +181,21 @@ private fun MokaCoverRow(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun MokaListRows(
     items: List<MokaShelfItem>,
     onItemClick: (String) -> Unit,
+    onItemLongClick: (String) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
         items.forEach { item ->
             Row(
-                modifier = Modifier.fillMaxWidth().clickable { onItemClick(item.id) }.padding(vertical = 8.dp),
+                modifier =
+                    Modifier.fillMaxWidth().combinedClickable(
+                        onClick = { onItemClick(item.id) },
+                        onLongClick = { onItemLongClick(item.id) },
+                    ).padding(vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 MokaArtwork(
