@@ -21,6 +21,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.metrolist.android.ui.moka.MokaHomeScreen
 import com.metrolist.android.ui.moka.MokaLibraryCounts
 import com.metrolist.android.ui.moka.MokaAlbumScreen
+import com.metrolist.android.ui.moka.MokaArtistScreen
 import com.metrolist.android.ui.moka.MokaDownloadsScreen
 import com.metrolist.android.ui.moka.MokaLibraryScreen
 import com.metrolist.android.ui.moka.MokaSearchScreen
@@ -251,6 +252,38 @@ class OndaRenderTest {
             }
         }
         compose.onRoot().captureRoboImage("build/onda-renders/album.png")
+    }
+
+    @Test
+    fun mokaArtist() {
+        compose.setContent {
+            MaterialTheme(colorScheme = RestyleColorScheme) {
+                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                    MokaArtistScreen(
+                        name = "Clara Lindholm",
+                        meta = "Modern Classical \u00b7 1.2M monthly listeners",
+                        artwork = cover(0xFFF0D3A8, 0xFFD9A05B),
+                        pageColor = Color(0xFFF2DCC0),
+                        featuredTitle = "Amber Corridor",
+                        featuredSubtitle = "17 songs \u00b7 2026",
+                        featuredArtwork = cover(0xFFD9A05B, 0xFF3A2415),
+                        topSongs =
+                            listOf(
+                                MokaShelfItem("s1", "Amber Corridor", "OCTANE \u00b7 2026", cover(0xFFD9A05B, 0xFF3A2415)),
+                                MokaShelfItem("s2", "Refraction II", "OCTANE \u00b7 2026", cover(0xFF7B5AA6, 0xFF2B1B3F)),
+                                MokaShelfItem("s3", "Plaster & Oak", "OCTANE \u00b7 2026", cover(0xFF2E4A5C, 0xFF101E27)),
+                            ),
+                        onBack = {},
+                        onPlay = {},
+                        onStar = {},
+                        onFollow = {},
+                        onSongClick = {},
+                        onSeeAll = {},
+                    )
+                }
+            }
+        }
+        compose.onRoot().captureRoboImage("build/onda-renders/artist.png")
     }
 }
 
