@@ -75,6 +75,23 @@ jobs:
       - name: Apply the Onda chrome patch
         run: python3 .github/restyle/apply.py
 
+      # Renders the MOKA surfaces on the JVM so the screens can be checked before they are sent.
+      - name: Render the screens
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          ./gradlew :androidApp:testDebugUnitTest --tests '*OndaRenderTest*' --no-daemon --max-workers=4 2>&1 | tail -60
+          mkdir -p renders
+          cp -f androidApp/build/onda-renders/*.png renders/ 2>/dev/null || true
+          ls -l renders
+          if [ -d renders ] && [ "$(ls -A renders)" ]; then
+            git config user.name "metrolist-ci"
+            git config user.email "ci@users.noreply.github.com"
+            git add -f renders
+            git commit -m "ci: rendered screens from build ${GITHUB_RUN_NUMBER}" || true
+            git push || true
+          fi
+
       - name: Build debug-signed APK
         env:
           BUILD_NUMBER: ${{ github.run_number }}
