@@ -85,7 +85,11 @@ fun MokaHomeScreen(
 
         shelves.forEach { shelf ->
             Spacer(Modifier.height(18.dp))
-            MokaSectionHeader(title = shelf.title, onSeeAll = { onSeeAll(shelf.title) })
+            MokaSectionHeader(
+                title = shelf.title,
+                actionLabel = shelf.actionLabel,
+                onSeeAll = { onSeeAll(shelf.key) },
+            )
             Spacer(Modifier.height(12.dp))
             when (shelf.style) {
                 MokaShelfStyle.COVERS -> MokaCoverRow(shelf.items, onItemClick, onItemLongClick)
@@ -109,6 +113,7 @@ fun MokaHomeScreen(
 @Composable
 private fun MokaSectionHeader(
     title: String,
+    actionLabel: String,
     onSeeAll: () -> Unit,
 ) {
     Row(
@@ -125,7 +130,7 @@ private fun MokaSectionHeader(
         )
         Spacer(Modifier.weight(1f))
         Text(
-            text = "See All",
+            text = actionLabel,
             color = MokaMuted,
             fontSize = 15.sp,
             fontWeight = FontWeight.Medium,
@@ -153,10 +158,17 @@ private fun MokaCoverRow(
                         onLongClick = { onItemLongClick(item.id) },
                     ),
             ) {
-                MokaArtwork(
-                    model = item.artwork,
-                    modifier = Modifier.size(116.dp).clip(RoundedCornerShape(4.dp)),
-                )
+                Box {
+                    MokaArtwork(
+                        model = item.artwork,
+                        modifier = Modifier.size(116.dp).clip(RoundedCornerShape(4.dp)),
+                    )
+                    if (item.isPlaying) {
+                        MokaPlayingBars(
+                            modifier = Modifier.align(Alignment.BottomStart).padding(8.dp),
+                        )
+                    }
+                }
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = item.title,
@@ -224,6 +236,10 @@ private fun MokaListRows(
                     )
                 }
                 Spacer(Modifier.width(10.dp))
+                if (item.isPlaying) {
+                    MokaPlayingBars()
+                    Spacer(Modifier.width(12.dp))
+                }
                 Text(text = "\u203A", color = MokaMuted, fontSize = 20.sp)
             }
             Box(Modifier.fillMaxWidth().padding(start = 66.dp).height(0.5.dp).background(MokaHairline))
@@ -311,6 +327,22 @@ fun MokaMiniPlayer(
     }
 }
 
+@Composable
+fun MokaPlayingBars(modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier.size(14.dp)) {
+        val heights = listOf(0.45f, 1f, 0.7f)
+        val barWidth = size.width * 0.22f
+        heights.forEachIndexed { index, fraction ->
+            val x = size.width * (0.06f + index * 0.32f)
+            drawRect(
+                color = MokaInk,
+                topLeft = Offset(x, size.height * (1f - fraction)),
+                size = Size(barWidth, size.height * fraction),
+            )
+        }
+    }
+}
+
 enum class MokaGlyph { PLAY, PAUSE, NEXT }
 
 @Composable
@@ -352,12 +384,15 @@ data class MokaShelfItem(
     val title: String,
     val subtitle: String,
     val artwork: Any? = null,
+    val isPlaying: Boolean = false,
 )
 
 data class MokaShelf(
+    val key: String,
     val title: String,
     val style: MokaShelfStyle,
     val items: List<MokaShelfItem>,
+    val actionLabel: String = "See All",
 )
 
 enum class MokaShelfStyle { COVERS, ROWS }
