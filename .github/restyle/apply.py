@@ -642,7 +642,7 @@ def patch_moka_home():
         print("home: HomeScreen.kt missing")
         return
     src = HOME.read_text()
-    if 'item(key = "moka_title")' in src:
+    if 'item(key = "moka_title")' in src or 'MokaHomeScreen(' in src:
         print("home: already the MOKA home")
         return
     changed = False
