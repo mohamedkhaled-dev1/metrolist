@@ -19,6 +19,8 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.metrolist.android.ui.moka.MokaHomeScreen
+import com.metrolist.android.ui.moka.MokaLibraryCounts
+import com.metrolist.android.ui.moka.MokaLibraryScreen
 import com.metrolist.android.ui.moka.MokaMiniPlayerState
 import com.metrolist.android.ui.moka.MokaShelf
 import com.metrolist.android.ui.moka.MokaShelfItem
@@ -135,6 +137,35 @@ class OndaRenderTest {
             }
         }
         compose.onRoot().captureRoboImage("build/onda-renders/moka-home.png")
+    }
+
+    @Test
+    fun mokaLibrary() {
+        compose.setContent {
+            MaterialTheme(colorScheme = RestyleColorScheme) {
+                Column(Modifier.fillMaxSize().background(Color.Black).verticalScroll(rememberScrollState())) {
+                    MokaLibraryScreen(
+                        counts = MokaLibraryCounts(playlists = 12, albums = 38, songs = 642, artists = 96),
+                        downloads =
+                            listOf(
+                                MokaShelfItem("d1", "Deep Focus", "Playlist \u00b7 96 MB", cover(0xFF3E5B63, 0xFF15242A)),
+                                MokaShelfItem("d2", "Late Night Drive", "Playlist \u00b7 148 MB", cover(0xFF2E4A5C, 0xFF101E27)),
+                                MokaShelfItem("d3", "Nocturne in Fluted Glass", "Album \u00b7 88 MB", cover(0xFF7B5AA6, 0xFF2B1B3F)),
+                            ),
+                        recentlyAdded =
+                            listOf(
+                                MokaShelfItem("r1", "Snowfield", "Soren Halvorsen \u00b7 Album", cover(0xFFB9C4CC, 0xFF4A5A66)),
+                                MokaShelfItem("r2", "Amber Corridor", "Clara Lindholm \u00b7 Song", cover(0xFFD9A05B, 0xFF3A2415)),
+                            ),
+                        onOpenFilter = {},
+                        onSearchClick = {},
+                        onSeeAll = {},
+                        onItemClick = {},
+                    )
+                }
+            }
+        }
+        compose.onRoot().captureRoboImage("build/onda-renders/library.png")
     }
 }
 
