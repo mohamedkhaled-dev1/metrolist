@@ -101,25 +101,25 @@ fun MokaLibraryScreen(
         Spacer(Modifier.height(14.dp))
 
         MokaLibraryFilterRow(
-            glyph = MokaLibraryGlyphType.PLAYLIST,
+            glyphIndex = 0,
             label = "Playlists",
             count = counts.playlists,
             onClick = { onOpenFilter(MokaLibraryFilter.PLAYLISTS) },
         )
         MokaLibraryFilterRow(
-            glyph = MokaLibraryGlyphType.ALBUM,
+            glyphIndex = 1,
             label = "Albums",
             count = counts.albums,
             onClick = { onOpenFilter(MokaLibraryFilter.ALBUMS) },
         )
         MokaLibraryFilterRow(
-            glyph = MokaLibraryGlyphType.NOTE,
+            glyphIndex = 2,
             label = "Songs",
             count = counts.songs,
             onClick = { onOpenFilter(MokaLibraryFilter.SONGS) },
         )
         MokaLibraryFilterRow(
-            glyph = MokaLibraryGlyphType.ARTIST,
+            glyphIndex = 3,
             label = "Artists",
             count = counts.artists,
             onClick = { onOpenFilter(MokaLibraryFilter.ARTISTS) },
@@ -156,7 +156,7 @@ private fun MokaLibraryFilterRow(
             modifier = Modifier.size(44.dp).clip(CircleShape).background(MokaChip),
             contentAlignment = Alignment.Center,
         ) {
-            MokaLibraryGlyph(glyph)
+            MokaLibraryGlyph(glyphIndex)
         }
         Spacer(Modifier.width(16.dp))
         Text(
@@ -172,8 +172,6 @@ private fun MokaLibraryFilterRow(
 }
 
 enum class MokaLibraryFilter { PLAYLISTS, ALBUMS, SONGS, ARTISTS }
-
-enum class MokaLibraryGlyphType { PLAYLIST, ALBUM, NOTE, ARTIST }
 
 enum class MokaRowTrailing { NONE, DOWNLOADED }
 
@@ -246,10 +244,10 @@ private fun MokaDownloadedMark() {
 }
 
 @Composable
-private fun MokaLibraryGlyph(glyph: MokaLibraryGlyphType) {
+private fun MokaLibraryGlyph(glyphIndex: Int) {
     Canvas(modifier = Modifier.size(20.dp)) {
-        when (glyph) {
-            MokaLibraryGlyphType.PLAYLIST -> {
+        when (glyphIndex) {
+            0 -> {
                 repeat(3) { index ->
                     val y = size.height * (0.24f + index * 0.26f)
                     drawRect(
@@ -260,11 +258,11 @@ private fun MokaLibraryGlyph(glyph: MokaLibraryGlyphType) {
                 }
                 drawCircle(color = MokaInk, radius = size.minDimension * 0.12f, center = Offset(size.width * 0.78f, size.height * 0.7f))
             }
-            MokaLibraryGlyphType.ALBUM -> {
+            1 -> {
                 drawCircle(color = MokaInk, radius = size.minDimension * 0.46f, center = center, style = Stroke(width = size.minDimension * 0.09f))
                 drawCircle(color = MokaInk, radius = size.minDimension * 0.16f, center = center)
             }
-            MokaLibraryGlyphType.NOTE -> {
+            2 -> {
                 drawCircle(color = MokaInk, radius = size.minDimension * 0.16f, center = Offset(size.width * 0.3f, size.height * 0.74f))
                 drawRect(
                     color = MokaInk,
@@ -272,7 +270,7 @@ private fun MokaLibraryGlyph(glyph: MokaLibraryGlyphType) {
                     size = Size(size.width * 0.08f, size.height * 0.58f),
                 )
             }
-            MokaLibraryGlyphType.ARTIST -> {
+            3 -> {
                 drawCircle(color = MokaInk, radius = size.minDimension * 0.18f, center = Offset(size.width * 0.5f, size.height * 0.32f))
                 drawArc(
                     color = MokaInk,
