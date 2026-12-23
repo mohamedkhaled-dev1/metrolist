@@ -310,7 +310,7 @@ class OndaRenderTest {
                             AlbumItem(
                                 id = "album-1",
                                 title = "Nocturne in Fluted Glass",
-                                thumbnail = artFile(compose.activity, "art1.b64"),
+                                thumbnail = null,
                                 artists = listOf(ArtistTiny(id = "artist-1", name = "Clara Lindholm")),
                                 year = "2026",
                                 type = "Album",
@@ -334,6 +334,7 @@ class OndaRenderTest {
                                 buttonHeight = 52.dp,
                             )
                         },
+                        artworkPainter = artPainter("art1.b64"),
                     )
                     Spacer(Modifier.height(28.dp))
                     }
