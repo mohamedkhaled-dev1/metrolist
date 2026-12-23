@@ -1,28 +1,43 @@
 == matches ==
 15:To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
-612:    Unresolved reference 'ArtistActionSize'.
-619:FAILURE: Build failed with an exception.
-621:* What went wrong:
-622:Execution failed for task ':shared:compileAndroidMain' (registered by plugin 'com.android.internal.kotlin.multiplatform.library').
-626:         Unresolved reference 'ArtistActionSize'.
+598:FAILURE: Build failed with an exception.
+600:* What went wrong:
+601:Execution failed for task ':androidApp:processDebugResources' (registered by plugin 'com.android.internal.application').
+604:     com.metrolist.android.androidApp-main-65:/mipmap-anydpi/ic_launcher.xml: error: <adaptive-icon> elements require a sdk version of at least 26.
+605:     error: failed linking file resources.
 == context around the first kotlin error ==
 == last 60 lines ==
-[132/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/burg_modified_FLP.c.o
+[117/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/find_pitch_lags_FLP.c.o
+[118/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/find_pred_coefs_FLP.c.o
+[119/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/LTP_analysis_filter_FLP.c.o
+[120/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/LPC_analysis_filter_FLP.c.o
+[121/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/LTP_scale_ctrl_FLP.c.o
+[122/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/process_gains_FLP.c.o
+[123/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/residual_energy_FLP.c.o
+[124/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/regularize_correlations_FLP.c.o
+[125/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/noise_shape_analysis_FLP.c.o
+[126/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/warped_autocorrelation_FLP.c.o
+[127/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/autocorrelation_FLP.c.o
+[128/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/bwexpander_FLP.c.o
+[129/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/burg_modified_FLP.c.o
+[130/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/wrappers_FLP.c.o
+[131/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/energy_FLP.c.o
+[132/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/inner_product_FLP.c.o
 [133/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/k2a_FLP.c.o
 [134/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/LPC_inv_pred_gain_FLP.c.o
 [135/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/scale_copy_vector_FLP.c.o
 [136/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/scale_vector_FLP.c.o
-[137/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/schur_FLP.c.o
-[138/153] Building C object libopus/CMakeFiles/opus.dir/celt/arm/armcpu.c.o
-[139/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/sort_FLP.c.o
+[137/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/sort_FLP.c.o
+[138/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/schur_FLP.c.o
+[139/153] Building C object libopus/CMakeFiles/opus.dir/celt/arm/armcpu.c.o
 [140/153] Building C object libopus/CMakeFiles/opus.dir/silk/arm/arm_silk_map.c.o
 [141/153] Building C object libopus/CMakeFiles/opus.dir/celt/arm/arm_celt_map.c.o
 [142/153] Building C object libopus/CMakeFiles/opus.dir/dnn/arm/arm_dnn_map.c.o
 [143/153] Building C object libopus/CMakeFiles/opus.dir/celt/arm/celt_mdct_tx.c.o
 [144/153] Building C object libopus/CMakeFiles/opus.dir/silk/float/pitch_analysis_core_FLP.c.o
-[145/153] Building C object libopus/CMakeFiles/opus.dir/silk/arm/biquad_alt_neon_intr.c.o
+[145/153] Building C object libopus/CMakeFiles/opus.dir/celt/arm/celt_neon_intr.c.o
 [146/153] Building C object libopus/CMakeFiles/opus.dir/celt/arm/pitch_neon_intr.c.o
-[147/153] Building C object libopus/CMakeFiles/opus.dir/celt/arm/celt_neon_intr.c.o
+[147/153] Building C object libopus/CMakeFiles/opus.dir/silk/arm/biquad_alt_neon_intr.c.o
 [148/153] Building C object libopus/CMakeFiles/opus.dir/silk/arm/LPC_inv_pred_gain_neon_intr.c.o
 [149/153] Building C object libopus/CMakeFiles/opus.dir/silk/arm/NSQ_neon.c.o
 [150/153] Building CXX object CMakeFiles/opusV2JNI.dir/opus_jni.cc.o
@@ -30,40 +45,25 @@
 [152/153] Linking C static library libopus/libopus.a
 [153/153] Linking CXX shared library libopusV2JNI.so
 
-> Task :opusDecoder:mergeDebugJniLibFolders
-> Task :opusDecoder:mergeDebugNativeLibs
-> Task :opusDecoder:copyDebugJniLibsProjectOnly
-> Task :androidApp:mergeDebugNativeLibs
-> Task :androidApp:stripDebugDebugSymbols
-> Task :shared:compileAndroidMain
-Problem found: Kotlin compiler: UNRESOLVED_REFERENCE (id: UNRESOLVED_REFERENCE, in kotlin > compiler:error)
-  Kotlin compiler error
-    Unresolved reference 'ArtistActionSize'.
-    Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/screens/ArtistScreen.kt:476
-
-> Task :shared:compileAndroidMain FAILED
-
-[Incubating] Problems report is available at: file:///home/runner/work/metrolist/metrolist/build/reports/problems/problems-report.html
-
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':shared:compileAndroidMain' (registered by plugin 'com.android.internal.kotlin.multiplatform.library').
-> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-   > Kotlin compiler: UNRESOLVED_REFERENCE
-       Kotlin compiler error
-         Unresolved reference 'ArtistActionSize'.
-         Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/screens/ArtistScreen.kt:476
+Execution failed for task ':androidApp:processDebugResources' (registered by plugin 'com.android.internal.application').
+> A failure occurred while executing com.android.build.gradle.internal.res.LinkApplicationAndroidResourcesTask$TaskAction
+   > Android resource linking failed
+     com.metrolist.android.androidApp-main-65:/mipmap-anydpi/ic_launcher.xml: error: <adaptive-icon> elements require a sdk version of at least 26.
+     error: failed linking file resources.
+
 
 * Try:
 > Run with --stacktrace option to get the stack trace.
 > Run with --info or --debug option to get more log output.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 10m 7s
-82 actionable tasks: 80 executed, 2 from cache
+BUILD FAILED in 6m 25s
+71 actionable tasks: 69 executed, 2 from cache
 
 Publishing Build Scan to Develocity...
-https://gradle.com/s/z56jydu2eac2m
+https://gradle.com/s/yh32ong43upva
 
 Configuration cache entry stored.
