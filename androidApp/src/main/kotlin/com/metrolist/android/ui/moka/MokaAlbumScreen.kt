@@ -264,21 +264,46 @@ private fun MokaPlayGlyph(dark: Boolean = false) {
 @Composable
 private fun MokaShuffleGlyph() {
     Canvas(modifier = Modifier.size(20.dp)) {
-        val w = size.minDimension * 0.09f
+        val w = size.minDimension * 0.085f
+        fun arrow(tipX: Float, tipY: Float, dir: Float) {
+            val path = Path()
+            val back = size.width * 0.14f
+            path.moveTo(tipX, tipY)
+            path.lineTo(tipX - back, tipY - size.height * 0.13f * dir)
+            path.lineTo(tipX - back, tipY + size.height * 0.13f * dir)
+            path.close()
+            drawPath(path, color = MokaInk)
+        }
+        drawLine(
+            color = MokaInk,
+            start = Offset(size.width * 0.08f, size.height * 0.74f),
+            end = Offset(size.width * 0.58f, size.height * 0.26f),
+            strokeWidth = w,
+            cap = StrokeCap.Round,
+        )
+        drawLine(
+            color = MokaInk,
+            start = Offset(size.width * 0.58f, size.height * 0.26f),
+            end = Offset(size.width * 0.84f, size.height * 0.26f),
+            strokeWidth = w,
+            cap = StrokeCap.Round,
+        )
+        arrow(size.width * 0.94f, size.height * 0.26f, -1f)
         drawLine(
             color = MokaInk,
             start = Offset(size.width * 0.08f, size.height * 0.26f),
-            end = Offset(size.width * 0.9f, size.height * 0.72f),
+            end = Offset(size.width * 0.58f, size.height * 0.74f),
             strokeWidth = w,
             cap = StrokeCap.Round,
         )
         drawLine(
             color = MokaInk,
-            start = Offset(size.width * 0.08f, size.height * 0.72f),
-            end = Offset(size.width * 0.9f, size.height * 0.26f),
+            start = Offset(size.width * 0.58f, size.height * 0.74f),
+            end = Offset(size.width * 0.84f, size.height * 0.74f),
             strokeWidth = w,
             cap = StrokeCap.Round,
         )
+        arrow(size.width * 0.94f, size.height * 0.74f, 1f)
     }
 }
 
