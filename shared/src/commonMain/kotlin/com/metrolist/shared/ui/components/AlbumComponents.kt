@@ -1,3 +1,5 @@
+Current URL: https://raw.githubusercontent.com/mohamedkhaled-dev1/metrolist/main/shared/src/commonMain/kotlin/com/metrolist/shared/ui/components/AlbumComponents.kt?token=GHSAT0AAAAAAETZJSDOKFKNTYIPXJ5OPZF62ZLIBCA
+
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
 package com.metrolist.shared.ui.components
@@ -28,6 +30,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.metrolist.shared.constants.currentGridThumbnailHeight
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.n_song
@@ -36,7 +39,6 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.albumTotalDuration
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.menu.artistLinksText
-import com.metrolist.shared.ui.theme.rememberArtworkSeedColor
 import com.metrolist.shared.ui.navigation.AlbumArtworkRole
 import com.metrolist.shared.ui.navigation.AlbumArtworkSource
 import com.metrolist.shared.ui.navigation.albumArtworkTransition
@@ -63,23 +65,36 @@ fun AlbumHeader(
         isMedium = isMedium,
         modifier = modifier,
         mediumArtworkSize = mediumArtworkSize,
-        washColor = rememberArtworkSeedColor(album.thumbnail),
         artwork = { artworkModifier, cornerRadius -> AlbumHeaderArtwork(album, artworkModifier, cornerRadius) },
         actions = actions,
     ) {
+        // MOKA: a small kicker, then the title, the artist and the meta line, all centred on the
+        // artwork. No accent colour anywhere in it.
+        album.type?.takeIf { it.isNotBlank() }?.let { kind ->
+            Text(
+                text = kind.uppercase(),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                letterSpacing = 2.sp,
+                maxLines = 1,
+            )
+            Spacer(Modifier.height(6.dp))
+        }
         Text(
             text = album.title,
             modifier = titleModifier,
             style = MaterialTheme.typography.headlineMediumEmphasized,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
         )
         Text(
             text = artistLinksText(album.artists, onArtistClick) ?: AnnotatedString(""),
             style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
         )
         Text(
             text = albumMetadataText(album, songs),
@@ -87,6 +102,7 @@ fun AlbumHeader(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
         )
         AnimatedVisibility(
             visible = !description.isNullOrBlank(),
