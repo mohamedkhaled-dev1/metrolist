@@ -1,8 +1,8 @@
 == collected files ==
 total 12
-drwxr-xr-x  2 runner runner 4096 Dec 23 08:39 .
-drwxr-xr-x 26 runner runner 4096 Dec 23 08:55 ..
--rw-r--r--  1 runner runner   22 Dec 23 08:55 render-report.txt
+drwxr-xr-x  2 runner runner 4096 Dec 23 09:06 .
+drwxr-xr-x 26 runner runner 4096 Dec 23 09:18 ..
+-rw-r--r--  1 runner runner   22 Dec 23 09:18 render-report.txt
 == png search ==
 == every png ==
 ./iosApp/Assets.xcassets/LEAP_DARK.appiconset/AppIcon.png
@@ -42,37 +42,46 @@ drwxr-xr-x 26 runner runner 4096 Dec 23 08:55 ..
 ./androidApp/build/intermediates/assets/debug/mergeDebugAssets/composeResources/com.metrolist.shared.generated.resources/drawable/logo.png
 ./androidApp/src/main/res/mipmap-xhdpi/tv_banner.png
 == test log tail ==
-> Task :shared:convertXmlValueResourcesForAndroidMain NO-SOURCE
 > Task :shared:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
 > Task :shared:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
 > Task :shared:generateResourceAccessorsForAndroidMain NO-SOURCE
-> Task :listenTogetherProto:jar
-> Task :opusDecoder:parseDebugLocalResources
 > Task :shared:prepareComposeResourceAliases
+> Task :androidApp:processDebugNavigationResources
+> Task :opusDecoder:javaPreCompileDebug
 > Task :shared:convertXmlValueResourcesForJvmSharedMain NO-SOURCE
 > Task :shared:copyNonXmlValueResourcesForJvmSharedMain NO-SOURCE
 > Task :shared:prepareComposeResourcesTaskForJvmSharedMain NO-SOURCE
 > Task :shared:generateResourceAccessorsForJvmSharedMain NO-SOURCE
 > Task :shared:generateBuildConfig
-> Task :androidApp:parseDebugLocalResources
-> Task :opusDecoder:generateDebugRFile
-> Task :opusDecoder:compileDebugKotlin NO-SOURCE
-> Task :androidApp:generateDebugRFile
+> Task :opusDecoder:parseDebugLocalResources
 > Task :shared:generateComposeResClass
+> Task :androidApp:parseDebugLocalResources
 > Task :shared:generateExpectResourceCollectorsForCommonMain
 > Task :androidApp:javaPreCompileDebug
+> Task :opusDecoder:generateDebugRFile
+> Task :androidApp:generateDebugRFile
 > Task :opusDecoder:writeDebugAarMetadata
+> Task :opusDecoder:compileDebugKotlin NO-SOURCE
 > Task :shared:writeAndroidMainAarMetadata
 > Task :androidApp:mapDebugSourceSetPaths
 > Task :androidApp:compileDebugNavigationResources
-> Task :androidApp:createDebugCompatibleScreenManifests
-> Task :androidApp:extractDeepLinksDebug
-> Task :opusDecoder:extractDeepLinksDebug
 > Task :androidApp:checkDebugAarMetadata
-> Task :opusDecoder:processDebugManifest
+> Task :shared:convertXmlValueResourcesForCommonMain
+> Task :androidApp:extractDeepLinksDebug
+> Task :androidApp:createDebugCompatibleScreenManifests
+> Task :opusDecoder:extractDeepLinksDebug
+> Task :shared:copyNonXmlValueResourcesForCommonMain
+> Task :shared:prepareComposeResourcesTaskForCommonMain
 > Task :shared:processAndroidMainManifest
+> Task :opusDecoder:processDebugManifest
+> Task :shared:copyAndroidMainComposeResourcesToAndroidAssets
+> Task :shared:packageAndroidMainResources
+> Task :shared:parseAndroidMainLocalResources
+> Task :shared:generateAndroidMainRFile
+> Task :androidApp:processDebugMainManifest
+> Task :androidApp:processDebugManifest
+> Task :androidApp:processDebugManifestForPackage
 > Task :opusDecoder:mapDebugSourceSetPaths
-> Task :opusDecoder:compileDebugLibraryResources
 > Task :shared:mapAndroidMainSourceSetPaths
 > Task :androidApp:preDebugUnitTestBuild UP-TO-DATE
 > Task :androidApp:javaPreCompileDebugUnitTest
@@ -80,28 +89,19 @@ drwxr-xr-x 26 runner runner 4096 Dec 23 08:55 ..
 > Task :opusDecoder:generateDebugAssets UP-TO-DATE
 > Task :opusDecoder:mergeDebugAssets
 > Task :shared:generateAndroidMainAssets UP-TO-DATE
-> Task :opusDecoder:compressDebugJavaRes
-> Task :shared:convertXmlValueResourcesForCommonMain
-> Task :androidApp:processDebugMainManifest
-> Task :shared:copyNonXmlValueResourcesForCommonMain
-> Task :shared:prepareComposeResourcesTaskForCommonMain
-> Task :androidApp:processDebugManifest
-> Task :shared:copyAndroidMainComposeResourcesToAndroidAssets
-> Task :shared:packageAndroidMainResources
-> Task :shared:parseAndroidMainLocalResources
-> Task :shared:generateAndroidMainRFile
-> Task :androidApp:mergeDebugUnitTestManifest
-> Task :androidApp:processDebugManifestForPackage
-> Task :opusDecoder:compileDebugJavaWithJavac
-> Task :opusDecoder:bundleLibCompileToJarDebug
 > Task :shared:mergeAndroidMainAssets
-> Task :opusDecoder:bundleLibRuntimeToJarDebug
-> Task :androidApp:processDebugUnitTestManifest
-> Task :androidApp:mergeDebugAssets
-> Task :androidApp:mergeDebugResources
-> Task :shared:compileAndroidMainLibraryResources
 > Task :shared:generateResourceAccessorsForCommonMain
 > Task :shared:generateActualResourceCollectorsForAndroidMain
+> Task :opusDecoder:compileDebugJavaWithJavac
+> Task :opusDecoder:bundleLibCompileToJarDebug
+> Task :opusDecoder:bundleLibRuntimeToJarDebug
+> Task :androidApp:mergeDebugAssets
+> Task :opusDecoder:compressDebugJavaRes
+> Task :androidApp:mergeDebugUnitTestManifest
+> Task :androidApp:processDebugUnitTestManifest
+> Task :androidApp:mergeDebugResources
+> Task :opusDecoder:compileDebugLibraryResources
+> Task :shared:compileAndroidMainLibraryResources
 > Task :androidApp:processDebugResources
 > Task :androidApp:packageDebugUnitTestForUnitTest
 > Task :shared:kspAndroidMain
@@ -155,10 +155,10 @@ Problem found: Kotlin compiler: DEPRECATION (id: DEPRECATION, in kotlin > compil
 
 [Incubating] Problems report is available at: file:///home/runner/work/metrolist/metrolist/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 14m 43s
+BUILD SUCCESSFUL in 11m 38s
 83 actionable tasks: 83 executed
 
 Publishing Build Scan to Develocity...
-https://gradle.com/s/4cs46yowr77yg
+https://gradle.com/s/7xpoc6gnvtt7c
 
 Configuration cache entry stored.
