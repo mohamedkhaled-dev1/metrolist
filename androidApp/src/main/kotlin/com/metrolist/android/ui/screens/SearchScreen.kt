@@ -72,6 +72,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.metrolist.android.ui.moka.MokaSearchScreen
 import com.metrolist.android.LocalMiniPlayerBottomInset
 import com.metrolist.android.LocalPlayerExpanded
 import com.metrolist.android.LocalPlaylistAdder
@@ -494,6 +495,18 @@ fun SearchScreen(
 
                                 else -> {}
                             }
+                        },
+                        mokaLanding = {
+                            MokaSearchScreen(
+                                genres = listOf("Pop", "Hip-Hop", "Classical", "Electronic", "Jazz", "Arabic", "Rock", "Focus"),
+                                recent = emptyList(),
+                                onGenreClick = { genre -> submitSearch(genre) },
+                                onRecentClick = { history -> submitSearch(history) },
+                                onSearchClick = {
+                                    focusRequester.requestFocus()
+                                    keyboardController?.show()
+                                },
+                            )
                         },
                         onAlbumPlay = { album ->
                             dismissKeyboardAndFocus()

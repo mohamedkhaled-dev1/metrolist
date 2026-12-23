@@ -258,6 +258,7 @@ fun SearchContent(
     onMixClick: (YTItem) -> Unit = {},
     itemContainer: @Composable (YTItem, @Composable () -> Unit) -> Unit = { _, content -> content() },
     onAlbumPlay: ((AlbumItem) -> Unit)? = null,
+    mokaLanding: (@Composable () -> Unit)? = null,
 ) {
     val query = uiState.query
     val isQuerySubmitted = uiState.isQuerySubmitted
@@ -292,7 +293,9 @@ fun SearchContent(
                     }
 
                     SearchPresentation.IDLE -> {
-                        SearchEmptyState(
+                        if (mokaLanding != null) {
+                            mokaLanding()
+                        } else SearchEmptyState(
                             recentSearchItems = if (Settings.shared.hideRecentSearches) emptyList() else uiState.recentSearchItems,
                             searchHistory = uiState.searchHistory,
                             isClearingSearchHistory = uiState.isClearingSearchHistory,

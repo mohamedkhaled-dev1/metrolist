@@ -127,6 +127,7 @@ fun SearchScreen(
     onShuffleClick: (YTItem) -> Unit = {},
     onMixClick: (YTItem) -> Unit = {},
     itemContainer: @Composable (YTItem, @Composable () -> Unit) -> Unit = { _, content -> content() },
+    mokaLanding: (@Composable () -> Unit)? = null,
     onMicrophoneClick: (() -> Unit)? = null,
     focusRequester: FocusRequester = remember { FocusRequester() },
     showSearchBar: Boolean = true,
@@ -193,6 +194,7 @@ fun SearchScreen(
                 }
 
                 SearchContent(
+                    mokaLanding = mokaLanding,
                     uiState = uiState,
                     text = text.contentText,
                     onItemClick = {
