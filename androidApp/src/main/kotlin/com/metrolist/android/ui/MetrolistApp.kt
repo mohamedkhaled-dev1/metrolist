@@ -2304,7 +2304,7 @@ private fun AppTitleWithUpdateWarning(
             }
         }
         Text(
-            text = "Onda",
+            text = "MOKA",
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             style = MaterialTheme.typography.titleLargeEmphasized,

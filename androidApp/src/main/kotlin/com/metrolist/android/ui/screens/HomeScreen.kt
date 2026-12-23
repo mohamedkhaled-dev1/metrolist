@@ -53,6 +53,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
@@ -345,75 +348,8 @@ fun HomeScreen(
                     }
 
                     else -> {
-                        item(key = "onda_greeting") {
-                            OndaGreeting()
-                        }
-                        item(key = "onda_hero") {
-                            val hero =
-                                uiState.quickPicks.firstOrNull()
-                                    ?: uiState.trending.firstOrNull()
-                                    ?: uiState.data
-                                        ?.asSequence()
-                                        ?.flatMap { it.items.asSequence() }
-                                        ?.filterIsInstance<SongItem>()
-                                        ?.firstOrNull()
-                            if (hero != null) {
-                                OndaHeroCard(
-                                    overline = "Featured release",
-                                    title = hero.title,
-                                    description =
-                                        listOfNotNull(
-                                            hero.artists.joinToString(", ") { it.name }.takeIf { it.isNotBlank() },
-                                            hero.year?.toString(),
-                                        ).joinToString(" \u00B7 ").ifBlank { "Featured release" },
-                                    thumbnail = hero.thumbnail,
-                                    onPlay = { playSong(hero, playerConnection, scope) },
-                                    onShuffle = { playerConnection?.startRadio(hero) },
-                                    onOpen = { onHomeItemClick(hero) },
-                                )
-                            }
-                        }
-                        val ondaContinue =
-                            (uiState.quickPicks.ifEmpty { uiState.trending }).ifEmpty {
-                                uiState.data
-                                    ?.asSequence()
-                                    ?.flatMap { it.items.asSequence() }
-                                    ?.filterIsInstance<SongItem>()
-                                    ?.toList()
-                                    .orEmpty()
-                            }.take(4)
-                        if (ondaContinue.isNotEmpty()) {
-                            item(key = "onda_continue") {
-                                Column(Modifier.fillMaxWidth()) {
-                                    OndaSectionHeader(
-                                        title = "Continue listening",
-                                        action = "History",
-                                        onAction = { onNavigateToLibrary(null) },
-                                    )
-                                    ondaContinue.forEach { song ->
-                                        OndaTrackRow(
-                                            title = song.title,
-                                            subtitle =
-                                                listOfNotNull(
-                                                    song.artists.firstOrNull()?.name,
-                                                    song.duration?.let { formatOndaDuration(it) },
-                                                ).joinToString(" \u00B7 "),
-                                            thumbnail = song.thumbnail,
-                                            playing = currentSong.value?.id == song.id,
-                                            onClick = { playSong(song, playerConnection, scope) },
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                        item {
-                            ChipShelf(
-                                options = uiState.chips,
-                                selectedOption = selectedChip,
-                                onSelectionChange = viewModel.shared::toggleChip,
-                                label = { it.title },
-                                modifier = Modifier.padding(top = 1.dp),
-                            )
+                        item(key = "moka_title") {
+                            MokaHomeTitle()
                         }
                         item(key = "wrapped_card") {
                             WrappedHomeCard(
@@ -457,46 +393,7 @@ fun HomeScreen(
             homeContent()
         }
 
-        if (!isTv) {
-            AnimatedVisibility(
-                visible = (LocalIsTv.current || showFloatingActions),
-                enter = fadeIn() + slideInVertically { it / 2 },
-                exit = fadeOut() + slideOutVertically { it / 2 },
-                modifier =
-                    Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(
-                            bottom = floatingActionsBottomInset.value,
-                        ),
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    SmallFloatingActionButton(
-                        onClick = onNavigateToRecognition,
-                        shape = RoundedCornerShape(8.dp),
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    ) {
-                        Icon(
-                            imageVector = MetrolistIcons.Outlined.AudioCapture,
-                            contentDescription = stringResource(Res.string.recognize_music),
-                        )
-                    }
-                    FloatingActionButton(
-                        onClick = ::shuffleHomeContent,
-                        shape = RoundedCornerShape(12.dp),
-                    ) {
-                        Icon(
-                            imageVector = MetrolistIcons.Rounded.Shuffle,
-                            contentDescription = stringResource(Res.string.shuffle),
-                        )
-                    }
-                }
-            }
-        }
+
     }
 
     HomeItemMenu(
@@ -549,4 +446,21 @@ private fun HomeSpeedDialSurpriseMenu(
             }
         }
     }
+}
+
+@Composable
+private fun MokaHomeTitle() {
+    // MOKA: the page names itself. No greeting, no featured card, no chip row.
+    Text(
+        text = "Home",
+        color = Color.White,
+        fontSize = 34.sp,
+        lineHeight = 40.sp,
+        fontWeight = FontWeight.Bold,
+        letterSpacing = (-1).sp,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 4.dp),
+    )
 }
