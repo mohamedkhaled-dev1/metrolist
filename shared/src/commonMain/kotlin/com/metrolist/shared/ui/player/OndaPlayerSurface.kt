@@ -13,6 +13,8 @@ package com.metrolist.shared.ui.player
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,8 +31,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -43,6 +43,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -106,8 +108,8 @@ fun OndaPlayerSurface(
 ) {
     val wash = rememberArtworkSeedColor(state.artworkUrl)
     val pageTint = mokaPageTint(wash)
-    var scrub by remember { mutableStateOf<Float?>(null) }
-    val shownProgress = (scrub ?: state.progress).coerceIn(0f, 1f)
+    var barWidth by remember { mutableStateOf(1f) }
+    val shownProgress = state.progress.coerceIn(0f, 1f)
 
     Box(modifier.fillMaxSize().background(Color.Black)) {
         if (state.artworkUrl != null) {
@@ -191,21 +193,39 @@ fun OndaPlayerSurface(
 
             Spacer(Modifier.height(14.dp))
 
-            Slider(
-                value = shownProgress,
-                onValueChange = { scrub = it },
-                onValueChangeFinished = {
-                    scrub?.let(onSeek)
-                    scrub = null
-                },
-                colors =
-                    SliderDefaults.colors(
-                        thumbColor = MokaInk,
-                        activeTrackColor = MokaInk,
-                        inactiveTrackColor = Color(0x3DFFFFFF),
-                    ),
-                modifier = Modifier.fillMaxWidth().height(26.dp),
-            )
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(26.dp)
+                        .onSizeChanged { barWidth = it.width.toFloat().coerceAtLeast(1f) }
+                        .pointerInput(Unit) {
+                            detectTapGestures { offset ->
+                                onSeek((offset.x / barWidth).coerceIn(0f, 1f))
+                            }
+                        }
+                        .pointerInput(Unit) {
+                            detectHorizontalDragGestures { change, _ ->
+                                onSeek((change.position.x / barWidth).coerceIn(0f, 1f))
+                            }
+                        },
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(4.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(Color(0x3DFFFFFF)),
+                )
+                Box(
+                    Modifier
+                        .fillMaxWidth(shownProgress)
+                        .height(4.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(MokaInk),
+                )
+            }
 
             Row(Modifier.fillMaxWidth()) {
                 Text(state.positionText, color = MokaFaint, fontSize = 12.sp, fontWeight = FontWeight.Medium)
