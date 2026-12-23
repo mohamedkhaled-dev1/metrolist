@@ -51,6 +51,25 @@ fun SongItem.toContentHints(wantVideo: Boolean? = null): ContentHints {
     ).withStreamCapabilities(allowProgressive = playbackPlaysProgressiveAudio)
 }
 
+/**
+ * The DevTools override id that forces the web music client, or null when this innerTube build has no
+ * web music client, so the automatic chain is left exactly as it was.
+ */
+val webRemixOverrideId: String? =
+    PlaybackClientCatalog.devtoolsOverrideOptions
+        .firstOrNull { it.id == "WEB_REMIX" }
+        ?.id
+
+/**
+ * The same hints with the web player's client forced first, or null when the caller should keep the
+ * automatic chain: either a client is already chosen explicitly, or there is no web music client here.
+ */
+fun ContentHints.withWebRemixFirst(): ContentHints? {
+    if (playbackClientOverrideId != null) return null
+    val id = webRemixOverrideId ?: return null
+    return copy(playbackClientOverrideId = id)
+}
+
 /** Whether this platform's player can play audio from a muxed progressive file. */
 internal expect val playbackPlaysProgressiveAudio: Boolean
 
