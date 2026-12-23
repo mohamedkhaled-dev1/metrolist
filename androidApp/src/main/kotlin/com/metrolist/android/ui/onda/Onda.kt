@@ -47,13 +47,14 @@ import java.util.Calendar
 const val OndaLayoutMarker = "metrolist-onda-layout-v4"
 
 object Onda {
-    val Background = Color(0xFF0B0B0C)
-    val Card = Color(0xFF121215)
-    val Raised = Color(0xFF18181C)
-    val Border = Color(0xFF232325)
-    val Accent = Color(0xFFF56B3B)
+    // MOKA: black chrome, white ink, no colour of its own anywhere in the chrome.
+    val Background = Color(0xFF000000)
+    val Card = Color(0xFF0C0C0D)
+    val Raised = Color(0xFF141416)
+    val Border = Color(0xFF1E1E20)
+    val Accent = Color(0xFFFFFFFF)
     val Text = Color(0xFFFFFFFF)
-    val Muted = Color(0xFFA0A0A6)
+    val Muted = Color(0xFF8E8E93)
 
     val PagePadding = 20.dp
     val CardRadius = 18.dp
