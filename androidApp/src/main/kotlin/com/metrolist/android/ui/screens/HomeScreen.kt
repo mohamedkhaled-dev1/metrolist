@@ -82,6 +82,7 @@ import androidx.compose.foundation.verticalScroll
 import com.metrolist.android.ui.moka.MokaHomeScreen
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.PlaylistItem
+import com.metrolist.shared.ui.screens.HomeShelfHeaderAction
 import com.metrolist.shared.ui.screens.HomeShelfStyle
 import com.metrolist.android.ui.moka.MokaShelf
 import com.metrolist.android.ui.moka.MokaShelfItem
@@ -385,21 +386,46 @@ fun HomeScreen(
                             .verticalScroll(mokaScrollState)
                             .padding(top = topPadding, bottom = miniPlayerInset + 16.dp),
                 ) {
+                    var lastLoadMoreAt by remember { mutableStateOf(0) }
+                    LaunchedEffect(mokaScrollState.value) {
+                        if (mokaScrollState.maxValue > 0 &&
+                            mokaScrollState.value >= mokaScrollState.maxValue - 1200 &&
+                            mokaScrollState.value > lastLoadMoreAt + 400
+                        ) {
+                            lastLoadMoreAt = mokaScrollState.value
+                            viewModel.shared.loadMoreSections()
+                        }
+                    }
                     MokaHomeScreen(
-                        shelves = mokaShelves.mapNotNull { it.toMokaShelf() },
+                        shelves = mokaShelves.mapNotNull { it.toMokaShelf(currentSong.value?.id, isPlaying.value) },
                         onItemClick = { id ->
                             itemsById[id]?.let { item ->
                                 if (isHomeItemEnabled(item)) onHomeItemClick(item)
                             }
                         },
                         onItemLongClick = { id -> itemsById[id]?.let { selectedMenuItem = it } },
-                        onSeeAll = { key -> mokaShelves.firstOrNull { it.key == key }?.let(onNavigateToHomeSection) },
+                        onSeeAll = { key ->
+                            val shelf = mokaShelves.firstOrNull { it.key == key }
+                            if (shelf != null) {
+                                when (shelf.headerAction) {
+                                    HomeShelfHeaderAction.SHUFFLE -> {
+                                        val songs = shelf.items.filterIsInstance<SongItem>()
+                                        if (songs.isNotEmpty()) playerConnection?.shuffleQueue(songs, queueTitle = shelf.title)
+                                    }
+                                    HomeShelfHeaderAction.PLAY_ALL -> {
+                                        val songs = shelf.items.filterIsInstance<SongItem>()
+                                        if (songs.isNotEmpty()) playerConnection?.playQueue(songs, queueTitle = shelf.title)
+                                    }
+                                    else -> onNavigateToHomeSection(shelf)
+                                }
+                            }
+                        },
                     )
                 }
             }
         }
         )
-    }
+        }
 
     Box(
         modifier = Modifier.fillMaxSize().nestedScroll(fabNestedScrollConnection),
@@ -486,7 +512,10 @@ private fun HomeSpeedDialSurpriseMenu(
     }
 }
 
-private fun HomeShelf.toMokaShelf(): MokaShelf? {
+private fun HomeShelf.toMokaShelf(
+    currentSongId: String?,
+    isPlaying: Boolean,
+): MokaShelf? {
     val usable = items.filter { it.thumbnail != null }
     if (usable.isEmpty()) return null
     val shelfStyle =
@@ -496,8 +525,15 @@ private fun HomeShelf.toMokaShelf(): MokaShelf? {
             else -> MokaShelfStyle.COVERS
         }
     return MokaShelf(
+        key = key,
         title = headerTitle ?: title,
         style = shelfStyle,
+        actionLabel =
+            when (headerAction) {
+                HomeShelfHeaderAction.SHUFFLE -> "Shuffle"
+                HomeShelfHeaderAction.PLAY_ALL -> "Play all"
+                else -> "See All"
+            },
         items =
             usable.take(12).map { item ->
                 MokaShelfItem(
@@ -511,6 +547,7 @@ private fun HomeShelf.toMokaShelf(): MokaShelf? {
                             else -> ""
                         },
                     artwork = item.thumbnail,
+                    isPlaying = isPlaying && item.id == currentSongId,
                 )
             },
     )
