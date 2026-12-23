@@ -27,6 +27,9 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.painter.Painter
+import coil3.compose.rememberAsyncImagePainter
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -58,13 +61,29 @@ fun AlbumHeader(
     mediumArtworkSize: Dp = 176.dp,
     actions: @Composable (() -> Unit)? = null,
     titleModifier: Modifier = Modifier,
+    artworkPainter: Painter? = null,
 ) {
+    // The page takes its colour from the artwork, so the header needs the artwork as an image it can
+    // sample. A caller that already holds a painter passes it in; otherwise the header loads one.
+    val pageArtwork = artworkPainter ?: rememberAsyncImagePainter(model = album.thumbnail)
     CollectionHeader(
         isWide = isWide,
         isMedium = isMedium,
         modifier = modifier,
         mediumArtworkSize = mediumArtworkSize,
-        artwork = { artworkModifier, cornerRadius -> AlbumHeaderArtwork(album, artworkModifier, cornerRadius) },
+        washColor = rememberArtworkTint(pageArtwork),
+        artwork = { artworkModifier, cornerRadius ->
+            if (artworkPainter != null) {
+                Image(
+                    painter = artworkPainter,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = artworkModifier.clip(RoundedCornerShape(cornerRadius)),
+                )
+            } else {
+                AlbumHeaderArtwork(album, artworkModifier, cornerRadius)
+            }
+        },
         actions = actions,
     ) {
         // MOKA: a small kicker, then the title, the artist and the meta line, all centred on the
@@ -125,7 +144,6 @@ fun AlbumHeader(
         }
     }
 }
-
 @Composable
 private fun AlbumHeaderArtwork(
     album: AlbumItem,
