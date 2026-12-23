@@ -101,27 +101,41 @@ internal fun CollectionHeader(
                 Column(Modifier.weight(1f)) { content() }
             }
         } else {
-            Box(Modifier.fillMaxWidth().aspectRatio(if (isWide) 1f else 1.04f)) {
+            // MOKA: the artwork is the page. The title, the artist line, the meta line and the
+            // controls sit on the artwork itself, centred, and the artwork fades into the page
+            // colour underneath them instead of stopping at a hard edge.
+            Box(Modifier.fillMaxWidth().aspectRatio(1.04f)) {
                 artwork(Modifier.fillMaxSize(), 0.dp)
                 Box(
                     Modifier
                         .fillMaxSize()
                         .background(
                             Brush.verticalGradient(
-                                0.00f to Color.Transparent,
-                                0.42f to Color.Transparent,
-                                0.70f to tint.copy(alpha = 0.72f),
+                                0.00f to Color.Black.copy(alpha = 0.34f),
+                                0.24f to Color.Transparent,
+                                0.50f to tint.copy(alpha = 0.42f),
+                                0.76f to tint.copy(alpha = 0.88f),
                                 1.00f to tint,
                             ),
                         ),
                 )
+                Column(
+                    modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    content()
+                    actions?.let {
+                        Spacer(Modifier.height(18.dp))
+                        it()
+                    }
+                }
             }
-            Spacer(Modifier.height(14.dp))
-            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) { content() }
         }
-        actions?.let {
-            Spacer(Modifier.height(14.dp))
-            it()
+        if (isWide || isMedium) {
+            actions?.let {
+                Spacer(Modifier.height(14.dp))
+                it()
+            }
         }
     }
 }
