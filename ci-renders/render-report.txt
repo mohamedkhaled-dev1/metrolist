@@ -1,14 +1,14 @@
 == collected files ==
 total 408
-drwxr-xr-x  2 runner runner   4096 Dec 23 12:39 .
-drwxr-xr-x 26 runner runner   4096 Dec 23 12:51 ..
--rw-r--r--  1 runner runner 138870 Dec 23 12:39 home.png
--rw-r--r--  1 runner runner  81284 Dec 23 12:39 library.png
--rw-r--r--  1 runner runner   4820 Dec 23 12:51 logo.png
--rw-r--r--  1 runner runner 137208 Dec 23 12:39 moka-home.png
--rw-r--r--  1 runner runner  30727 Dec 23 12:39 player.png
--rw-r--r--  1 runner runner     22 Dec 23 12:51 render-report.txt
--rw-r--r--  1 runner runner   1003 Dec 23 12:51 tv_banner.png
+drwxr-xr-x  2 runner runner   4096 Dec 23 12:56 .
+drwxr-xr-x 26 runner runner   4096 Dec 23 13:06 ..
+-rw-r--r--  1 runner runner 138870 Dec 23 12:56 home.png
+-rw-r--r--  1 runner runner  81284 Dec 23 12:56 library.png
+-rw-r--r--  1 runner runner   4820 Dec 23 13:06 logo.png
+-rw-r--r--  1 runner runner 137208 Dec 23 12:56 moka-home.png
+-rw-r--r--  1 runner runner  30727 Dec 23 12:56 player.png
+-rw-r--r--  1 runner runner     22 Dec 23 13:06 render-report.txt
+-rw-r--r--  1 runner runner   1003 Dec 23 13:06 tv_banner.png
 == png search ==
 == every png ==
 ./shared/build/generated/composeResourceAliases/drawable/logo.png
@@ -36,31 +36,31 @@ To honour the JVM settings for this build a single-use Daemon process will be fo
 Daemon will be stopped at the end of the build 
 Calculating task graph as no cached configuration is available for tasks: :androidApp:testDebugUnitTest --tests *OndaRenderTest*
 > Task :listenTogetherProto:protobufDummy UP-TO-DATE
-> Task :opusDecoder:preBuild UP-TO-DATE
-> Task :opusDecoder:preDebugBuild UP-TO-DATE
 > Task :androidApp:preBuild UP-TO-DATE
+> Task :opusDecoder:preBuild UP-TO-DATE
 > Task :androidApp:preDebugBuild UP-TO-DATE
-> Task :listenTogetherProto:extractProto
 > Task :androidApp:generateDebugBuildConfig
+> Task :listenTogetherProto:extractProto
 > Task :listenTogetherProto:processProtoResources
+> Task :listenTogetherProto:processResources
+> Task :opusDecoder:preDebugBuild UP-TO-DATE
 > Task :listenTogetherProto:extractIncludeProto
 > Task :androidApp:generateDebugResources
-> Task :opusDecoder:processDebugNavigationResources
 > Task :shared:androidPreBuild UP-TO-DATE
 > Task :shared:preAndroidMainBuild UP-TO-DATE
-> Task :listenTogetherProto:processResources
+> Task :opusDecoder:processDebugNavigationResources
 > Task :opusDecoder:generateDebugResources
+> Task :shared:generateAndroidMainEmptyResourceFiles
 > Task :listenTogetherProto:generateProto
 > Task :opusDecoder:packageDebugResources
-> Task :shared:generateAndroidMainEmptyResourceFiles
 
 > Task :androidApp:generateAndroidStrings
 Generated Android catalog: 181 keys in 61 resource directories
 
-> Task :opusDecoder:parseDebugLocalResources
 > Task :androidApp:packageDebugResources
-> Task :opusDecoder:generateDebugRFile
-> Task :opusDecoder:compileDebugKotlin NO-SOURCE
+> Task :listenTogetherProto:compileJava
+> Task :listenTogetherProto:classes
+> Task :listenTogetherProto:jar
 > Task :shared:kmpPartiallyResolvedDependenciesChecker
 > Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :shared:convertXmlValueResourcesForAndroidMain NO-SOURCE
@@ -71,30 +71,30 @@ Generated Android catalog: 181 keys in 61 resource directories
 > Task :shared:convertXmlValueResourcesForCommonMain
 > Task :shared:copyNonXmlValueResourcesForCommonMain
 > Task :shared:prepareComposeResourcesTaskForCommonMain
-> Task :listenTogetherProto:compileJava
-> Task :listenTogetherProto:classes
-> Task :listenTogetherProto:jar
+> Task :androidApp:processDebugNavigationResources
+> Task :opusDecoder:javaPreCompileDebug
 > Task :shared:convertXmlValueResourcesForJvmSharedMain NO-SOURCE
 > Task :shared:copyNonXmlValueResourcesForJvmSharedMain NO-SOURCE
 > Task :shared:prepareComposeResourcesTaskForJvmSharedMain NO-SOURCE
 > Task :shared:generateResourceAccessorsForJvmSharedMain NO-SOURCE
+> Task :opusDecoder:parseDebugLocalResources
+> Task :androidApp:parseDebugLocalResources
 > Task :shared:copyAndroidMainComposeResourcesToAndroidAssets
+> Task :opusDecoder:generateDebugRFile
 > Task :shared:packageAndroidMainResources
-> Task :opusDecoder:javaPreCompileDebug
-> Task :androidApp:processDebugNavigationResources
-> Task :shared:parseAndroidMainLocalResources
-> Task :shared:generateAndroidMainRFile
+> Task :opusDecoder:compileDebugKotlin NO-SOURCE
+> Task :androidApp:generateDebugRFile
 > Task :shared:generateBuildConfig
+> Task :shared:parseAndroidMainLocalResources
 > Task :shared:generateComposeResClass
 > Task :shared:generateExpectResourceCollectorsForCommonMain
 > Task :androidApp:javaPreCompileDebug
-> Task :androidApp:parseDebugLocalResources
-> Task :opusDecoder:writeDebugAarMetadata
+> Task :shared:generateAndroidMainRFile
 > Task :shared:writeAndroidMainAarMetadata
-> Task :androidApp:generateDebugRFile
+> Task :opusDecoder:writeDebugAarMetadata
 > Task :androidApp:mapDebugSourceSetPaths
-> Task :androidApp:checkDebugAarMetadata
 > Task :androidApp:compileDebugNavigationResources
+> Task :androidApp:checkDebugAarMetadata
 > Task :androidApp:createDebugCompatibleScreenManifests
 > Task :androidApp:extractDeepLinksDebug
 > Task :opusDecoder:extractDeepLinksDebug
@@ -102,28 +102,28 @@ Generated Android catalog: 181 keys in 61 resource directories
 > Task :shared:processAndroidMainManifest
 > Task :androidApp:processDebugMainManifest
 > Task :androidApp:processDebugManifest
+> Task :shared:generateResourceAccessorsForCommonMain
+> Task :shared:generateActualResourceCollectorsForAndroidMain
 > Task :androidApp:processDebugManifestForPackage
 > Task :opusDecoder:mapDebugSourceSetPaths
 > Task :shared:mapAndroidMainSourceSetPaths
 > Task :androidApp:preDebugUnitTestBuild UP-TO-DATE
+> Task :opusDecoder:compileDebugJavaWithJavac
+> Task :opusDecoder:bundleLibCompileToJarDebug
 > Task :androidApp:javaPreCompileDebugUnitTest
 > Task :androidApp:generateDebugAssets UP-TO-DATE
 > Task :opusDecoder:generateDebugAssets UP-TO-DATE
 > Task :opusDecoder:mergeDebugAssets
 > Task :shared:generateAndroidMainAssets UP-TO-DATE
-> Task :shared:mergeAndroidMainAssets
-> Task :shared:generateResourceAccessorsForCommonMain
-> Task :shared:generateActualResourceCollectorsForAndroidMain
-> Task :androidApp:mergeDebugAssets
-> Task :opusDecoder:compileDebugJavaWithJavac
-> Task :opusDecoder:bundleLibCompileToJarDebug
 > Task :opusDecoder:bundleLibRuntimeToJarDebug
-> Task :opusDecoder:compressDebugJavaRes
+> Task :shared:mergeAndroidMainAssets
 > Task :androidApp:mergeDebugUnitTestManifest
-> Task :androidApp:processDebugUnitTestManifest
 > Task :androidApp:mergeDebugResources
+> Task :androidApp:processDebugUnitTestManifest
+> Task :opusDecoder:compressDebugJavaRes
 > Task :opusDecoder:compileDebugLibraryResources
 > Task :shared:compileAndroidMainLibraryResources
+> Task :androidApp:mergeDebugAssets
 > Task :androidApp:processDebugResources
 > Task :androidApp:packageDebugUnitTestForUnitTest
 > Task :shared:kspAndroidMain
@@ -177,13 +177,13 @@ Execution failed for task ':androidApp:compileDebugKotlin' (registered by plugin
 > Run with --info or --debug option to get more log output.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 11m 47s
+BUILD FAILED in 10m 14s
 72 actionable tasks: 72 executed
 
 Publishing Build Scan to Develocity...
-https://gradle.com/s/c3wb75uq3su6c
+https://gradle.com/s/5bef2qx4n2ifw
 
 Configuration cache entry stored.
 == test failures ==
 141:> Task :androidApp:compileDebugKotlin FAILED
-160:BUILD FAILED in 11m 47s
+160:BUILD FAILED in 10m 14s
