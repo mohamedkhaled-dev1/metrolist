@@ -16,41 +16,18 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Verify the b47 asset the user downloaded
-        if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner 2>/dev/null | sort | tail -1)
-          AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt 2>/dev/null | sort | tail -1)
-          mkdir -p /tmp/b47
-          gh release download debug-latest --pattern "metrolist-debug-b47.apk" --dir /tmp/b47 --clobber || true
-          PUB="/tmp/b47/metrolist-debug-b47.apk"
-          {
-            echo "== asset =="
-            ls -l "$PUB" || true
-            sha256sum "$PUB" || true
-            echo "== file =="
-            file "$PUB" || true
-            echo "== unzip -t =="
-            unzip -t "$PUB" | tail -6 || true
-            echo "== entries =="
-            unzip -l "$PUB" | tail -4 || true
-            echo "== apksigner =="
-            echo "apksigner: $APKSIGNER"
-            "$APKSIGNER" verify --verbose --print-certs "$PUB" || true
-            echo "== aapt badging =="
-            echo "aapt: $AAPT"
-            "$AAPT" dump badging "$PUB" | head -10 || true
-            echo "== keystore in this repo =="
-            base64 -d .github/debug-keystore.b64 > /tmp/ks-check.jks || true
-            keytool -list -v -keystore /tmp/ks-check.jks -storepass android | grep -E "Owner|SHA256:" || true
-          } > ci-b47-verification.txt 2>&1 || true
-          git config user.name "metrolist-ci"
-          git config user.email "ci@users.noreply.github.com"
-          git add -f ci-b47-verification.txt
-          git commit -m "ci: verification of the published b47 asset" || true
-          git push || true
+      # Gradle's home is thrown away with the runner, so without this every run re-downloads
+      # every dependency and starts with an empty local build cache. Persisting both is what
+      # makes --build-cache actually save time between runs.
+      - name: Cache Gradle home
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle', '**/*.gradle.kts', '**/gradle-wrapper.properties', 'gradle/libs.versions.toml', 'gradle.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
 
       - name: Set up JDK 25 (Temurin)
         uses: actions/setup-java@v4
@@ -74,20 +51,6 @@ jobs:
       # so the change is applied here from a script that lives in the repo.
       - name: Apply the Onda chrome patch
         run: python3 .github/restyle/apply.py
-
-      # One-off repair: commit 4082677 wrote a truncated ArtistScreen.kt. Put the complete
-      # file back from its parent commit before anything is compiled.
-      - name: Restore ArtistScreen.kt from the previous commit
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          PATH_TO_FILE=shared/src/commonMain/kotlin/com/metrolist/shared/ui/screens/ArtistScreen.kt
-          PARENT=$(gh api "repos/${GITHUB_REPOSITORY}/commits/4082677" --jq '.parents[0].sha')
-          echo "parent commit: $PARENT"
-          gh api "repos/${GITHUB_REPOSITORY}/contents/${PATH_TO_FILE}?ref=${PARENT}" --jq '.content' | base64 -d > "$PATH_TO_FILE"
-          wc -c "$PATH_TO_FILE"
-          grep -c "ArtistActionSize" "$PATH_TO_FILE"
 
       - name: Build debug-signed APK
         env:
