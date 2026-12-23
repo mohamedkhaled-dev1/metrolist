@@ -1,47 +1,33 @@
 == collected files ==
-total 12
-drwxr-xr-x  2 runner runner 4096 Dec 23 09:06 .
-drwxr-xr-x 26 runner runner 4096 Dec 23 09:18 ..
--rw-r--r--  1 runner runner   22 Dec 23 09:18 render-report.txt
+total 380
+drwxr-xr-x  2 runner runner   4096 Dec 23 09:36 .
+drwxr-xr-x 26 runner runner   4096 Dec 23 09:36 ..
+-rw-r--r--  1 runner runner 138870 Dec 23 09:36 home.png
+-rw-r--r--  1 runner runner  81284 Dec 23 09:36 library.png
+-rw-r--r--  1 runner runner   4820 Dec 23 09:36 logo.png
+-rw-r--r--  1 runner runner  85084 Dec 23 09:36 moka-home.png
+-rw-r--r--  1 runner runner  55215 Dec 23 09:36 player.png
+-rw-r--r--  1 runner runner     22 Dec 23 09:36 render-report.txt
+-rw-r--r--  1 runner runner   1003 Dec 23 09:36 tv_banner.png
 == png search ==
+./androidApp/build/onda-renders/library.png
+./androidApp/build/onda-renders/moka-home.png
+./androidApp/build/onda-renders/home.png
+./androidApp/build/onda-renders/player.png
 == every png ==
-./iosApp/Assets.xcassets/LEAP_DARK.appiconset/AppIcon.png
-./iosApp/Assets.xcassets/PRIDE_SPECTRUM.appiconset/AppIcon.png
-./iosApp/Assets.xcassets/TRAIN_WHITE.appiconset/AppIcon.png
-./iosApp/Assets.xcassets/TRAIN_BLACK.appiconset/AppIcon.png
-./iosApp/Assets.xcassets/GRADIENT.appiconset/AppIcon.png
-./iosApp/Assets.xcassets/AURUM_LIGHT.appiconset/AppIcon.png
-./iosApp/Assets.xcassets/AppIcon.appiconset/AppIcon.png
-./iosApp/Assets.xcassets/METROMALLOW.appiconset/AppIcon.png
-./iosApp/Assets.xcassets/AURUM_DARK.appiconset/AppIcon.png
-./iosApp/Assets.xcassets/ZENITH_BLACK.appiconset/AppIcon.png
-./iosApp/Assets.xcassets/PRIDE_SPECIAL.appiconset/AppIcon.png
-./iosApp/Assets.xcassets/GRADIENT_LIGHT.appiconset/AppIcon.png
-./iosApp/Assets.xcassets/HAZE_DARK.appiconset/AppIcon.png
-./iosApp/Assets.xcassets/LAVENDER_LEAP.appiconset/AppIcon.png
-./iosApp/Assets.xcassets/STATIC.appiconset/AppIcon.png
-./iosApp/Assets.xcassets/ZENITH_WHITE.appiconset/AppIcon.png
-./iosApp/Assets.xcassets/ARCTIC_HAZE.appiconset/AppIcon.png
 ./shared/build/generated/composeResourceAliases/drawable/logo.png
 ./shared/build/generated/assets/copyAndroidMainComposeResourcesToAndroidAssets/composeResources/com.metrolist.shared.generated.resources/drawable/logo.png
 ./shared/build/generated/compose/resourceGenerator/preparedResources/commonMain/composeResources/drawable/logo.png
 ./shared/build/intermediates/assets/androidMain/mergeAndroidMainAssets/composeResources/com.metrolist.shared.generated.resources/drawable/logo.png
-./shared/src/commonMain/composeResources/drawable/logo.png
-./flatpak/com.metrolist.desktop.png
-./desktopApp/src/desktopMain/resources/logo.png
-./desktopApp/src/desktopMain/resources/logo_dark.png
-./assets/ic_launcher-playstore.png
-./assets/XMR.png
-./fastlane/metadata/android/en-US/images/phoneScreenshots/4.png
-./fastlane/metadata/android/en-US/images/phoneScreenshots/2.png
-./fastlane/metadata/android/en-US/images/phoneScreenshots/3.png
-./fastlane/metadata/android/en-US/images/phoneScreenshots/1.png
-./fastlane/metadata/android/en-US/images/icon.png
+./androidApp/build/onda-renders/library.png
+./androidApp/build/onda-renders/moka-home.png
+./androidApp/build/onda-renders/home.png
+./androidApp/build/onda-renders/player.png
 ./androidApp/build/intermediates/packaged_res/debug/packageDebugResources/mipmap-xhdpi-v4/tv_banner.png
 ./androidApp/build/intermediates/java_res/debugUnitTest/extractDebugUnitTestJavaRes/out/composeResources/com.metrolist.shared.generated.resources/drawable/logo.png
 ./androidApp/build/intermediates/assets/debug/mergeDebugAssets/composeResources/com.metrolist.shared.generated.resources/drawable/logo.png
-./androidApp/src/main/res/mipmap-xhdpi/tv_banner.png
 == test log tail ==
+> Task :shared:convertXmlValueResourcesForAndroidMain NO-SOURCE
 > Task :shared:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
 > Task :shared:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
 > Task :shared:generateResourceAccessorsForAndroidMain NO-SOURCE
@@ -53,27 +39,31 @@ drwxr-xr-x 26 runner runner 4096 Dec 23 09:18 ..
 > Task :shared:prepareComposeResourcesTaskForJvmSharedMain NO-SOURCE
 > Task :shared:generateResourceAccessorsForJvmSharedMain NO-SOURCE
 > Task :shared:generateBuildConfig
-> Task :opusDecoder:parseDebugLocalResources
+> Task :opusDecoder:generateDebugRFile
+> Task :opusDecoder:compileDebugKotlin NO-SOURCE
 > Task :shared:generateComposeResClass
 > Task :androidApp:parseDebugLocalResources
 > Task :shared:generateExpectResourceCollectorsForCommonMain
 > Task :androidApp:javaPreCompileDebug
-> Task :opusDecoder:generateDebugRFile
 > Task :androidApp:generateDebugRFile
 > Task :opusDecoder:writeDebugAarMetadata
-> Task :opusDecoder:compileDebugKotlin NO-SOURCE
 > Task :shared:writeAndroidMainAarMetadata
 > Task :androidApp:mapDebugSourceSetPaths
 > Task :androidApp:compileDebugNavigationResources
-> Task :androidApp:checkDebugAarMetadata
-> Task :shared:convertXmlValueResourcesForCommonMain
-> Task :androidApp:extractDeepLinksDebug
 > Task :androidApp:createDebugCompatibleScreenManifests
+> Task :androidApp:extractDeepLinksDebug
 > Task :opusDecoder:extractDeepLinksDebug
-> Task :shared:copyNonXmlValueResourcesForCommonMain
-> Task :shared:prepareComposeResourcesTaskForCommonMain
+> Task :androidApp:checkDebugAarMetadata
 > Task :shared:processAndroidMainManifest
 > Task :opusDecoder:processDebugManifest
+> Task :opusDecoder:mapDebugSourceSetPaths
+> Task :opusDecoder:compileDebugLibraryResources
+> Task :shared:mapAndroidMainSourceSetPaths
+> Task :androidApp:preDebugUnitTestBuild UP-TO-DATE
+> Task :shared:convertXmlValueResourcesForCommonMain
+> Task :shared:copyNonXmlValueResourcesForCommonMain
+> Task :shared:prepareComposeResourcesTaskForCommonMain
+> Task :androidApp:javaPreCompileDebugUnitTest
 > Task :shared:copyAndroidMainComposeResourcesToAndroidAssets
 > Task :shared:packageAndroidMainResources
 > Task :shared:parseAndroidMainLocalResources
@@ -81,26 +71,21 @@ drwxr-xr-x 26 runner runner 4096 Dec 23 09:18 ..
 > Task :androidApp:processDebugMainManifest
 > Task :androidApp:processDebugManifest
 > Task :androidApp:processDebugManifestForPackage
-> Task :opusDecoder:mapDebugSourceSetPaths
-> Task :shared:mapAndroidMainSourceSetPaths
-> Task :androidApp:preDebugUnitTestBuild UP-TO-DATE
-> Task :androidApp:javaPreCompileDebugUnitTest
 > Task :androidApp:generateDebugAssets UP-TO-DATE
 > Task :opusDecoder:generateDebugAssets UP-TO-DATE
 > Task :opusDecoder:mergeDebugAssets
 > Task :shared:generateAndroidMainAssets UP-TO-DATE
 > Task :shared:mergeAndroidMainAssets
-> Task :shared:generateResourceAccessorsForCommonMain
-> Task :shared:generateActualResourceCollectorsForAndroidMain
 > Task :opusDecoder:compileDebugJavaWithJavac
 > Task :opusDecoder:bundleLibCompileToJarDebug
 > Task :opusDecoder:bundleLibRuntimeToJarDebug
 > Task :androidApp:mergeDebugAssets
 > Task :opusDecoder:compressDebugJavaRes
+> Task :shared:generateResourceAccessorsForCommonMain
+> Task :shared:generateActualResourceCollectorsForAndroidMain
 > Task :androidApp:mergeDebugUnitTestManifest
 > Task :androidApp:processDebugUnitTestManifest
 > Task :androidApp:mergeDebugResources
-> Task :opusDecoder:compileDebugLibraryResources
 > Task :shared:compileAndroidMainLibraryResources
 > Task :androidApp:processDebugResources
 > Task :androidApp:packageDebugUnitTestForUnitTest
@@ -132,8 +117,8 @@ Problem found: Kotlin compiler: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS (id: TYP
     Location: /home/runner/work/metrolist/metrolist/shared/src/jvmSharedMain/kotlin/com/metrolist/shared/cast/JvmGoogleCastSession.kt:10
 
 > Task :shared:compressAndroidMainJavaRes
-> Task :shared:bundleAndroidMainClassesToRuntimeJar
 > Task :shared:bundleAndroidMainClassesToCompileJar
+> Task :shared:bundleAndroidMainClassesToRuntimeJar
 > Task :androidApp:compileDebugKotlin
 > Task :androidApp:compressDebugJavaRes
 > Task :androidApp:compileDebugJavaWithJavac
@@ -155,10 +140,10 @@ Problem found: Kotlin compiler: DEPRECATION (id: DEPRECATION, in kotlin > compil
 
 [Incubating] Problems report is available at: file:///home/runner/work/metrolist/metrolist/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 11m 38s
+BUILD SUCCESSFUL in 12m 40s
 83 actionable tasks: 83 executed
 
 Publishing Build Scan to Develocity...
-https://gradle.com/s/7xpoc6gnvtt7c
+https://gradle.com/s/xepq7zpdvk2cs
 
 Configuration cache entry stored.
