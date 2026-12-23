@@ -1,25 +1,43 @@
 == collected files ==
-total 788
-drwxr-xr-x  2 runner runner   4096 Dec 23 17:00 .
-drwxr-xr-x 26 runner runner   4096 Dec 23 17:09 ..
--rw-r--r--  1 runner runner 106312 Dec 23 17:00 album.png
--rw-r--r--  1 runner runner  98100 Dec 23 17:00 artist.png
--rw-r--r--  1 runner runner  96153 Dec 23 17:00 downloads.png
--rw-r--r--  1 runner runner 138870 Dec 23 17:00 home.png
--rw-r--r--  1 runner runner 106723 Dec 23 17:00 library.png
--rw-r--r--  1 runner runner   4820 Dec 23 17:09 logo.png
--rw-r--r--  1 runner runner 137208 Dec 23 17:00 moka-home.png
--rw-r--r--  1 runner runner  30727 Dec 23 17:00 player.png
--rw-r--r--  1 runner runner     22 Dec 23 17:09 render-report.txt
--rw-r--r--  1 runner runner  54244 Dec 23 17:00 search.png
--rw-r--r--  1 runner runner   1003 Dec 23 17:09 tv_banner.png
+total 816
+drwxr-xr-x  2 runner runner   4096 Dec 23 17:32 .
+drwxr-xr-x 26 runner runner   4096 Dec 23 17:32 ..
+-rw-r--r--  1 runner runner  26466 Dec 23 17:32 album-header.png
+-rw-r--r--  1 runner runner 106312 Dec 23 17:32 album.png
+-rw-r--r--  1 runner runner  98100 Dec 23 17:32 artist.png
+-rw-r--r--  1 runner runner  96153 Dec 23 17:32 downloads.png
+-rw-r--r--  1 runner runner 138870 Dec 23 17:21 home.png
+-rw-r--r--  1 runner runner 106723 Dec 23 17:32 library.png
+-rw-r--r--  1 runner runner   4820 Dec 23 17:32 logo.png
+-rw-r--r--  1 runner runner 137208 Dec 23 17:32 moka-home.png
+-rw-r--r--  1 runner runner  30727 Dec 23 17:32 player.png
+-rw-r--r--  1 runner runner     22 Dec 23 17:32 render-report.txt
+-rw-r--r--  1 runner runner  54244 Dec 23 17:32 search.png
+-rw-r--r--  1 runner runner   1003 Dec 23 17:32 tv_banner.png
 == png search ==
+./androidApp/build/onda-renders/album.png
+./androidApp/build/onda-renders/album-header.png
+./androidApp/build/onda-renders/library.png
+./androidApp/build/onda-renders/moka-home.png
+./androidApp/build/onda-renders/search.png
+./androidApp/build/onda-renders/player.png
+./androidApp/build/onda-renders/downloads.png
+./androidApp/build/onda-renders/artist.png
 == every png ==
 ./shared/build/generated/composeResourceAliases/drawable/logo.png
 ./shared/build/generated/assets/copyAndroidMainComposeResourcesToAndroidAssets/composeResources/com.metrolist.shared.generated.resources/drawable/logo.png
 ./shared/build/generated/compose/resourceGenerator/preparedResources/commonMain/composeResources/drawable/logo.png
 ./shared/build/intermediates/assets/androidMain/mergeAndroidMainAssets/composeResources/com.metrolist.shared.generated.resources/drawable/logo.png
+./androidApp/build/onda-renders/album.png
+./androidApp/build/onda-renders/album-header.png
+./androidApp/build/onda-renders/library.png
+./androidApp/build/onda-renders/moka-home.png
+./androidApp/build/onda-renders/search.png
+./androidApp/build/onda-renders/player.png
+./androidApp/build/onda-renders/downloads.png
+./androidApp/build/onda-renders/artist.png
 ./androidApp/build/intermediates/packaged_res/debug/packageDebugResources/mipmap-xhdpi-v4/tv_banner.png
+./androidApp/build/intermediates/java_res/debugUnitTest/extractDebugUnitTestJavaRes/out/composeResources/com.metrolist.shared.generated.resources/drawable/logo.png
 ./androidApp/build/intermediates/assets/debug/mergeDebugAssets/composeResources/com.metrolist.shared.generated.resources/drawable/logo.png
 == test log tail ==
 Fetching distribution.
@@ -39,19 +57,19 @@ For more details see https://docs.gradle.org/9.9.3/release-notes.html
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
 Calculating task graph as no cached configuration is available for tasks: :androidApp:testDebugUnitTest --tests *OndaRenderTest*
-> Task :listenTogetherProto:protobufDummy UP-TO-DATE
-> Task :androidApp:preBuild UP-TO-DATE
-> Task :androidApp:preDebugBuild UP-TO-DATE
 > Task :opusDecoder:preBuild UP-TO-DATE
+> Task :androidApp:preBuild UP-TO-DATE
+> Task :listenTogetherProto:protobufDummy UP-TO-DATE
+> Task :androidApp:preDebugBuild UP-TO-DATE
 > Task :listenTogetherProto:extractProto
 > Task :androidApp:generateDebugBuildConfig
 > Task :listenTogetherProto:processProtoResources
+> Task :listenTogetherProto:extractIncludeProto
 > Task :listenTogetherProto:processResources
 > Task :opusDecoder:preDebugBuild UP-TO-DATE
-> Task :listenTogetherProto:extractIncludeProto
 > Task :opusDecoder:processDebugNavigationResources
-> Task :androidApp:generateDebugResources
 > Task :shared:androidPreBuild UP-TO-DATE
+> Task :androidApp:generateDebugResources
 > Task :shared:preAndroidMainBuild UP-TO-DATE
 > Task :opusDecoder:generateDebugResources
 > Task :listenTogetherProto:generateProto
@@ -73,98 +91,115 @@ Generated Android catalog: 181 keys in 61 resource directories
 > Task :shared:generateResourceAccessorsForAndroidMain NO-SOURCE
 > Task :shared:prepareComposeResourceAliases
 > Task :opusDecoder:javaPreCompileDebug
-> Task :androidApp:processDebugNavigationResources
 > Task :shared:convertXmlValueResourcesForJvmSharedMain NO-SOURCE
+> Task :androidApp:processDebugNavigationResources
 > Task :shared:copyNonXmlValueResourcesForJvmSharedMain NO-SOURCE
 > Task :shared:prepareComposeResourcesTaskForJvmSharedMain NO-SOURCE
 > Task :shared:generateResourceAccessorsForJvmSharedMain NO-SOURCE
 > Task :shared:generateBuildConfig
-> Task :shared:generateComposeResClass
 > Task :opusDecoder:parseDebugLocalResources
+> Task :shared:generateComposeResClass
+> Task :androidApp:parseDebugLocalResources
 > Task :shared:generateExpectResourceCollectorsForCommonMain
 > Task :androidApp:javaPreCompileDebug
+> Task :opusDecoder:generateDebugRFile
+> Task :androidApp:generateDebugRFile
+> Task :opusDecoder:compileDebugKotlin NO-SOURCE
 > Task :opusDecoder:writeDebugAarMetadata
 > Task :shared:writeAndroidMainAarMetadata
-> Task :opusDecoder:generateDebugRFile
-> Task :androidApp:parseDebugLocalResources
-> Task :opusDecoder:compileDebugKotlin NO-SOURCE
-> Task :androidApp:generateDebugRFile
 > Task :androidApp:mapDebugSourceSetPaths
-> Task :androidApp:checkDebugAarMetadata
+> Task :shared:convertXmlValueResourcesForCommonMain
+> Task :androidApp:compileDebugNavigationResources
+> Task :shared:copyNonXmlValueResourcesForCommonMain
 > Task :androidApp:createDebugCompatibleScreenManifests
 > Task :androidApp:extractDeepLinksDebug
-> Task :opusDecoder:extractDeepLinksDebug
-> Task :androidApp:compileDebugNavigationResources
-> Task :shared:processAndroidMainManifest
-> Task :opusDecoder:processDebugManifest
-> Task :opusDecoder:mapDebugSourceSetPaths
-> Task :shared:convertXmlValueResourcesForCommonMain
-> Task :shared:copyNonXmlValueResourcesForCommonMain
-> Task :opusDecoder:compileDebugLibraryResources
-> Task :shared:mapAndroidMainSourceSetPaths
-> Task :androidApp:preDebugUnitTestBuild UP-TO-DATE
+> Task :androidApp:checkDebugAarMetadata
 > Task :shared:prepareComposeResourcesTaskForCommonMain
-> Task :androidApp:javaPreCompileDebugUnitTest
+> Task :opusDecoder:extractDeepLinksDebug
 > Task :shared:copyAndroidMainComposeResourcesToAndroidAssets
 > Task :shared:packageAndroidMainResources
 > Task :shared:parseAndroidMainLocalResources
 > Task :shared:generateAndroidMainRFile
+> Task :opusDecoder:processDebugManifest
+> Task :shared:processAndroidMainManifest
 > Task :androidApp:processDebugMainManifest
 > Task :androidApp:processDebugManifest
 > Task :androidApp:processDebugManifestForPackage
+> Task :opusDecoder:mapDebugSourceSetPaths
+> Task :shared:mapAndroidMainSourceSetPaths
+> Task :androidApp:preDebugUnitTestBuild UP-TO-DATE
+> Task :androidApp:javaPreCompileDebugUnitTest
 > Task :androidApp:generateDebugAssets UP-TO-DATE
 > Task :opusDecoder:generateDebugAssets UP-TO-DATE
 > Task :opusDecoder:mergeDebugAssets
 > Task :shared:generateAndroidMainAssets UP-TO-DATE
 > Task :shared:mergeAndroidMainAssets
-> Task :shared:generateResourceAccessorsForCommonMain
-> Task :shared:generateActualResourceCollectorsForAndroidMain
-> Task :androidApp:mergeDebugAssets
 > Task :opusDecoder:compileDebugJavaWithJavac
+> Task :shared:generateResourceAccessorsForCommonMain
 > Task :opusDecoder:bundleLibCompileToJarDebug
 > Task :opusDecoder:bundleLibRuntimeToJarDebug
+> Task :shared:generateActualResourceCollectorsForAndroidMain
+> Task :androidApp:mergeDebugAssets
 > Task :opusDecoder:compressDebugJavaRes
-> Task :androidApp:mergeDebugUnitTestManifest
-> Task :androidApp:processDebugUnitTestManifest
 > Task :androidApp:mergeDebugResources
+> Task :androidApp:mergeDebugUnitTestManifest
+> Task :opusDecoder:compileDebugLibraryResources
+> Task :androidApp:processDebugUnitTestManifest
 > Task :shared:compileAndroidMainLibraryResources
 > Task :androidApp:processDebugResources
 > Task :androidApp:packageDebugUnitTestForUnitTest
 > Task :shared:kspAndroidMain
 > Task :shared:compileAndroidMain
-Problem found: Kotlin compiler: SYNTAX (id: SYNTAX, in kotlin > compiler:error)
-  Kotlin compiler error
-    Syntax error: Expecting a top level declaration.
-    Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/components/AlbumComponents.kt:1
+Problem found: Kotlin compiler: RETURN_VALUE_NOT_USED (id: RETURN_VALUE_NOT_USED, in kotlin > compiler:warning)
+  Kotlin compiler warning
+    Unused return value of 'invoke'.
+    Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/deviceconnect/DeviceConnectRemote.kt:513
+Problem found: Kotlin compiler: DEPRECATION (id: DEPRECATION, in kotlin > compiler:warning)
+  Kotlin compiler warning
+    'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+    Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/components/CastDeviceDialog.kt:129
+Problem found: Kotlin compiler: ERROR_SUPPRESSION (id: ERROR_SUPPRESSION, in kotlin > compiler:warning)
+  Kotlin compiler warning
+    Suppression of error 'INVISIBLE_REFERENCE' might compile and work, but the compiler behavior is UNSPECIFIED and WILL NOT BE PRESERVED. Please report your use case to the Kotlin issue tracker instead: https://kotl.in/issue
+    Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/components/DesktopHorizontalScrollControls.kt:88
+Problem found: Kotlin compiler: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS (id: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS, in kotlin > compiler:warning)
+  Kotlin compiler warning
+    Java type mismatch: inferred type is 'String?', but 'String' was expected.
+    Location: /home/runner/work/metrolist/metrolist/shared/src/jvmSharedMain/kotlin/com/metrolist/shared/cast/JvmFcastSession.kt:11
+Problem found: Kotlin compiler: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS (id: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS, in kotlin > compiler:warning)
+  Kotlin compiler warning
+    Java type mismatch: inferred type is 'String?', but 'String' was expected.
+    Location: /home/runner/work/metrolist/metrolist/shared/src/jvmSharedMain/kotlin/com/metrolist/shared/cast/JvmGoogleCastSession.kt:10
 
-> Task :shared:compileAndroidMain FAILED
+> Task :shared:compressAndroidMainJavaRes
+> Task :shared:bundleAndroidMainClassesToCompileJar
+> Task :shared:bundleAndroidMainClassesToRuntimeJar
+> Task :androidApp:compileDebugKotlin
+> Task :androidApp:compressDebugJavaRes
+> Task :androidApp:compileDebugJavaWithJavac
+> Task :androidApp:bundleDebugClassesToCompileJar
+> Task :androidApp:transformDebugClassesWithAsm
+> Task :androidApp:bundleDebugClassesToRuntimeJar
+
+> Task :androidApp:compileDebugUnitTestKotlin
+Problem found: Kotlin compiler: DEPRECATION (id: DEPRECATION, in kotlin > compiler:warning)
+  Kotlin compiler warning
+    'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+    Location: /home/runner/work/metrolist/metrolist/androidApp/src/test/kotlin/com/metrolist/android/ui/onda/OndaRenderTest.kt:55
+
+> Task :androidApp:compressDebugUnitTestJavaRes
+> Task :androidApp:generateDebugUnitTestConfig
+> Task :androidApp:extractDebugUnitTestJavaRes
+> Task :androidApp:compileDebugUnitTestJavaWithJavac
+> Task :androidApp:testDebugUnitTest
 
 [Incubating] Problems report is available at: file:///home/runner/work/metrolist/metrolist/build/reports/problems/problems-report.html
 
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':shared:compileAndroidMain' (registered by plugin 'com.android.internal.kotlin.multiplatform.library').
-> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-   > Kotlin compiler: SYNTAX
-       Kotlin compiler error
-         Syntax error: Expecting a top level declaration.
-         Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/components/AlbumComponents.kt:1
-
-* Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
-> Get more help at https://help.gradle.org.
-
-BUILD FAILED in 8m 1s
-68 actionable tasks: 68 executed
+BUILD SUCCESSFUL in 9m 53s
+83 actionable tasks: 83 executed
 
 Publishing Build Scan to Develocity...
-https://gradle.com/s/l6l7ovpl5tjki
+https://gradle.com/s/lwclzh6hwd6nc
 
 Configuration cache entry stored.
 == test failures ==
-113:    Syntax error: Expecting a top level declaration.
-116:> Task :shared:compileAndroidMain FAILED
-127:         Syntax error: Expecting a top level declaration.
-135:BUILD FAILED in 8m 1s
