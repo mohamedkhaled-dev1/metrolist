@@ -2,33 +2,31 @@
  * Metrolist Project (C) 2026
  * Licensed under GPL-3.0 | See git history for contributors
  *
- * Onda player surface: the whole Now Playing presentation as plain values, so it can be rendered
+ * MOKA player surface: the whole Now Playing presentation as plain values, so it can be rendered
  * in CI and iterated on without a device. The real screen keeps its view model and feeds this.
+ *
+ * The cover is the page. It fills the screen edge to edge, dissolves into a tinted gradient taken
+ * from the artwork, and the controls sit on that gradient: no artwork square, no panel.
  */
 
 package com.metrolist.shared.ui.player
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Slider
@@ -41,23 +39,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.metrolist.shared.model.RepeatMode
-import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.rememberArtworkSeedColor
 
-private val OndaAccent = Color(0xFFF56B3B)
-private val OndaMuted = Color(0xFFA0A0A6)
+private val MokaInk = Color(0xFFFFFFFF)
+private val MokaMuted = Color(0xB8FFFFFF)
+private val MokaFaint = Color(0x7AFFFFFF)
 
-/** What the Onda player shows, with no view model, no connection and no Koin. */
+/** What the MOKA player shows, with no view model, no connection and no Koin. */
 data class OndaPlayerState(
     val title: String,
     val artist: String,
@@ -81,6 +80,15 @@ data class OndaQueueRow(
     val isCurrent: Boolean = false,
 )
 
+/** The page colour the artwork dissolves into: the artwork's own hue, pulled down to a dark tint. */
+private fun mokaPageTint(seed: Color?): Color {
+    if (seed == null) return Color(0xFF0C0B0A)
+    val r = (seed.red * 0.20f + 0.03f).coerceIn(0f, 1f)
+    val g = (seed.green * 0.20f + 0.03f).coerceIn(0f, 1f)
+    val b = (seed.blue * 0.20f + 0.03f).coerceIn(0f, 1f)
+    return Color(r, g, b, 1f)
+}
+
 @Composable
 fun OndaPlayerSurface(
     state: OndaPlayerState,
@@ -96,288 +104,182 @@ fun OndaPlayerSurface(
     onShowQueue: () -> Unit = {},
     onShowLyrics: () -> Unit = {},
 ) {
-    var queueOpen by remember { mutableStateOf(false) }
+    val wash = rememberArtworkSeedColor(state.artworkUrl)
+    val pageTint = mokaPageTint(wash)
+    var scrub by remember { mutableStateOf<Float?>(null) }
+    val shownProgress = (scrub ?: state.progress).coerceIn(0f, 1f)
+
     Box(modifier.fillMaxSize().background(Color.Black)) {
-        // Blurred, heavily darkened artwork backdrop.
         if (state.artworkUrl != null) {
             AsyncImage(
                 url = state.artworkUrl,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize().blur(60.dp).padding(0.dp),
+                modifier = Modifier.fillMaxSize(),
             )
-            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.62f)))
         }
+
+        // The dissolve: sharp cover at the top, then its own colour, then the page.
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        0.00f to Color.Transparent,
+                        0.26f to Color.Black.copy(alpha = 0.06f),
+                        0.40f to Color.Black.copy(alpha = 0.34f),
+                        0.50f to pageTint.copy(alpha = 0.86f),
+                        0.60f to pageTint,
+                        1.00f to pageTint,
+                    ),
+                ),
+        )
 
         Column(
             Modifier
                 .fillMaxSize()
                 .windowInsetsPadding(WindowInsets.statusBars)
-                .padding(horizontal = 24.dp),
+                .padding(horizontal = 26.dp),
         ) {
-            Spacer(Modifier.height(12.dp))
-
-            // Top row: back chevron, the Artwork / Lyrics / Queue control, then the two small actions.
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Icon(
-                    imageVector = MetrolistIcons.Outlined.KeyboardArrowDown,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(26.dp).clickable(onClick = onBack),
-                )
-                Spacer(Modifier.weight(1f))
-                Row(
-                    modifier =
-                        Modifier
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(Color.White.copy(alpha = 0.12f))
-                            .padding(4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    OndaSegment(label = "Artwork", selected = true) {}
-                    OndaSegment(label = "Lyrics", selected = false, onClick = onShowLyrics)
-                    OndaSegment(label = "Queue", selected = queueOpen, onClick = { queueOpen = !queueOpen; onShowQueue() })
-                }
-                Spacer(Modifier.weight(1f))
-                Icon(
-                    imageVector = MetrolistIcons.Outlined.Tune,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(22.dp),
-                )
-                Spacer(Modifier.size(16.dp))
-                Icon(
-                    imageVector = MetrolistIcons.Outlined.Info,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(22.dp),
-                )
-            }
-
-            Spacer(Modifier.weight(1f))
-
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Spacer(Modifier.height(10.dp))
+            Box(
+                Modifier.fillMaxWidth().clickable { onBack() },
+                contentAlignment = Alignment.Center,
+            ) {
                 Box(
                     Modifier
-                        .fillMaxWidth(0.78f)
-                        .aspectRatio(1f)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(Color.White.copy(alpha = 0.06f)),
-                ) {
-                    if (state.artworkUrl != null) {
-                        AsyncImage(
-                            url = state.artworkUrl,
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    }
-                }
+                        .size(width = 40.dp, height = 4.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(MokaFaint),
+                )
             }
-
-            Spacer(Modifier.height(34.dp))
-
-            Text(
-                text = state.title,
-                color = Color.White,
-                fontSize = 28.sp,
-                lineHeight = 34.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = (-0.7).sp,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            )
-            Spacer(Modifier.height(6.dp))
-            Text(
-                text = listOfNotNull(state.artist, state.album).joinToString(" \u00B7 "),
-                color = OndaMuted,
-                fontSize = 15.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            )
 
             Spacer(Modifier.weight(1f))
 
-            Slider(
-                value = state.progress.coerceIn(0f, 1f),
-                onValueChange = onSeek,
-                colors =
-                    SliderDefaults.colors(
-                        thumbColor = Color.White,
-                        activeTrackColor = Color.White,
-                        inactiveTrackColor = Color.White.copy(alpha = 0.22f),
-                    ),
-                modifier = Modifier.fillMaxWidth().height(22.dp),
-            )
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(state.positionText, color = OndaMuted, fontSize = 12.sp)
-                Text(state.durationText, color = OndaMuted, fontSize = 12.sp)
-            }
-
-            Spacer(Modifier.height(10.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Icon(
-                    imageVector =
-                        if (state.isFavorite) {
-                            MetrolistIcons.Filled.Favorite
-                        } else {
-                            MetrolistIcons.Outlined.FavoriteBorder
-                        },
-                    contentDescription = null,
-                    tint = if (state.isFavorite) OndaAccent else Color.White,
-                    modifier = Modifier.size(24.dp).clickable(onClick = onFavorite),
-                )
-                Icon(
-                    imageVector = MetrolistIcons.Filled.Check,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(24.dp),
-                )
-                Icon(
-                    imageVector = MetrolistIcons.Outlined.Shuffle,
-                    contentDescription = null,
-                    tint = if (state.isShuffled) OndaAccent else Color.White,
-                    modifier = Modifier.size(24.dp).clickable(onClick = onShuffle),
-                )
-                Icon(
-                    imageVector = MetrolistIcons.Rounded.SkipPrevious,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(30.dp).clickable(onClick = onPrevious),
-                )
-                Box(
-                    modifier =
-                        Modifier
-                            .size(64.dp)
-                            .clip(CircleShape)
-                            .background(Color.White)
-                            .clickable(onClick = onPlayPause),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = if (state.isPlaying) MetrolistIcons.Filled.Pause else MetrolistIcons.Filled.PlayArrow,
-                        contentDescription = null,
-                        tint = Color.Black,
-                        modifier = Modifier.size(30.dp),
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = state.title,
+                        color = MokaInk,
+                        fontSize = 31.sp,
+                        lineHeight = 36.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = (-1).sp,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(Modifier.height(5.dp))
+                    Text(
+                        text = state.artist,
+                        color = MokaMuted,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
                 Icon(
-                    imageVector = MetrolistIcons.Rounded.SkipNext,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(30.dp).clickable(onClick = onNext),
+                    imageVector = if (state.isFavorite) MetrolistIcons.Filled.Star else MetrolistIcons.Outlined.Star,
+                    contentDescription = "Favourite",
+                    tint = if (state.isFavorite) MokaInk else MokaMuted,
+                    modifier =
+                        Modifier
+                            .size(26.dp)
+                            .clickable { onFavorite() },
                 )
+            }
+
+            Spacer(Modifier.height(14.dp))
+
+            Slider(
+                value = shownProgress,
+                onValueChange = { scrub = it },
+                onValueChangeFinished = {
+                    scrub?.let(onSeek)
+                    scrub = null
+                },
+                colors =
+                    SliderDefaults.colors(
+                        thumbColor = MokaInk,
+                        activeTrackColor = MokaInk,
+                        inactiveTrackColor = Color(0x3DFFFFFF),
+                    ),
+                modifier = Modifier.fillMaxWidth().height(26.dp),
+            )
+
+            Row(Modifier.fillMaxWidth()) {
+                Text(state.positionText, color = MokaFaint, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                Spacer(Modifier.weight(1f))
+                Text(state.durationText, color = MokaFaint, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+            }
+
+            Spacer(Modifier.height(26.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Icon(
-                    imageVector =
-                        if (state.repeatMode == RepeatMode.ONE) {
-                            MetrolistIcons.Filled.RepeatOne
-                        } else {
-                            MetrolistIcons.Filled.Repeat
-                        },
-                    contentDescription = null,
-                    tint = if (state.repeatMode == RepeatMode.OFF) Color.White else OndaAccent,
-                    modifier = Modifier.size(24.dp).clickable(onClick = onRepeat),
+                    imageVector = MetrolistIcons.Rounded.SkipPrevious,
+                    contentDescription = "Previous",
+                    tint = MokaInk,
+                    modifier = Modifier.size(38.dp).clickable { onPrevious() },
+                )
+                Spacer(Modifier.width(46.dp))
+                Icon(
+                    imageVector = if (state.isPlaying) MetrolistIcons.Filled.Pause else MetrolistIcons.Filled.PlayArrow,
+                    contentDescription = if (state.isPlaying) "Pause" else "Play",
+                    tint = MokaInk,
+                    modifier = Modifier.size(58.dp).clickable { onPlayPause() },
+                )
+                Spacer(Modifier.width(46.dp))
+                Icon(
+                    imageVector = MetrolistIcons.Rounded.SkipNext,
+                    contentDescription = "Next",
+                    tint = MokaInk,
+                    modifier = Modifier.size(38.dp).clickable { onNext() },
+                )
+            }
+
+            Spacer(Modifier.height(30.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = MetrolistIcons.Outlined.Lyrics,
+                    contentDescription = "Lyrics",
+                    tint = MokaMuted,
+                    modifier = Modifier.size(25.dp).clickable { onShowLyrics() },
+                )
+                Spacer(Modifier.width(54.dp))
+                Icon(
+                    imageVector = MetrolistIcons.Outlined.QueueMusic,
+                    contentDescription = "Queue",
+                    tint = MokaMuted,
+                    modifier = Modifier.size(25.dp).clickable { onShowQueue() },
+                )
+                Spacer(Modifier.width(54.dp))
+                Icon(
+                    imageVector = if (state.repeatMode == RepeatMode.ONE) MetrolistIcons.Filled.RepeatOne else MetrolistIcons.Filled.Repeat,
+                    contentDescription = "Repeat",
+                    tint = if (state.repeatMode == RepeatMode.OFF) MokaFaint else MokaInk,
+                    modifier = Modifier.size(25.dp).clickable { onRepeat() },
                 )
             }
 
             Spacer(Modifier.height(28.dp))
         }
-
-        if (queueOpen) {
-            Column(
-                modifier =
-                    Modifier
-                        .align(Alignment.BottomCenter)
-                        .fillMaxWidth()
-                        .fillMaxHeight(0.62f)
-                        .clip(RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp))
-                        .background(Color(0xFF121215))
-                        .padding(horizontal = 20.dp, vertical = 16.dp),
-            ) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = "Up next",
-                        color = Color.White,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Text(
-                        text = "Close",
-                        color = OndaMuted,
-                        fontSize = 14.sp,
-                        modifier = Modifier.clickable { queueOpen = false },
-                    )
-                }
-                Spacer(Modifier.height(12.dp))
-                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-                    if (state.queue.isEmpty()) {
-                        Text("Nothing queued", color = OndaMuted, fontSize = 14.sp)
-                    }
-                    state.queue.take(30).forEach { row ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(Modifier.weight(1f)) {
-                                Text(
-                                    text = row.title,
-                                    color = if (row.isCurrent) OndaAccent else Color.White,
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                Text(
-                                    text = row.artist,
-                                    color = OndaMuted,
-                                    fontSize = 13.sp,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
     }
 }
 
-@Composable
-private fun OndaSegment(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    Box(
-        modifier =
-            Modifier
-                .clip(RoundedCornerShape(10.dp))
-                .background(if (selected) Color.White else Color.Transparent)
-                .clickable(onClick = onClick)
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-    ) {
-        Text(
-            text = label,
-            color = if (selected) Color.Black else Color.White,
-            fontSize = 14.sp,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-        )
-    }
-}
-
-/** Formats a track position or length in milliseconds as m:ss. */
 fun ondaTimeText(millis: Long): String {
-    val total = (millis / 1000).coerceAtLeast(0)
-    return "${total / 60}:${(total % 60).toString().padStart(2, '0')}"
+    if (millis <= 0L) return "0:00"
+    val totalSeconds = millis / 1000
+    val minutes = totalSeconds / 60
+    val seconds = totalSeconds % 60
+    return "$minutes:${if (seconds < 10) "0$seconds" else "$seconds"}"
 }
