@@ -42,7 +42,7 @@ NEW = '''    Row(verticalAlignment = Alignment.CenterVertically) {
             }
         }
         Text(
-            text = "Onda",
+            text = "MOKA",
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             style = MaterialTheme.typography.titleLargeEmphasized,
@@ -243,8 +243,8 @@ MINI_PAIRS = [
 
 MINI_TAIL = """
 
-private val OndaMiniAccent = Color(0xFFF56B3B)
-private val OndaMiniTrack = Color(0xFF232325)
+private val OndaMiniAccent = Color(0xFFFFFFFF)
+private val OndaMiniTrack = Color(0x3DFFFFFF)
 
 private fun Modifier.ondaMiniProgress(progress: () -> Float): Modifier =
     drawBehind {
@@ -289,11 +289,11 @@ SEARCH_PAIRS = [
     ),
     (
         "                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,\n",
-        "                    containerColor = Color(0xFF121215),\n",
+        "                    containerColor = Color(0xFF0C0C0D),\n",
     ),
     (
         "                shape = SearchBarDefaults.inputFieldShape,\n                content = {\n",
-        "                shape = SearchBarDefaults.inputFieldShape,\n                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF232325)),\n                content = {\n",
+        "                shape = SearchBarDefaults.inputFieldShape,\n                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF1E1E20)),\n                content = {\n",
     ),
 ]
 
@@ -319,11 +319,11 @@ def patch_search():
 SEARCH_RECENT_PAIRS = [
     (
         ".background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp))\n                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), RoundedCornerShape(16.dp)),",
-        ".background(Color(0xFF121215), RoundedCornerShape(14.dp))\n                    .border(1.dp, Color(0xFF232325), RoundedCornerShape(14.dp)),",
+        ".background(Color(0xFF0C0C0D), RoundedCornerShape(14.dp))\n                    .border(1.dp, Color(0xFF1E1E20), RoundedCornerShape(14.dp)),",
     ),
     (
         "            Column(modifier = Modifier.padding(vertical = 4.dp)) {\n                history.forEach { historyItem ->",
-        "            Column(modifier = Modifier.padding(vertical = 4.dp)) {\n                // ONDA_CHROME_PATCH: the recent searches list carries the reference header.\n                Row(\n                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 2.dp),\n                    verticalAlignment = Alignment.CenterVertically,\n                ) {\n                    Text(\n                        text = \"Recent Searches\",\n                        color = Color.White,\n                        fontSize = 15.sp,\n                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,\n                        modifier = Modifier.weight(1f),\n                    )\n                    Text(\n                        text = \"Clear history\",\n                        color = Color(0xFFA0A0A6),\n                        fontSize = 13.sp,\n                        modifier = Modifier.clickable { history.forEach { onRemoveHistoryItem(it) } }.padding(horizontal = 8.dp, vertical = 6.dp),\n                    )\n                }\n                history.forEach { historyItem ->",
+        "            Column(modifier = Modifier.padding(vertical = 4.dp)) {\n                // ONDA_CHROME_PATCH: the recent searches list carries the reference header.\n                Row(\n                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 2.dp),\n                    verticalAlignment = Alignment.CenterVertically,\n                ) {\n                    Text(\n                        text = \"Recent Searches\",\n                        color = Color.White,\n                        fontSize = 15.sp,\n                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,\n                        modifier = Modifier.weight(1f),\n                    )\n                    Text(\n                        text = \"Clear history\",\n                        color = Color(0xFF8E8E93),\n                        fontSize = 13.sp,\n                        modifier = Modifier.clickable { history.forEach { onRemoveHistoryItem(it) } }.padding(horizontal = 8.dp, vertical = 6.dp),\n                    )\n                }\n                history.forEach { historyItem ->",
     ),
     (
         "                            color = MaterialTheme.colorScheme.onSurface,\n                            modifier = Modifier.weight(1f),",
@@ -331,11 +331,11 @@ SEARCH_RECENT_PAIRS = [
     ),
     (
         "                            modifier = Modifier.size(20.dp),\n                            tint = MaterialTheme.colorScheme.onSurfaceVariant,",
-        "                            modifier = Modifier.size(20.dp),\n                            tint = Color(0xFFA0A0A6),",
+        "                            modifier = Modifier.size(20.dp),\n                            tint = Color(0xFF8E8E93),",
     ),
     (
         "                                modifier = Modifier.size(16.dp),\n                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),",
-        "                                modifier = Modifier.size(16.dp),\n                                tint = Color(0xFFA0A0A6),",
+        "                                modifier = Modifier.size(16.dp),\n                                tint = Color(0xFF8E8E93),",
     ),
 ]
 
@@ -363,7 +363,7 @@ YTITEM = ROOT / "shared/src/commonMain/kotlin/com/metrolist/shared/ui/components
 SONG_LIST_PAIRS = [
     (
         "                .clip(if (isCurrent) CircleShape else gridCellShape())\n                .background(colors.container)\n                .focusOutline(if (isCurrent) CircleShape else gridCellShape())",
-        "                .clip(RoundedCornerShape(12.dp))\n                .background(if (isCurrent) Color(0xFF18181C) else Color.Transparent)\n                .focusOutline(RoundedCornerShape(12.dp))",
+        "                .clip(RoundedCornerShape(12.dp))\n                .background(if (isCurrent) Color(0xFF141416) else Color.Transparent)\n                .focusOutline(RoundedCornerShape(12.dp))",
     ),
     (
         "                ).onSecondaryClick(onShowMenu)\n                .padding(horizontal = 8.dp, vertical = 8.dp),",
@@ -371,7 +371,7 @@ SONG_LIST_PAIRS = [
     ),
     (
         "                fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,\n                color = contentColor,",
-        "                fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,\n                color = if (isCurrent) Color(0xFFF56B3B) else contentColor,",
+        "                fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,\n                color = if (isCurrent) Color(0xFFFFFFFF) else contentColor,",
     ),
     (
         ".squareArtworkSlot(if (numberedArtwork) 36.dp else 48.dp, if (isCurrent) 1f else song.previewAspectRatio)",
@@ -413,6 +413,33 @@ GRADLE_DEBUG_NEW = """        debug {
 
 UPDATER_DEFAULT_OLD = '        buildConfigField("Boolean", "UPDATER_ENABLED", "true")'
 UPDATER_DEFAULT_NEW = '        // ONDA_CHROME_PATCH: no update check in any build type we ship.\n        buildConfigField("Boolean", "UPDATER_ENABLED", "false")'
+
+
+GRADLE_APPID_OLD = 'applicationId = "com.metrolist.music"'
+GRADLE_APPID_NEW = '// MOKA_CHROME_PATCH: the app is MOKA, and it installs beside the old build.\n        applicationId = "com.moka.music"'
+GRADLE_LABEL_OLD = 'manifestPlaceholders["appLabel"] = "Metrolist KMP Debug"'
+GRADLE_LABEL_NEW = 'manifestPlaceholders["appLabel"] = "MOKA"'
+
+
+def patch_moka_identity():
+    """The name and the package: MOKA everywhere the user can see it."""
+    if not GRADLE.exists():
+        print("gradle file missing")
+        return
+    src = GRADLE.read_text()
+    changed = False
+    for old, new, label in (
+        (GRADLE_APPID_OLD, GRADLE_APPID_NEW, "applicationId is com.moka.music"),
+        (GRADLE_LABEL_OLD, GRADLE_LABEL_NEW, "launcher label is MOKA"),
+    ):
+        if old in src:
+            src = src.replace(old, new, 1)
+            changed = True
+            print("moka: " + label)
+        else:
+            print("moka: already applied or anchor missing: " + label)
+    if changed:
+        GRADLE.write_text(src)
 
 
 def patch_updater_default():
@@ -554,6 +581,7 @@ def main():
     patch_search_recent()
     patch_songlist()
     patch_gradle()
+    patch_moka_identity()
     patch_updater_default()
     patch_stream_client()
     patch_gradle_debug()
