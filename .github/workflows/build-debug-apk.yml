@@ -214,11 +214,15 @@ jobs:
           git push || true
 
       - name: Upload APK artifact
+        # Artifact storage quota is exhausted, and a failed upload used to kill the job before
+        # the release publish. The APK ships through the debug-latest release; the artifact is a
+        # convenience copy, so its failure must not block the build.
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: metrolist-debug-b${{ github.run_number }}
           path: ${{ env.APK_PATH }}
-          if-no-files-found: error
+          if-no-files-found: warn
 
       - name: Publish this build to the debug-latest release
         env:
