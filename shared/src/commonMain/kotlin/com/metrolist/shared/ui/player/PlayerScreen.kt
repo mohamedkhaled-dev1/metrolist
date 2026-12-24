@@ -932,7 +932,6 @@ fun PlayerScreen(
             OndaPlayerState(
                 title = currentSong?.title ?: "",
                 artist = currentSong?.artists?.joinToString(", ") { it.name } ?: "",
-                artistId = currentSong?.artists?.firstOrNull()?.id,
                 album = currentSong?.album,
                 artworkUrl = currentSong?.displayThumbnail,
                 isPlaying = isPlaying,
@@ -940,7 +939,6 @@ fun PlayerScreen(
                 progress = if (duration > 0L) ondaPosition.toFloat() / duration.toFloat() else 0f,
                 positionText = ondaTimeText(ondaPosition),
                 durationText = ondaTimeText(duration),
-                durationMillis = duration,
                 queue =
                     uiState.queueItems.mapIndexed { index, item ->
                         OndaQueueRow(
@@ -952,19 +950,17 @@ fun PlayerScreen(
             ),
         onShowLyrics = { viewModel.setLyricsVisible(true) },
         onBack = onClose,
-        // The artist line opens the artist page for the track that is playing right now.
-        onArtistClick = onNavigateToArtist,
         onPlayPause = { viewModel.togglePlayPause() },
         onPrevious = { viewModel.previous() },
         onNext = { viewModel.next() },
         onSeek = { fraction -> viewModel.seekTo(fraction, duration, currentSong?.id) },
         onFavorite = { toggleDisplayedLike() },
-        // These were empty lambdas: the footer labels looked live and did nothing.
-        onShuffle = { viewModel.toggleShuffle() },
-        onRepeat = { viewModel.cycleRepeatMode() },
+        onShuffle = {},
+        onRepeat = {},
         modifier = modifier,
     )
     return
+
 
 
 
