@@ -31,7 +31,7 @@ jobs:
       - name: Render the Onda screens on the JVM
         run: |
           set -o pipefail
-          ./gradlew :androidApp:testDebugUnitTest --tests "*OndaRenderTest*" --tests "*AppNavigationTest*" --rerun-tasks --no-daemon --max-workers=4 \
+          ./gradlew :androidApp:testDebugUnitTest --tests "*OndaRenderTest*" --tests "*AppNavigationTest*" --tests "*HomeScrollWorkTest*" --rerun-tasks --no-daemon --max-workers=4 \
             "-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" \
             -Proborazzi.test.record=true 2>&1 | tee render.log | tail -40
 
