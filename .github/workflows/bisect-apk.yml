@@ -1,0 +1,81 @@
+name: Bisect APK
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Commit SHA or branch to build
+        required: true
+      version_code:
+        description: versionCode to inject
+        required: true
+      version_name:
+        description: versionName to inject
+        required: true
+      asset:
+        description: Published asset file name
+        required: true
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          submodules: recursive
+      - name: Cache Gradle home
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-bisect-${{ runner.os }}-v1
+          restore-keys: |
+            gradle-bisect-${{ runner.os }}-
+      - name: Set up JDK 25 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - name: Set up Android SDK command-line tools
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
+      - name: Install the shared debug keystore
+        run: |
+          mkdir -p "$HOME/.android"
+          base64 -d .github/debug-keystore.b64 > "$HOME/.android/debug.keystore"
+          cp "$HOME/.android/debug.keystore" .github/release-keystore.jks
+      - name: Apply the Onda chrome patch if present
+        run: |
+          if [ -f .github/restyle/apply.py ]; then python3 .github/restyle/apply.py; else echo "no patch script at this ref"; fi
+      - name: Build
+        env:
+          KEYSTORE_PATH: ${{ github.workspace }}/.github/release-keystore.jks
+          KEYSTORE_PASSWORD: android
+          KEY_ALIAS: androiddebugkey
+          KEY_PASSWORD: android
+        run: |
+          set -o pipefail
+          ./gradlew :androidApp:assembleDebug --no-daemon --max-workers=4 --build-cache -Dorg.gradle.caching=true \
+            "-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
+            -PversionCodeOverride=${{ inputs.version_code }} -PappVersion=${{ inputs.version_name }} 2>&1 | tee bisect-build.log
+      - name: Verify and upload
+        run: |
+          set -euo pipefail
+          src=$(ls androidApp/build/outputs/apk/debug/*.apk | head -1)
+          cp "$src" "${{ inputs.asset }}"
+          f="${{ inputs.asset }}"
+          echo "BYTES=$(stat -c%s "$f")"
+          echo "SHA256=$(sha256sum "$f" | cut -d" " -f1)"
+          BT=$(ls "$ANDROID_HOME"/build-tools | sort -V | tail -1)
+          "$ANDROID_HOME/build-tools/$BT/apksigner" verify --print-certs -v "$f" 2>&1 | grep -Ei "Verified using v[123] scheme|Signer: certificate SHA-256" | head -6
+          "$ANDROID_HOME/build-tools/$BT/aapt2" dump badging "$f" | grep -E "^package:" | head -1
+          echo "LB=$(curl -sS -F reqtype=fileupload -F time=1h -F fileToUpload=@$f https://litterbox.catbox.moe/resources/internals/api.php)"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view bisect --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create bisect --repo "$GITHUB_REPOSITORY" --title "MOKA bisect builds" --notes "Per-commit diagnostic builds."
+          gh release upload bisect "${{ inputs.asset }}" --repo "$GITHUB_REPOSITORY" --clobber
