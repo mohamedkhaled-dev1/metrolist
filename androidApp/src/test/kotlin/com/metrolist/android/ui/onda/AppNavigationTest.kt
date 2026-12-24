@@ -3,9 +3,11 @@ package com.metrolist.android.ui.onda
 import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.metrolist.android.ui.MetrolistApp
 import com.metrolist.android.ui.screens.AlbumScreen
 import com.metrolist.shared.ui.theme.RestyleColorScheme
 import org.junit.Before
@@ -14,6 +16,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.koin.core.context.GlobalContext
 import androidx.test.core.app.ApplicationProvider
+import com.metrolist.android.LocalPlaylistAdder
 import com.metrolist.android.di.appModule
 import com.metrolist.shared.state.coreModule
 import com.metrolist.shared.youtube.di.sharedModule
@@ -62,10 +65,23 @@ class AppNavigationTest {
     fun albumScreenOpens() {
         compose.setContent {
             MaterialTheme(colorScheme = RestyleColorScheme) {
-                AlbumScreen(albumId = "MPREb_9nqEki4ZDpp")
+                // The app root provides these; outside it, reading them throws by design.
+                CompositionLocalProvider(LocalPlaylistAdder provides { _: List<com.metrolist.shared.model.SongItem> -> }) {
+                    AlbumScreen(albumId = "MPREb_9nqEki4ZDpp")
+                }
             }
         }
         compose.waitForIdle()
         compose.onRoot().captureRoboImage("build/onda-renders/nav-album.png")
+    }
+
+    /** The whole app, exactly as it ships: the shell provides every local itself. */
+    @Test
+    fun appStarts() {
+        compose.setContent {
+            MetrolistApp(navigationSaveKey = "moka-test")
+        }
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("build/onda-renders/nav-app.png")
     }
 }
