@@ -2501,7 +2501,9 @@ fun Intent.toIncomingDestination(): IncomingDestination? {
 
         // The media notification's content intent. Without this the tap resolved to no
         // destination at all, so the app just showed whatever screen was already open.
-        com.metrolist.android.playback.ACTION_OPEN_PLAYER -> {
+        // Literal on purpose: the media notification sends this exact string and referencing
+        // the constant from here kept failing to resolve across module boundaries.
+        "action_open_player" -> {
             IncomingDestination.Player
         }
 
