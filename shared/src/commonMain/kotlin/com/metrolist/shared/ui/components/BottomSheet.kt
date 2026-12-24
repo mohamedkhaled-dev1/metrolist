@@ -9,6 +9,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.VectorConverter
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
@@ -455,7 +456,6 @@ fun BottomSheet(
         }
     }
 }
-
 @Stable
 class BottomSheetState(
     draggableState: DraggableState,
@@ -489,7 +489,6 @@ class BottomSheetState(
         onDismissComplete = null
         callback?.invoke()
     }
-
     internal suspend fun updateBounds(
         dismissed: Dp,
         expanded: Dp,
@@ -784,7 +783,9 @@ fun rememberBottomSheetState(
             }
         }
     val currentDensity by rememberUpdatedState(density)
-    val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Dp>()
+    // MOKA: the sheet settles where it lands. No overshoot, no bounce on expand or collapse.
+    val spatialSpec: AnimationSpec<Dp> =
+        spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)
     val state =
         remember(coroutineScope, spatialSpec, isDismissible) {
             BottomSheetState(
