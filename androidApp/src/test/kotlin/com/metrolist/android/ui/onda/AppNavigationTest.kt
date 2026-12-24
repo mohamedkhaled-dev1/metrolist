@@ -5,6 +5,9 @@ import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.metrolist.android.ui.MetrolistApp
@@ -83,5 +86,19 @@ class AppNavigationTest {
         }
         compose.waitForIdle()
         compose.onRoot().captureRoboImage("build/onda-renders/nav-app.png")
+    }
+
+    /** Every tab, through the real tab bar. A crash in any tab fails here with its trace. */
+    @Test
+    fun tabsSwitch() {
+        compose.setContent {
+            MetrolistApp(navigationSaveKey = "moka-test")
+        }
+        compose.waitForIdle()
+        listOf("Explore", "Library", "Search", "Home").forEach { tab ->
+            compose.onAllNodesWithText(tab, useUnmergedTree = true).onFirst().performClick()
+            compose.waitForIdle()
+        }
+        compose.onRoot().captureRoboImage("build/onda-renders/nav-tabs.png")
     }
 }
