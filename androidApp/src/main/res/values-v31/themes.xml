@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- MOKA: the wordmark lockup on black is the first thing the app shows. -->
+    <!-- MOKA: Android 12+ draws this icon inside a fixed mask, so it must be the bare mark.
+         The wordmark lockup is too wide for the mask and was being cropped; it belongs on the
+         in-app launch screen instead. -->
     <style name="Theme.Metrolist.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@android:color/black</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/moka_splash</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
         <item name="postSplashScreenTheme">@style/Theme.Metrolist</item>
     </style>
 </resources>
