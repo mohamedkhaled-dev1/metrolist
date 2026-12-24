@@ -1,0 +1,68 @@
+name: Fallback APK
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fallback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Cache Gradle home
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-fallback-${{ runner.os }}-${{ hashFiles("**/*.gradle*", "gradle/libs.versions.toml") }}
+          restore-keys: |
+            gradle-fallback-${{ runner.os }}-
+      - name: Set up JDK 25 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - name: Set up Android SDK command-line tools
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
+      - name: Install the shared debug keystore
+        run: |
+          mkdir -p "$HOME/.android"
+          base64 -d .github/debug-keystore.b64 > "$HOME/.android/debug.keystore"
+          cp "$HOME/.android/debug.keystore" .github/release-keystore.jks
+      - name: Apply the Onda chrome patch
+        run: python3 .github/restyle/apply.py
+      - name: Build arm64-only debug APK with v1 signing
+        env:
+          KEYSTORE_PATH: ${{ github.workspace }}/.github/release-keystore.jks
+          KEYSTORE_PASSWORD: android
+          KEY_ALIAS: androiddebugkey
+          KEY_PASSWORD: android
+        run: |
+          set -o pipefail
+          ./gradlew :androidApp:assembleDebug --no-daemon --max-workers=4 --build-cache -Dorg.gradle.caching=true \
+            "-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
+            -PmokaFallback -PversionCodeOverride=900 -PappVersion=14.1.0-restyle.fallback-arm64 2>&1 | tee fallback-build.log
+      - name: Verify and report the artifact
+        run: |
+          set -euo pipefail
+          f=$(ls androidApp/build/outputs/apk/debug/*.apk | head -1)
+          cp "$f" metrolist-debug-arm64-v1.apk
+          f=metrolist-debug-arm64-v1.apk
+          echo "BYTES=$(stat -c%s "$f")"
+          echo "SHA256=$(sha256sum "$f" | cut -d" " -f1)"
+          BT=$(ls "$ANDROID_HOME"/build-tools | sort -V | tail -1)
+          echo "ABIS=$(unzip -l "$f" | grep -o "lib/[^/]*/" | sort -u | tr "\n" " ")"
+          "$ANDROID_HOME/build-tools/$BT/zipalign" -c -P 16 -v 4 "$f" >/dev/null && echo "ALIGN16=ok" || echo "ALIGN16=BAD"
+          "$ANDROID_HOME/build-tools/$BT/apksigner" verify --print-certs -v "$f" 2>&1 | grep -Ei "Verified using|Signer: certificate SHA-256 digest" | head -8
+          "$ANDROID_HOME/build-tools/$BT/aapt2" dump badging "$f" | grep -E "^package:|native-code" | head -3
+          echo "URL=$(curl -sS -F "file=@$f" https://tmpfiles.org/api/v1/upload)"
+      - name: Publish as its own release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view debug-fallback --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create debug-fallback --repo "$GITHUB_REPOSITORY" --title "MOKA fallback arm64" --notes "Arm64-only, v1+v2+v3 signed, legacy-packaged debug build. Separate from the b-numbered assets."
+          gh release upload debug-fallback metrolist-debug-arm64-v1.apk --repo "$GITHUB_REPOSITORY" --clobber
