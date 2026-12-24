@@ -369,6 +369,22 @@ android {
         getByName("izzy").kotlin.directories += "src/debug/kotlin"
     }
 
+    if (project.hasProperty("mokaFallback")) {
+        defaultConfig {
+            ndk {
+                abiFilters.clear()
+                abiFilters.add("arm64-v8a")
+            }
+        }
+        signingConfigs {
+            getByName("debug") {
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
+            }
+        }
+    }
+
     packaging {
         dex.useLegacyPackaging = true
         resources {
