@@ -12,6 +12,8 @@ import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.metrolist.android.ui.MetrolistApp
 import com.metrolist.android.ui.screens.AlbumScreen
+import com.metrolist.shared.ui.screens.ArtistScreen
+import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.ui.theme.RestyleColorScheme
 import org.junit.Before
 import org.junit.Rule
@@ -112,5 +114,62 @@ class AppNavigationTest {
         }
         println("tabs reached: " + reached.joinToString(","))
         compose.onRoot().captureRoboImage("build/onda-renders/nav-tabs.png")
+    }
+
+    /** The real artist screen with real shapes of data, so the restyle can be looked at. */
+    @Test
+    fun artistScreenShows() {
+        val artist =
+            com.metrolist.shared.model.ArtistItem(
+                id = "artist-1",
+                title = "Clara Lindholm",
+                thumbnail = null,
+                subscribers = "1.2M",
+                monthlyListeners = "1.2M",
+            )
+        val sections =
+            mapOf(
+                "Songs" to
+                    listOf(
+                        com.metrolist.shared.model.SongItem(
+                            id = "s1",
+                            title = "Amber Corridor",
+                            thumbnail = null,
+                            artists = listOf(com.metrolist.shared.model.ArtistTiny(id = "artist-1", name = "Clara Lindholm")),
+                            album = null,
+                            duration = 218L,
+                        ),
+                        com.metrolist.shared.model.SongItem(
+                            id = "s2",
+                            title = "Refraction II",
+                            thumbnail = null,
+                            artists = listOf(com.metrolist.shared.model.ArtistTiny(id = "artist-1", name = "Clara Lindholm")),
+                            album = null,
+                            duration = 252L,
+                        ),
+                    ),
+            )
+        compose.setContent {
+            MaterialTheme(colorScheme = RestyleColorScheme) {
+                CompositionLocalProvider(LocalPlaylistAdder provides { _: List<com.metrolist.shared.model.SongItem> -> }) {
+                    com.metrolist.shared.ui.screens.ArtistScreen(
+                        artist = artist,
+                        artistId = "artist-1",
+                        sections = sections,
+                        isLoading = false,
+                        errorMessage = null,
+                        onRefresh = {},
+                        onItemClick = { _, _ -> },
+                        onItemLongClick = {},
+                        onBackClick = {},
+                        onPlayAllClick = {},
+                        onShuffleClick = {},
+                        onMixClick = {},
+                    )
+                }
+            }
+        }
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("build/onda-renders/nav-artist.png")
     }
 }
