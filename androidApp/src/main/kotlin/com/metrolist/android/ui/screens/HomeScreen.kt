@@ -378,8 +378,20 @@ fun HomeScreen(
             )
         } else {
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                val mokaShelves = viewModel.shared.shelfCache.build(state = uiState, text = sharedText, pageWidth = maxWidth)
-                val itemsById = mokaShelves.flatMap { it.items }.associateBy { it.id }
+                // MOKA: building the shelves is real work, so it runs when its inputs change and
+                // not on every recomposition. The same goes for the id map and the shelf items,
+                // which used to be rebuilt whenever the player emitted a new song or play state.
+                val mokaShelves =
+                    remember(uiState, sharedText, maxWidth) {
+                        viewModel.shared.shelfCache.build(state = uiState, text = sharedText, pageWidth = maxWidth)
+                    }
+                val itemsById = remember(mokaShelves) { mokaShelves.flatMap { it.items }.associateBy { it.id } }
+                val currentSongIdNow = currentSong.value?.id
+                val isPlayingNow = isPlaying.value
+                val mokaShelfItems =
+                    remember(mokaShelves, currentSongIdNow, isPlayingNow) {
+                        mokaShelves.mapNotNull { it.toMokaShelf(currentSongIdNow, isPlayingNow) }
+                    }
                 Column(
                     modifier =
                         Modifier
@@ -388,17 +400,21 @@ fun HomeScreen(
                             .padding(top = topPadding, bottom = miniPlayerInset + 16.dp),
                 ) {
                     var lastLoadMoreAt by remember { mutableStateOf(0) }
-                    LaunchedEffect(mokaScrollState.value) {
-                        if (mokaScrollState.maxValue > 0 &&
-                            mokaScrollState.value >= mokaScrollState.maxValue - 1200 &&
-                            mokaScrollState.value > lastLoadMoreAt + 400
-                        ) {
-                            lastLoadMoreAt = mokaScrollState.value
-                            viewModel.shared.loadMoreSections()
+                    // Keying the effect on the scroll value restarted a coroutine on every pixel of
+                    // every scroll. Observe the value from inside one effect instead.
+                    LaunchedEffect(mokaScrollState) {
+                        snapshotFlow { mokaScrollState.value }.collect { scroll ->
+                            if (mokaScrollState.maxValue > 0 &&
+                                scroll >= mokaScrollState.maxValue - 1200 &&
+                                scroll > lastLoadMoreAt + 400
+                            ) {
+                                lastLoadMoreAt = scroll
+                                viewModel.shared.loadMoreSections()
+                            }
                         }
                     }
                     MokaHomeScreen(
-                        shelves = mokaShelves.mapNotNull { it.toMokaShelf(currentSong.value?.id, isPlaying.value) },
+                        shelves = mokaShelfItems,
                         onItemClick = { id ->
                             itemsById[id]?.let { item ->
                                 if (isHomeItemEnabled(item)) onHomeItemClick(item)
