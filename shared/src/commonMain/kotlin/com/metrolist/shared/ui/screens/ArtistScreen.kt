@@ -111,6 +111,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -1033,16 +1034,17 @@ private fun ArtistHeaderDetails(
     onTitleBottom: (Float) -> Unit,
     modifier: Modifier,
 ) {
-    Column(modifier) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        // MOKA: the name is the loudest thing on the page, centred under the photograph.
         val titleStyle =
             MaterialTheme.typography.headlineLargeEmphasized.copy(
                 fontSize =
                     if (isWide) {
                         44.sp
                     } else if (isMedium) {
-                        32.sp
+                        36.sp
                     } else {
-                        26.sp
+                        34.sp
                     },
             )
         val titleModifier = Modifier.onGloballyPositioned { onTitleBottom(it.boundsInWindow().bottom) }
@@ -1054,6 +1056,7 @@ private fun ArtistHeaderDetails(
                 modifier = titleModifier.then(if (isPlaceholder) Modifier.clearAndSetSemantics {} else Modifier),
                 style = titleStyle,
                 color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
             )
         }
         if (isPlaceholder) {
@@ -1062,18 +1065,19 @@ private fun ArtistHeaderDetails(
                 ArtistPlaceholderText(MaterialTheme.typography.bodyLarge, fraction = 0.55f)
             }
         } else {
-            parseAudienceCount(artist.subscribers)?.let { count ->
+            val audienceLine =
+                parseAudienceCount(artist.subscribers)?.let { count ->
+                    count.withLabel { stringResource(Res.string.artist_subscriber_count, it) }
+                } ?: artist.monthlyListeners?.let {
+                    monthlyAudienceText(it, stringResource(Res.string.monthly_audience_short))
+                }
+            if (audienceLine != null) {
                 Text(
-                    count.withLabel { stringResource(Res.string.artist_subscriber_count, it) },
+                    text = audienceLine,
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
                 )
-            }
-            val monthlyAudience =
-                artist.monthlyListeners
-                    ?.let { monthlyAudienceText(it, stringResource(Res.string.monthly_audience_short)) }
-            if (monthlyAudience != null) {
-                Text(monthlyAudience, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         Spacer(Modifier.height(16.dp))
