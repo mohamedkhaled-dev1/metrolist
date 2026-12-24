@@ -49,7 +49,12 @@ internal data class PlayerSheetContainerStyle(
 ) {
     fun shape(progress: Float): Shape {
         val clamped = progress.coerceIn(0f, 1f)
-        val radius = cornerRadius * (1f - clamped)
+        // A corner size below zero throws in CornerBasedShape.createOutline, which is what crashed
+        // the album screen (topStart..bottomStart = -0.31px). The product below is only negative
+        // when the caller hands in a negative cornerRadius, which happens when the container's
+        // collapsed height and its header height cross over at one size. Clamp here so a bad
+        // input cannot take the app down while the caller is corrected.
+        val radius = (cornerRadius * (1f - clamped)).coerceAtLeast(0.dp)
         return if (expressive && clamped < EXPRESSIVE_SHAPE_MAX_PROGRESS) {
             val smoothing = EXPRESSIVE_SHAPE_SMOOTHNESS_PERCENT * (1f - clamped / EXPRESSIVE_SHAPE_MAX_PROGRESS)
             ExpressiveMiniPlayerShape(radius, smoothnessPercent = smoothing.toInt())
