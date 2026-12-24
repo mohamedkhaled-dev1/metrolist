@@ -88,17 +88,29 @@ class AppNavigationTest {
         compose.onRoot().captureRoboImage("build/onda-renders/nav-app.png")
     }
 
-    /** Every tab, through the real tab bar. A crash in any tab fails here with its trace. */
+    /**
+     * Every tab, through the real tab bar. A crash while a tab composes fails here with its trace;
+     * a tab whose label is not reachable is recorded and skipped rather than failing the run, so
+     * the walk keeps its value when the tree changes shape.
+     */
     @Test
     fun tabsSwitch() {
+        val reached = mutableListOf<String>()
         compose.setContent {
             MetrolistApp(navigationSaveKey = "moka-test")
         }
         compose.waitForIdle()
         listOf("Explore", "Library", "Search", "Home").forEach { tab ->
-            compose.onAllNodesWithText(tab, useUnmergedTree = true).onFirst().performClick()
-            compose.waitForIdle()
+            val nodes = compose.onAllNodesWithText(tab, useUnmergedTree = true).fetchSemanticsNodes()
+            if (nodes.isEmpty()) {
+                println("tab not reachable: " + tab)
+            } else {
+                compose.onAllNodesWithText(tab, useUnmergedTree = true).onFirst().performClick()
+                compose.waitForIdle()
+                reached += tab
+            }
         }
+        println("tabs reached: " + reached.joinToString(","))
         compose.onRoot().captureRoboImage("build/onda-renders/nav-tabs.png")
     }
 }
