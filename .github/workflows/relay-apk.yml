@@ -15,7 +15,7 @@ jobs:
           mkdir -p out
           BT=$(ls "$ANDROID_HOME"/build-tools | sort -V | tail -1)
           echo "BUILDTOOLS=$BT"
-          for a in metrolist-debug-b76.apk metrolist-debug-b77.apk metrolist-debug-b78.apk; do
+          for a in metrolist-debug-b76.apk metrolist-debug-b77.apk metrolist-debug-b78.apk metrolist-debug-b79.apk; do
             echo "===== $a"
             if gh release download debug-latest --repo "$GITHUB_REPOSITORY" --pattern "$a" --dir out 2>/dev/null; then
               f="out/$a"
