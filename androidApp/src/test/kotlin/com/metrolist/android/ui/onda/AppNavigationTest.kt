@@ -13,6 +13,13 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.koin.core.context.GlobalContext
+import androidx.test.core.app.ApplicationProvider
+import com.metrolist.android.di.appModule
+import com.metrolist.shared.state.coreModule
+import com.metrolist.shared.youtube.di.sharedModule
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.context.startKoin
+
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -35,10 +42,18 @@ class AppNavigationTest {
      */
     @Before
     fun waitForObjectGraph() {
-        val deadline = System.currentTimeMillis() + 20_000
+        val deadline = System.currentTimeMillis() + 5_000
         while (System.currentTimeMillis() < deadline && GlobalContext.getOrNull() == null) {
             shadowOf(Looper.getMainLooper()).idle()
             Thread.sleep(50)
+        }
+        // The app starts its graph from App.onCreate in a coroutine that does not finish under
+        // Robolectric, so start the same three modules here. Same graph, no network.
+        if (GlobalContext.getOrNull() == null) {
+            startKoin {
+                androidContext(ApplicationProvider.getApplicationContext())
+                modules(coreModule, sharedModule, appModule)
+            }
         }
         shadowOf(Looper.getMainLooper()).idle()
     }
