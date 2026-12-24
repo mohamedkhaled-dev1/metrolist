@@ -955,8 +955,9 @@ fun PlayerScreen(
         onNext = { viewModel.next() },
         onSeek = { fraction -> viewModel.seekTo(fraction, duration, currentSong?.id) },
         onFavorite = { toggleDisplayedLike() },
-        onShuffle = {},
-        onRepeat = {},
+        // These were empty lambdas: the footer labels looked live and did nothing.
+        onShuffle = { viewModel.toggleShuffle() },
+        onRepeat = { viewModel.cycleRepeatMode() },
         modifier = modifier,
     )
     return
