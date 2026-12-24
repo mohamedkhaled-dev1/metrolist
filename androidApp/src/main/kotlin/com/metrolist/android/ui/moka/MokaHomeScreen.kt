@@ -120,6 +120,8 @@ internal fun MokaSectionHeader(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        // The title takes what is left and the label never wraps: a long shelf name used to
+        // squeeze "See All" to zero width and stack it one letter per line.
         Text(
             text = title,
             color = MokaInk,
@@ -127,14 +129,19 @@ internal fun MokaSectionHeader(
             lineHeight = 28.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = (-0.6).sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
         )
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.width(12.dp))
         if (actionLabel.isNotEmpty()) {
             Text(
                 text = actionLabel,
                 color = MokaMuted,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                softWrap = false,
                 modifier = Modifier.clickable { onSeeAll() },
             )
         }
