@@ -143,6 +143,10 @@ fun AlbumScreen(
     val favoriteFailed by viewModel.favoriteFailed.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val saveError = stringResource(Res.string.error_occurred)
+    // Breadcrumb: if the process dies here without unwinding, this is what we find on disk.
+    LaunchedEffect(albumId) {
+        com.metrolist.android.utils.CrashWatchdog.breadcrumb(context, "album opened: $albumId")
+    }
     LaunchedEffect(error) {
         if (error != null && albumInfo != null) snackbarHostState.showSnackbar(saveError)
     }
