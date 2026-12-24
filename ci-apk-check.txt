@@ -1,5 +1,5 @@
 == badging ==
-package: name='com.moka.music.debug' versionCode='233' versionName='14.1.0-restyle.77' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+package: name='com.moka.music.debug' versionCode='234' versionName='14.1.0-restyle.78' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
 application-label:'MOKA'
 application-label-af:'MOKA'
 application-label-am:'MOKA'
