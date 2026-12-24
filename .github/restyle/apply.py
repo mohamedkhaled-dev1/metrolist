@@ -583,6 +583,13 @@ def patch_restore_artist_screen():
     import subprocess
 
     target = ROOT / RESTORE_PATH
+    # Only fire when the file is actually truncated. This repair used to run on every gate and
+    # overwrite whatever the artist restyle had written, so no artist change could ever ship.
+    if target.exists():
+        current = target.read_text()
+        if "ArtistActionSize" in current and len(current) > 60_000:
+            print("restore: ArtistScreen.kt is whole (%d bytes), nothing to restore" % len(current))
+            return
     # The workflow checks out shallow, so the parent commit is not in the local object store yet.
     for fetch in (["git", "fetch", "--depth=2", "origin", RESTORE_SHA], ["git", "fetch", "--unshallow"]):
         subprocess.run(fetch, cwd=str(ROOT), capture_output=True, text=True)
