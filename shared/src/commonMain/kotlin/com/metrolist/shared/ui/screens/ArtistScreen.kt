@@ -803,19 +803,45 @@ private fun LazyListScope.renderArtistSections(
                                 title == topTracksSection -> stringResource(Res.string.top_tracks)
                                 else -> title
                             }
-                        SectionTitle(
-                            title = sectionTitle,
-                            modifier = Modifier.padding(horizontal = if (isWide) 24.dp else 16.dp),
-                            seeAllLabel = stringResource(Res.string.see_all),
-                            showSeeAllLabel = false,
-                            onClick =
-                                if (browseId != null && onBrowse != null) {
-                                    { onBrowse(browseId, browseTarget.second, sectionTitle) }
-                                } else {
-                                    null
-                                },
-                            isWide = isWide || isMedium,
-                        )
+                        // MOKA: a section header is type on the page, not a Material header row.
+                        val headerClick =
+                            if (browseId != null && onBrowse != null) {
+                                { onBrowse(browseId, browseTarget.second, sectionTitle) }
+                            } else {
+                                null
+                            }
+                        Row(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = if (isWide) 24.dp else 16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = sectionTitle,
+                                color = Color.White,
+                                fontSize = 22.sp,
+                                lineHeight = 28.sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = (-0.4).sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false),
+                            )
+                            if (headerClick != null) {
+                                Spacer(Modifier.weight(1f))
+                                Text(
+                                    text = stringResource(Res.string.see_all),
+                                    color = Color.White.copy(alpha = 0.55f),
+                                    fontSize = 13.sp,
+                                    modifier =
+                                        Modifier
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .clickable(onClick = headerClick)
+                                            .padding(horizontal = 6.dp, vertical = 6.dp),
+                                )
+                            }
+                        }
                         Spacer(Modifier.height(10.dp))
 
                         ArtistSectionContent(
