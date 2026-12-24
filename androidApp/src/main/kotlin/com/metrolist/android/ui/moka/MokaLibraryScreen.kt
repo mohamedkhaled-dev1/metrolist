@@ -59,7 +59,7 @@ fun MokaLibraryScreen(
             )
             Spacer(Modifier.weight(1f))
             Box(
-                modifier = Modifier.size(44.dp).clip(CircleShape).background(MokaChip),
+                modifier = Modifier.size(44.dp).clip(CircleShape).border(1.dp, Color.White.copy(alpha = 0.14f), CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -157,7 +157,7 @@ private fun MokaLibraryFilterRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            modifier = Modifier.size(44.dp).clip(CircleShape).background(MokaChip),
+            modifier = Modifier.size(44.dp).clip(CircleShape).border(1.dp, Color.White.copy(alpha = 0.14f), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             MokaLibraryGlyph(glyphIndex)
