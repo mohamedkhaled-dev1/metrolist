@@ -56,6 +56,10 @@ object CrashHandler {
     fun logsIntent(context: Context): Intent = Intent(context, CrashActivity::class.java).setAction(ACTION_LOGS)
 
     fun install(context: Context) {
+        // Debug builds also record breadcrumbs and main-thread stalls: a native kill or an ANR
+        // never reaches the uncaught handler, and then there is nothing for the user to send.
+        CrashWatchdog.start(context)
+        CrashWatchdog.breadcrumb(context, "process started")
         val fallback = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler(
             FatalCrashHandler(fallback) { thread, throwable ->
