@@ -378,7 +378,8 @@ class OndaRenderTest {
                     thumbnail = null,
                     artists = listOf(ArtistTiny(id = "artist-1", name = "Clara Lindholm")),
                     album = null,
-                    duration = 200_000L,
+                    // duration is in SECONDS; these match the printed lengths above.
+                    duration = listOf(218L, 252L, 287L, 201L, 302L, 268L)[index],
                 )
             }
         compose.setContent {
