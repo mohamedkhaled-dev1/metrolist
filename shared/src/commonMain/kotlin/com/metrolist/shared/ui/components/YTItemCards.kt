@@ -807,7 +807,18 @@ fun YTListItem(
                 .heightIn(min = 48.dp)
                 .alpha(if (itemEnabled) 1f else 0.38f)
                 .clip(if (currentSong) CircleShape else gridCellShape())
-                .background(colors.container)
+                // MOKA: rows sit on the page with a hairline, not on a filled card.
+                .background(if (currentSong) Color.White.copy(alpha = 0.06f) else Color.Transparent)
+                .drawBehind {
+                    if (!currentSong) {
+                        drawLine(
+                            color = Color.White.copy(alpha = 0.07f),
+                            start = Offset(8.dp.toPx(), size.height),
+                            end = Offset(size.width - 8.dp.toPx(), size.height),
+                            strokeWidth = 1.dp.toPx(),
+                        )
+                    }
+                }
                 .focusOutline(if (currentSong) CircleShape else gridCellShape())
                 .currentSongSemantics(currentSong, isPlaying)
                 .then(if (pageArtwork != null) Modifier.navigationPageSource(pageArtwork.token) else Modifier)
