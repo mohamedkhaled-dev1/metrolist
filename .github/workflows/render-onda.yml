@@ -60,6 +60,12 @@ jobs:
             tail -250 render.log 2>/dev/null || echo "no render.log"
             echo "== test failures =="
             grep -n -E "FAILED|error:|Exception" render.log 2>/dev/null | head -60 || echo "no failures matched"
+            echo "== test xml stack traces =="
+            for f in androidApp/build/test-results/testDebugUnitTest/*.xml; do
+              [ -e "$f" ] || continue
+              echo "--- $f"
+              grep -A40 -E "<failure|<error" "$f" | head -120
+            done
           } > ci-renders/render-report.txt 2>&1 || true
 
       - name: Commit the renders so the agent can read them
