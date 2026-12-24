@@ -53,6 +53,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -130,12 +133,24 @@ fun InlineSearchRow(
                 ) {
                     Box(Modifier.weight(1f)) { orderControls?.invoke() }
                     if (onSearchToggle != null) {
-                        FilledTonalIconButton(
-                            onClick = onSearchToggle,
-                            modifier = Modifier.focusRequester(searchButtonFocus).tvFocusHighlight(CircleShape),
-                            shapes = IconButtonDefaults.shapes(),
+                        // MOKA: a soft circle over the page, not a tonal Material button.
+                        Box(
+                            modifier =
+                                Modifier
+                                    .size(40.dp)
+                                    .clip(CircleShape)
+                                    .background(Color.White.copy(alpha = 0.14f))
+                                    .clickable(onClick = onSearchToggle)
+                                    .focusRequester(searchButtonFocus)
+                                    .tvFocusHighlight(CircleShape),
+                            contentAlignment = Alignment.Center,
                         ) {
-                            Icon(MetrolistIcons.Default.Search, stringResource(Res.string.search_songs))
+                            Icon(
+                                MetrolistIcons.Default.Search,
+                                contentDescription = stringResource(Res.string.search_songs),
+                                tint = Color.White,
+                                modifier = Modifier.size(20.dp),
+                            )
                         }
                     }
                 }
