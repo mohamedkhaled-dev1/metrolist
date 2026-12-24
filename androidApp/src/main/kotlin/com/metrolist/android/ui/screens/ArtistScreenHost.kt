@@ -9,7 +9,10 @@ import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -210,7 +213,12 @@ fun ArtistScreenHost(
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(Res.string.retry)) }
             } else {
-                ContainedLoadingIndicator()
+                // MOKA: pagination shows a bare spinner, not a filled Material container.
+                CircularProgressIndicator(
+                    modifier = Modifier.size(18.dp),
+                    strokeWidth = 1.5.dp,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
+                )
             }
         },
         isLoading = uiState.isLoading,
