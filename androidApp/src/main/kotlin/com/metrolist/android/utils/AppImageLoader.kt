@@ -15,6 +15,7 @@ import coil3.memory.MemoryCache
 import coil3.network.DeDupeConcurrentRequestStrategy
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.CachePolicy
+import coil3.request.crossfade
 import coil3.request.ImageResult
 import coil3.request.SuccessResult
 import com.metrolist.android.playback.DownloadedArtwork
@@ -71,6 +72,9 @@ fun createAppImageLoader(context: Context): ImageLoader {
                 )
             }.diskCachePolicy(CachePolicy.ENABLED)
             .memoryCachePolicy(CachePolicy.ENABLED)
+            // MOKA motion: artwork settles in instead of snapping. This runs in the painter, not
+            // in composition, so it costs no frame work on the screens that scroll.
+            .crossfade(180)
             .build()
     return imageLoader
 }
