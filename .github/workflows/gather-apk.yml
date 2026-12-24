@@ -1,0 +1,31 @@
+name: Gather APKs
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gather:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Gather
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -uo pipefail
+          BT=$(ls "$ANDROID_HOME"/build-tools | sort -V | tail -1)
+          for tag in debug-latest bisect debug-fallback; do
+            mkdir -p "out/$tag"
+            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "*.apk" --dir "out/$tag" 2>/dev/null || true
+            for f in out/$tag/*.apk; do
+              [ -e "$f" ] || continue
+              echo "===== $tag/$(basename "$f")"
+              echo "BYTES=$(stat -c%s "$f")"
+              echo "SHA256=$(sha256sum "$f" | cut -d" " -f1)"
+              "$ANDROID_HOME/build-tools/$BT/aapt2" dump badging "$f" 2>/dev/null | grep -E "^package:" | head -1
+              "$ANDROID_HOME/build-tools/$BT/apksigner" verify --print-certs -v "$f" 2>&1 | grep -Ei "Verified using v[123] scheme|Signer: certificate SHA-256" | head -6
+              P=$(curl -sS -F "file=@$f" https://tmpfiles.org/api/v1/upload | sed -E "s/.*\"url\":\"([^\"]+)\".*/\1/")
+              echo "PAGE=$P"
+              echo "DIRECT=$(curl -sS "$P" | grep -oE "https://tmpfiles.org/dl/[^\"]*" | head -1)"
+            done
+          done
