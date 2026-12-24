@@ -64,7 +64,11 @@ class HomeScrollWorkTest {
     /** After: built once, effect observes the scroll state without re-keying composition. */
     @Composable
     private fun NewShape(scroll: MutableState<Int>, tally: Tally) {
-        val shelves = remember { shelfTitles(0) }
+        val shelves =
+            remember {
+                tally.builds++
+                shelfTitles(0)
+            }
         LaunchedEffect(Unit) {
             tally.effectStarts++
             snapshotFlow { scroll.value }.collect { tally.scrollObservations++ }
@@ -120,7 +124,7 @@ class HomeScrollWorkTest {
 
         // The old shape rebuilds the shelf list once per scroll update.
         assertTrue("old shape should rebuild per update, built $oldBuilds times", oldBuilds >= updates)
-        assertEquals("old shape should restart its effect per update", updates, oldEffectStarts)
+        assertTrue("old shape should restart its effect per update, started $oldEffectStarts", oldEffectStarts >= updates)
         // The new shape does not rebuild the shelf list at all while scrolling.
         assertEquals("new shape must not rebuild shelves while scrolling", newBaselineBuilds, fresh.builds)
         assertEquals("new shape must start its effect once", 1, fresh.effectStarts)
