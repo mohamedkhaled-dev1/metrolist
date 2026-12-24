@@ -67,6 +67,7 @@ private val MokaFaint = Color(0x7AFFFFFF)
 data class OndaPlayerState(
     val title: String,
     val artist: String,
+    val artistId: String? = null,
     val album: String? = null,
     val artworkUrl: String? = null,
     val isPlaying: Boolean = false,
@@ -101,6 +102,7 @@ private fun mokaPageTint(seed: Color?): Color {
 fun OndaPlayerSurface(
     state: OndaPlayerState,
     onBack: () -> Unit,
+    onArtistClick: (String) -> Unit = {},
     onPlayPause: () -> Unit,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
@@ -177,6 +179,9 @@ fun OndaPlayerSurface(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Spacer(Modifier.height(5.dp))
+                    // The artist line opens the artist page, but only when the track actually names
+                    // one: a dead tap that lands on an empty page is worse than no tap at all.
+                    val artistId = state.artistId
                     Text(
                         text = state.artist,
                         color = MokaMuted,
@@ -184,6 +189,15 @@ fun OndaPlayerSurface(
                         fontWeight = FontWeight.Medium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        modifier =
+                            if (artistId.isNullOrBlank()) {
+                                Modifier
+                            } else {
+                                Modifier
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .clickable { onArtistClick(artistId) }
+                                    .padding(vertical = 2.dp, horizontal = 2.dp)
+                            },
                     )
                 }
                 Icon(
