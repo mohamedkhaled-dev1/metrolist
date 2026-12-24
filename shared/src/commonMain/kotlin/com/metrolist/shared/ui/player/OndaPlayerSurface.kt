@@ -15,6 +15,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitRelease
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,6 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,6 +55,9 @@ import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.theme.rememberArtworkSeedColor
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.delay
 
 private val MokaInk = Color(0xFFFFFFFF)
 private val MokaMuted = Color(0xB8FFFFFF)
@@ -72,6 +77,7 @@ data class OndaPlayerState(
     val progress: Float = 0f,
     val positionText: String = "0:00",
     val durationText: String = "0:00",
+    val durationMillis: Long = 0L,
     val queue: List<OndaQueueRow> = emptyList(),
 )
 
@@ -240,12 +246,21 @@ fun OndaPlayerSurface(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    imageVector = MetrolistIcons.Rounded.SkipPrevious,
-                    contentDescription = "Previous",
-                    tint = MokaInk,
-                    modifier = Modifier.size(38.dp).clickable { onPrevious() },
-                )
+                // Apple Music behaviour: a tap skips, a hold scrubs at 2x in that direction.
+                OndaHoldSeekButton(
+                    direction = -1,
+                    progress = state.progress,
+                    durationMillis = state.durationMillis,
+                    onTap = onPrevious,
+                    onSeek = onSeek,
+                ) {
+                    Icon(
+                        imageVector = MetrolistIcons.Rounded.SkipPrevious,
+                        contentDescription = "Previous",
+                        tint = MokaInk,
+                        modifier = Modifier.size(38.dp),
+                    )
+                }
                 Spacer(Modifier.width(46.dp))
                 Icon(
                     imageVector = if (state.isPlaying) MetrolistIcons.Filled.Pause else MetrolistIcons.Filled.PlayArrow,
@@ -254,12 +269,20 @@ fun OndaPlayerSurface(
                     modifier = Modifier.size(58.dp).clickable { onPlayPause() },
                 )
                 Spacer(Modifier.width(46.dp))
-                Icon(
-                    imageVector = MetrolistIcons.Rounded.SkipNext,
-                    contentDescription = "Next",
-                    tint = MokaInk,
-                    modifier = Modifier.size(38.dp).clickable { onNext() },
-                )
+                OndaHoldSeekButton(
+                    direction = 1,
+                    progress = state.progress,
+                    durationMillis = state.durationMillis,
+                    onTap = onNext,
+                    onSeek = onSeek,
+                ) {
+                    Icon(
+                        imageVector = MetrolistIcons.Rounded.SkipNext,
+                        contentDescription = "Next",
+                        tint = MokaInk,
+                        modifier = Modifier.size(38.dp),
+                    )
+                }
             }
 
             Spacer(Modifier.height(30.dp))
@@ -284,6 +307,86 @@ fun OndaPlayerSurface(
 
             Spacer(Modifier.height(28.dp))
         }
+    }
+}
+
+private const val HOLD_SEEK_SPEED = 2f
+private const val HOLD_SEEK_TICK_MILLIS = 200L
+private const val HOLD_SEEK_START_MILLIS = 350L
+
+/**
+ * Where a press-and-hold scrub lands. Kept as a pure function so the behaviour can be tested
+ * without a player: [elapsedMillis] of holding at [speed]x moves the position that many times
+ * faster than real time, and the result never leaves the track.
+ */
+fun ondaHoldSeekFraction(
+    startFraction: Float,
+    elapsedMillis: Long,
+    durationMillis: Long,
+    speed: Float = HOLD_SEEK_SPEED,
+): Float {
+    if (durationMillis <= 0L) return startFraction.coerceIn(0f, 1f)
+    val advanced = (elapsedMillis.toFloat() * speed) / durationMillis.toFloat()
+    return (startFraction + advanced).coerceIn(0f, 1f)
+}
+
+/**
+ * A transport button that skips on tap and scrubs while held.
+ *
+ * The scrub is driven by elapsed hold time rather than by fighting the player's position updates,
+ * and it updates five times a second: at 2x that is a fifth of a second of movement per tick, which
+ * is smooth to the eye and costs almost nothing on a weak GPU. Releasing, cancelling, or the
+ * gesture being disposed all stop it, because the job is cancelled in the press block's finally.
+ */
+@Composable
+private fun OndaHoldSeekButton(
+    direction: Int,
+    progress: Float,
+    durationMillis: Long,
+    onTap: () -> Unit,
+    onSeek: (Float) -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    Box(
+        modifier =
+            Modifier
+                .size(38.dp)
+                .pointerInput(direction, durationMillis) {
+                    detectTapGestures(
+                        onPress = {
+                            var scrubbing = false
+                            val start = progress
+                            val job =
+                                scope.launch {
+                                    var elapsed = 0L
+                                    while (isActive) {
+                                        delay(HOLD_SEEK_TICK_MILLIS)
+                                        elapsed += HOLD_SEEK_TICK_MILLIS
+                                        if (elapsed < HOLD_SEEK_START_MILLIS) continue
+                                        scrubbing = true
+                                        onSeek(
+                                            ondaHoldSeekFraction(
+                                                startFraction = start,
+                                                elapsedMillis = elapsed,
+                                                durationMillis = durationMillis,
+                                                speed = HOLD_SEEK_SPEED * direction,
+                                            ),
+                                        )
+                                    }
+                                }
+                            try {
+                                awaitRelease()
+                            } finally {
+                                job.cancel()
+                                if (!scrubbing) onTap()
+                            }
+                        },
+                    )
+                },
+        contentAlignment = Alignment.Center,
+    ) {
+        content()
     }
 }
 
