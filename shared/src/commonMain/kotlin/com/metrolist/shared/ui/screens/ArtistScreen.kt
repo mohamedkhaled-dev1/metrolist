@@ -12,6 +12,7 @@ import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -368,7 +369,6 @@ private fun ArtistScreenLayout(
                 }
             }
         }
-
         if (isPullToRefreshSupported) {
             var userRefreshing by remember { mutableStateOf(false) }
             val isLoadingNow by rememberUpdatedState(isLoading && hasContent)
@@ -1101,7 +1101,6 @@ private fun ArtistHeaderDetails(
 
 private enum class ArtistActionSize { Compact, Medium, Expanded }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalSharedTransitionApi::class)
 @Composable
 private fun ArtistActionRow(
     isPlaceholder: Boolean,
@@ -1118,169 +1117,74 @@ private fun ArtistActionRow(
     onUnblockClick: () -> Unit,
     onMenuClick: (() -> Unit)?,
 ) {
+    // MOKA: three circles and one white play under the name. No Material button group, no pills.
     val compact = size == ArtistActionSize.Compact
-    val rowHeight = 48.dp
-    val subscribeLabel = stringResource(if (isSubscribed) Res.string.subscribed else Res.string.subscribe)
-    val radioLabel = stringResource(Res.string.radio)
-    val shuffleLabel = stringResource(Res.string.shuffle)
-    val textStyle = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
-    val textMeasurer = rememberTextMeasurer()
-    val density = LocalDensity.current
-    val tonalColors = FilledTonalToggleButtonDefaults.colors()
-    val subscribeColor by animateColorAsState(
-        if (isSubscribed) MaterialTheme.colorScheme.primary else tonalColors.containerColor,
-        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-    )
-    val subscribeContentColor by animateColorAsState(
-        if (isSubscribed) MaterialTheme.colorScheme.onPrimary else tonalColors.contentColor,
-        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-    )
-    // BoxWithConstraints composes at the lookahead width; keep ButtonGroup and its menu at that width in both passes.
-    val actionSizing = LocalNavSharedTransitionScope.current?.run { Modifier.skipToLookaheadSize { true } } ?: Modifier
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val circleSize = if (compact) 48.dp else 56.dp
+    val playSize = if (compact) 56.dp else 64.dp
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         Row(
-            modifier = Modifier.fillMaxWidth().then(actionSizing),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            BoxWithConstraints(Modifier.weight(1f)) {
-                val widths =
-                    with(density) {
-                        artistActionWidths(
-                            availableWidth = constraints.maxWidth,
-                            subscribeLabelWidth = textMeasurer.measure(subscribeLabel, textStyle).size.width,
-                            radioLabelWidth = textMeasurer.measure(radioLabel, textStyle).size.width,
-                            showSubscribe = showSubscribe,
+            if (isPlaceholder) {
+                repeat(3) { ArtistPlaceholderBlock(Modifier.size(circleSize), CircleShape) }
+            } else {
+                if (showSubscribe) {
+                    MokaArtistCircle(circleSize, onSubscribeClick) {
+                        Icon(
+                            imageVector = if (isSubscribed) MetrolistIcons.Filled.Favorite else MetrolistIcons.Outlined.FavoriteBorder,
+                            contentDescription = stringResource(if (isSubscribed) Res.string.subscribed else Res.string.subscribe),
+                            modifier = Modifier.size(22.dp),
                         )
-                    }
-                if (isPlaceholder) {
-                    Row(
-                        Modifier.loadingShimmer().clearAndSetSemantics {},
-                        horizontalArrangement = Arrangement.spacedBy(widths.spacing),
-                    ) {
-                        if (showSubscribe) {
-                            ArtistPlaceholderBlock(Modifier.width(widths.subscribeWidth).height(rowHeight), CircleShape)
-                            Spacer(Modifier.width(widths.separation))
-                        }
-                        ArtistPlaceholderBlock(Modifier.width(widths.radioWidth).height(rowHeight), MaterialTheme.shapes.small)
-                        ArtistPlaceholderBlock(Modifier.width(widths.shuffleWidth).height(rowHeight), MaterialTheme.shapes.small)
-                        ArtistPlaceholderBlock(Modifier.width(widths.playWidth).height(rowHeight), MaterialTheme.shapes.small)
-                    }
-                } else {
-                    ButtonGroup(
-                        overflowIndicator = { ButtonGroupDefaults.OverflowIndicator(it) },
-                        expandedRatio = 1f,
-                        horizontalArrangement = Arrangement.spacedBy(widths.spacing),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        if (showSubscribe) {
-                            customItem(
-                                buttonGroupContent = {
-                                    val interactionSource = remember { MutableInteractionSource() }
-                                    Box(Modifier.animateWidth(interactionSource, 12.dp).width(widths.subscribeWidth).height(rowHeight)) {
-                                        FilledTonalToggleButton(
-                                            checked = isSubscribed,
-                                            onCheckedChange = { onSubscribeClick() },
-                                            interactionSource = interactionSource,
-                                            modifier = Modifier.fillMaxSize(),
-                                            shapes =
-                                                FilledTonalToggleButtonDefaults.shapesFor(rowHeight).copy(
-                                                    shape = MaterialTheme.shapes.small,
-                                                    checkedShape = MaterialTheme.shapes.medium,
-                                                ),
-                                            contentPadding = PaddingValues(horizontal = 12.dp),
-                                            colors =
-                                                tonalColors.copy(
-                                                    containerColor = subscribeColor,
-                                                    contentColor = subscribeContentColor,
-                                                    checkedContainerColor = subscribeColor,
-                                                    checkedContentColor = subscribeContentColor,
-                                                ),
-                                        ) {
-                                            Text(subscribeLabel, style = textStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        }
-                                        SubscribeConfetti(subscribeSuccessCount, Modifier.matchParentSize())
-                                    }
-                                },
-                                menuContent = { DropdownMenuItem(text = { Text(subscribeLabel) }, onClick = onSubscribeClick) },
-                            )
-                        }
-                        if (showSubscribe) {
-                            customItem(
-                                buttonGroupContent = { Spacer(Modifier.width(widths.separation)) },
-                                menuContent = {},
-                            )
-                        }
-                        listOf(radioLabel, shuffleLabel).forEachIndexed { index, label ->
-                            val onClick = if (index == 0) onMixClick else onShuffleClick
-                            val showLabel = index == 0 && widths.labelRadio
-                            customItem(
-                                buttonGroupContent = {
-                                    val interactionSource = remember { MutableInteractionSource() }
-                                    val shapes =
-                                        if (index == 0) {
-                                            ButtonGroupDefaults.connectedLeadingButtonShapes()
-                                        } else {
-                                            ButtonGroupDefaults.connectedMiddleButtonShapes()
-                                        }
-                                    FilledTonalButton(
-                                        onClick = onClick,
-                                        interactionSource = interactionSource,
-                                        modifier =
-                                            Modifier
-                                                .animateWidth(interactionSource, 12.dp)
-                                                .width(if (index == 0) widths.radioWidth else widths.shuffleWidth)
-                                                .height(rowHeight),
-                                        shapes = ButtonDefaults.shapes(shape = shapes.shape, pressedShape = shapes.pressedShape),
-                                        contentPadding = PaddingValues(horizontal = if (showLabel) 12.dp else 0.dp),
-                                    ) {
-                                        Icon(
-                                            if (index == 0) MetrolistIcons.Outlined.Sensors else MetrolistIcons.Rounded.Shuffle,
-                                            if (showLabel) null else label,
-                                            Modifier.size(24.dp),
-                                        )
-                                        if (showLabel) {
-                                            Spacer(Modifier.width(8.dp))
-                                            Text(label, style = textStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        }
-                                    }
-                                },
-                                menuContent = { DropdownMenuItem(text = { Text(label) }, onClick = onClick) },
-                            )
-                        }
-                        customItem(
-                            buttonGroupContent = {
-                                val interactionSource = remember { MutableInteractionSource() }
-                                val shapes = ButtonGroupDefaults.connectedTrailingButtonShapes()
-                                Button(
-                                    onClick = onPlayAllClick,
-                                    interactionSource = interactionSource,
-                                    modifier = Modifier.animateWidth(interactionSource, 12.dp).width(widths.playWidth).height(rowHeight),
-                                    shapes = ButtonDefaults.shapes(shape = shapes.shape, pressedShape = shapes.pressedShape),
-                                    contentPadding = PaddingValues(0.dp),
-                                ) {
-                                    Icon(MetrolistIcons.Default.PlayArrow, stringResource(Res.string.artist_play_all), Modifier.size(32.dp))
-                                }
-                            },
-                            menuContent = {
-                                DropdownMenuItem(text = { Text(stringResource(Res.string.artist_play_all)) }, onClick = onPlayAllClick)
-                            },
-                        )
+                        SubscribeConfetti(subscribeSuccessCount, Modifier.matchParentSize())
                     }
                 }
-            }
-            if (!compact && onMenuClick != null) {
-                FilledTonalIconButton(
-                    onClick = onMenuClick,
-                    modifier = Modifier.size(rowHeight).navigationPopupSource(),
-                    shapes = IconButtonDefaults.shapes(),
-                ) {
-                    Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.artist_actions), modifier = Modifier.size(24.dp))
+                MokaArtistCircle(circleSize, onMixClick) {
+                    Icon(
+                        imageVector = MetrolistIcons.Outlined.Sensors,
+                        contentDescription = stringResource(Res.string.radio),
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
+                MokaArtistCircle(playSize, onPlayAllClick, filled = true) {
+                    Icon(
+                        imageVector = MetrolistIcons.Default.PlayArrow,
+                        contentDescription = stringResource(Res.string.artist_play_all),
+                        modifier = Modifier.size(30.dp),
+                    )
                 }
             }
         }
         if (!isPlaceholder && artist.isBlocked) {
             ArtistUnblockButton(onUnblockClick, unblockPadding)
+        }
+    }
+}
+
+@Composable
+private fun MokaArtistCircle(
+    size: Dp,
+    onClick: () -> Unit,
+    filled: Boolean = false,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    Box(
+        modifier =
+            Modifier
+                .size(size)
+                .clip(CircleShape)
+                .background(if (filled) Color.White else Color.White.copy(alpha = 0.14f))
+                .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.material3.LocalContentColor provides if (filled) Color.Black else Color.White,
+        ) {
+            content()
         }
     }
 }
@@ -1659,8 +1563,18 @@ private fun ArtistSongListItem(
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = 56.dp)
-                .clip(if (isCurrent) CircleShape else RoundedCornerShape(8.dp))
-                .background(colors.container)
+                .clip(RoundedCornerShape(8.dp))
+                .background(if (isCurrent) Color.White.copy(alpha = 0.06f) else Color.Transparent)
+                .drawBehind {
+                    if (!isCurrent) {
+                        drawLine(
+                            color = Color.White.copy(alpha = 0.07f),
+                            start = Offset(8.dp.toPx(), size.height),
+                            end = Offset(size.width - 8.dp.toPx(), size.height),
+                            strokeWidth = 1.dp.toPx(),
+                        )
+                    }
+                }
                 .currentSongSemantics(isCurrent, isPlaying)
                 .clickable(onClick = onClick)
                 .onSecondaryClick(onMenuClick)
