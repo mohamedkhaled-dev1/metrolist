@@ -1,0 +1,33 @@
+name: Relay APK
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    steps:
+      - name: relay
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -uo pipefail
+          mkdir -p out
+          BT=$(ls "$ANDROID_HOME"/build-tools | sort -V | tail -1)
+          echo "BUILDTOOLS=$BT"
+          for a in metrolist-debug-b76.apk metrolist-debug-b77.apk metrolist-debug-b78.apk; do
+            echo "===== $a"
+            if gh release download debug-latest --repo "$GITHUB_REPOSITORY" --pattern "$a" --dir out 2>/dev/null; then
+              f="out/$a"
+              echo "BYTES=$(stat -c%s "$f")"
+              echo "SHA256=$(sha256sum "$f" | cut -d" " -f1)"
+              unzip -tqq "$f" >/dev/null && echo "ZIP=ok" || echo "ZIP=BAD"
+              unzip -l "$f" | grep -c "AndroidManifest.xml" | sed "s/^/MANIFEST_ROWS=/"
+              "$ANDROID_HOME/build-tools/$BT/apksigner" verify --print-certs -v "$f" 2>&1 | grep -Ei "Verified|Signer|DN:|WARNING|ERROR|scheme" | head -40
+              "$ANDROID_HOME/build-tools/$BT/zipalign" -c -v 4 "$f" > /tmp/za.txt 2>&1 && echo "ALIGN=ok" || { echo "ALIGN=BAD"; tail -3 /tmp/za.txt; }
+              "$ANDROID_HOME/build-tools/$BT/aapt2" dump badging "$f" 2>/dev/null | grep -E "^package:|sdkVersion|targetSdkVersion|native-code|application-label:" | head -6
+              echo "URL=$(curl -sS -F "file=@$f" https://tmpfiles.org/api/v1/upload)"
+            else
+              echo "MISSING"
+            fi
+          done
