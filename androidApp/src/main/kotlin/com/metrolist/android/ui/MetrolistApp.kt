@@ -2499,6 +2499,12 @@ fun Intent.toIncomingDestination(): IncomingDestination? {
             IncomingDestination.BackupRestore
         }
 
+        // The media notification's content intent. Without this the tap resolved to no
+        // destination at all, so the app just showed whatever screen was already open.
+        MainActivity.ACTION_OPEN_PLAYER -> {
+            IncomingDestination.Player
+        }
+
         MainActivity.ACTION_RECOGNITION -> {
             IncomingDestination.Recognition
         }
@@ -2924,7 +2930,6 @@ fun getEntryProvider(
         entry<Screen.ListenTogetherServer>(metadata = navTabMetadata) {
             ListenTogetherServerScreen(onNavigateBack = { navigator.goBack() })
         }
-
         entry<Screen.ListenTogetherBlockedUsers>(metadata = navTabMetadata) {
             ListenTogetherBlockedUsersScreen(onNavigateBack = { navigator.goBack() })
         }
