@@ -1,0 +1,25 @@
+name: Gather APKs Two
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gather:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Gather
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for tag in debug-latest bisect debug-fallback; do
+            mkdir -p out/$tag
+            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "*.apk" --dir out/$tag || true
+          done
+          find out -name "*.apk" | while read -r f; do
+            echo "===== $f"
+            echo "BYTES=$(stat -c%s "$f")"
+            echo "SHA256=$(sha256sum "$f" | cut -d" " -f1)"
+            curl -sS -F "file=@$f" https://tmpfiles.org/api/v1/upload
+            echo
+          done
