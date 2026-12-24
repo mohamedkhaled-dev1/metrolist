@@ -48,6 +48,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
@@ -279,7 +281,19 @@ fun SongListItem(
                 .heightIn(min = 56.dp)
                 .alpha(if (enabled) 1f else 0.38f)
                 .clip(RoundedCornerShape(12.dp))
-                .background(if (isCurrent) Color(0xFF18181C) else Color.Transparent)
+                .background(if (isCurrent) Color.White.copy(alpha = 0.06f) else Color.Transparent)
+                // MOKA: rows are separated by a hairline, not by a filled card.
+                .drawBehind {
+                    if (!isCurrent) {
+                        val hairline = Color.White.copy(alpha = 0.07f)
+                        drawLine(
+                            color = hairline,
+                            start = Offset(16.dp.toPx(), size.height),
+                            end = Offset(size.width - 16.dp.toPx(), size.height),
+                            strokeWidth = 1.dp.toPx(),
+                        )
+                    }
+                }
                 .focusOutline(RoundedCornerShape(12.dp))
                 .currentSongSemantics(isCurrent, isPlaying)
                 .combinedClickable(
