@@ -1251,10 +1251,11 @@ private fun ArtistSectionContent(
             AlbumArtworkSource(release, token) {
                 onAlbumArtworkClick?.invoke(release, token) ?: onItemClick(release)
             }
+        // MOKA: the latest release sits on the page, not on a Material card.
         Surface(
             modifier = if (isWide) Modifier.padding(horizontal = 24.dp).fillMaxWidth() else artistCardModifier(false),
-            shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surfaceContainer,
+            shape = RoundedCornerShape(0.dp),
+            color = Color.Transparent,
         ) {
             Row(
                 modifier =
@@ -1794,8 +1795,8 @@ private fun ArtistAbout(
     Surface(
         onClick = { descriptionExpanded = !descriptionExpanded },
         modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
-        color = cardColor,
+        shape = RoundedCornerShape(0.dp),
+        color = Color.Transparent,
         contentColor = contentColor,
     ) {
         Column(Modifier.padding(horizontal = 20.dp, vertical = 14.dp)) {
