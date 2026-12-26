@@ -14,6 +14,10 @@ on:
       asset:
         description: Published asset file name
         required: true
+      res_from_ref:
+        description: Optional commit to take androidApp/src/main/res from (diagnostic only)
+        required: false
+        default: ""
 permissions:
   contents: write
 jobs:
@@ -47,6 +51,16 @@ jobs:
           mkdir -p "$HOME/.android"
           base64 -d .github/debug-keystore.b64 > "$HOME/.android/debug.keystore"
           cp "$HOME/.android/debug.keystore" .github/release-keystore.jks
+      # Diagnostic only: build one tree with another commit's res/, to tell whether the
+      # resources are what a device refuses. Never committed back.
+      - name: Take res/ from another commit
+        if: ${{ inputs.res_from_ref != '' }}
+        run: |
+          git fetch --depth=1 origin "${{ inputs.res_from_ref }}"
+          git checkout "${{ inputs.res_from_ref }}" -- androidApp/src/main/res
+          echo "res/ now from ${{ inputs.res_from_ref }}"
+          git status --porcelain | head -20
+
       - name: Apply the Onda chrome patch if present
         run: |
           if [ -f .github/restyle/apply.py ]; then python3 .github/restyle/apply.py; else echo "no patch script at this ref"; fi
