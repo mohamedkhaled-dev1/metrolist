@@ -583,6 +583,7 @@ fun LibraryScreen(
                                     MokaLibraryFilter.ALBUMS -> LibraryFilter.ALBUMS
                                     MokaLibraryFilter.SONGS -> LibraryFilter.TRACKS
                                     MokaLibraryFilter.ARTISTS -> LibraryFilter.ARTISTS
+                                    MokaLibraryFilter.DOWNLOADED -> LibraryFilter.DOWNLOADED
                                 },
                             )
                         },
