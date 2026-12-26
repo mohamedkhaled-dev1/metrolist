@@ -47,6 +47,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.metrolist.shared.ui.components.MokaArtworkTint
 import com.metrolist.shared.ui.components.focusOutline
 
 val LocalFloatingNavBar = compositionLocalOf { false }
@@ -123,18 +124,26 @@ private fun <T> FloatingNavigationBar(
             contentColor = MaterialTheme.colorScheme.onSurface,
             shadowElevation = FloatingBarShadow,
         ) {
-            Row(
-                modifier = Modifier.wrapContentWidth().padding(horizontal = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                pillItems.forEach { item ->
-                    FloatingNavigationItem(
-                        item = item,
-                        selected = item.key == selectedKey,
-                        onClick = { onSelect(item.key) },
-                        modifier = itemModifier(item.key),
-                    )
+            Box {
+                // MOKA: the artwork tint sits under the tabs, so the capsule reads as glass over
+                // whatever is playing rather than a flat grey pill.
+                MokaArtworkTint(
+                    modifier = Modifier.matchParentSize(),
+                    scrimAlpha = 0.62f,
+                )
+                Row(
+                    modifier = Modifier.wrapContentWidth().padding(horizontal = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                        pillItems.forEach { item ->
+                        FloatingNavigationItem(
+                            item = item,
+                            selected = item.key == selectedKey,
+                            onClick = { onSelect(item.key) },
+                            modifier = itemModifier(item.key),
+                        )
+                    }
                 }
             }
         }
