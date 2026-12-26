@@ -1,78 +1,65 @@
 # MOKA progress
 
-Last updated: 26 Dec 2026, 16:15 EET. Written so that someone with no memory of the session can
-continue. Trust `git log --oneline -30` over this file; it is updated after each piece lands.
+Last updated: 26 Dec 2026, 17:49 EET. Trust `git log --oneline -30` over this file.
 
 ## Where it stands
 
-Milestone A, the player. Committed and pushed, **not yet compiled by CI since the player rebuild**.
-The Onda surface is the Now Playing page and the lyrics page and queue sheet are hosted over it.
+Milestone A shipped as **build 86** (`metrolist-debug-b86.apk`, sha256
+115302fa..., 50,450,834 bytes, versionName 14.1.0-restyle.86, versionCode 242).
+Green in CI and downloaded and hashed locally; the APK contains MokaPlayer, MokaArtworkTint and the
+tab press spring. Build 85 is also green and is the fallback.
 
-## Done and committed to main
+## What is in it
 
-- `aee2b91` `MokaLaunch.kt`: in-app launch screen, `R.drawable.moka_splash` at `ContentScale.Fit`.
-- `1aff9b4` `values-v31/themes.xml`: `windowSplashScreenAnimatedIcon` is `@drawable/ic_launcher_foreground`.
-  It must stay a **drawable**, never a mipmap.
-- `f71d455` `MainActivity.kt`: mounts `MokaLaunchOverlay` at zIndex 10 inside the `showContent` Box.
-- `5856268` `MobileApp.kt`: the tab bar always floats; the stored `floatingNavBar` preference is ignored.
-- `f0b42f2` / `0b52b6d` `MokaLibraryScreen.kt`, `LibraryScreen.kt`: the Library page.
-- `64482ea` `androidApp/.../MokaMotion.kt`: spring specs, a haptics helper and the frame meter
-  (started from `MainActivity`; writes `filesDir/crashes/frames.txt`).
-- 26 Dec, player: `MokaPlayer.kt` (new) hosts the lyrics page and the queue sheet over
-  `OndaPlayerSurface`, wires artist tap, shuffle, repeat, favourite, and closes overlays on back.
-  `PlayerScreen.kt` now calls it and **the ~2440 dead lines below the old early `return` are gone**.
-  The call site passes `artistId`, `isShuffled`, `repeatMode` (media3 Int mapped 1→ONE, 2→ALL),
-  `durationMillis`, `onArtistClick`, `onShuffle`, `onRepeat` and a real `onShowQueue`.
-- `OndaPlayerSurface.kt`: `MokaChip` defined (it was referenced but missing, so the tree did not
-  compile after `1e45ea5`), press springs on the handle, star, play/pause and footer labels, and a
-  Shuffle label so the shuffle toggle is reachable from the player.
-- `.github/restyle/apply.py`: `patch_player()` is retired. It stripped and re-inserted the Onda
-  block on every build, which is what silently reverted the call-site fix in builds 80 and 81.
+- Player: `MokaPlayer.kt` hosts the lyrics page and the queue sheet over `OndaPlayerSurface`, wires
+  artist tap, shuffle, repeat, favourite and the sleep timer, and closes overlays on back. The
+  ~2440 dead lines below the old early `return` in `PlayerScreen.kt` are gone.
+- Artwork tint: `MokaArtworkTint.kt` with a small shared store. The mini player publishes the
+  artwork it shows; the floating bar draws it blurred and scrimmed under the tabs.
+- Motion: press springs on the player's handle, star, play/pause and footer labels, and on each tab;
+  haptics at every one of those call sites plus the mini player's play/pause and skip-next.
+- Icons: History and Downloaded use filled when active, outlined when not. The easter-egg tab stays
+  filled for both because there is no Outlined.QuestionMark.
+- Build plumbing: `apply.py`'s player patch is retired, the release build fails if `apply.py` rewrites
+  any tracked file, and `compile-check.yml` compiles every push to main (it can now push its error
+  file, so a red build explains itself).
 
-## Still to do, in order
+## Next, in order
 
-1. **Pre-blurred artwork** behind the mini player and the floating bar: one downscaled bitmap,
-   blurred once per track change, cached per URL. Never a live RenderEffect; the phone stutters.
-2. **Springs and haptics in the rest of the chrome**: mini player, tab bar, list row taps. The
-   player page has them now; the rest does not.
-3. **Tab bar icons**: History and Downloaded use the same Outlined icon for selected and unselected.
-   Filled when active, outlined when not, one family. (`MetrolistIcons.Filled.History` and
-   `.Filled.Download` both exist.)
-4. **Device verification** of the player: lyrics scroll and seek, queue drag/reorder, shuffle and
-   repeat state, artist tap, sleep timer from the queue.
+1. His device test of build 86, and the frames.txt content from Crash logs. That is the only
+   measurement of smoothness that exists.
+2. Put an overflow back on the player if he uses share, cast or the video toggle: the Onda surface
+   has no menu, and those controls lived in the stock page it replaced.
+3. List row taps still have no spring or haptic. The player, mini player and tab bar do.
 
-## Working rules in force
+## Traps, do not rediscover
 
-Commit and tag before large changes. Every build must build, install and not regress. Test each
-feature as it lands. Keep this file and `CHANGELOG.md` current. Never claim smoothness without a
-measurement. Every build ships with a five minute device test script.
-
-## Traps already found, do not rediscover
-
-- A **mipmap** in `windowSplashScreenAnimatedIcon` produces an APK Android refuses to install while
-  aapt2, apksigner, zipalign, dexdump and a zip audit all call it sound. Keep it a drawable.
-- `apply.py` used to regenerate the Onda block on **every** build and commit the result back, so a
-  hand edit inside that block never survived. That is why shuffle, repeat and artist tap kept dying.
-  Do not re-enable `patch_player()`.
-- A file uploaded through the GitHub web UI with a name that already exists becomes `Name (2).kt`,
-  which is a duplicate declaration and a red build. Check `git ls-files` after any upload.
-- `OndaPlayerSurface` referenced `MokaChip` before it was defined (`1e45ea5`). If the tree fails on
-  an unresolved colour, look for a referenced-but-undefined private val.
-- Sheets composed **after** an early `return` never render.
-- `SongItem.duration` is in **seconds**.
-- CompositionLocals with no default (e.g. `LocalPlaylistAdder`) throw outside the app root.
+- **The GitHub upload page renames a repeated upload to `Name (2).kt`.** That file is a duplicate
+  declaration of the whole file and fails the shared module, which is what made builds 83 and 84
+  red. Upload each file once per browser session, read the page and confirm the staged name is
+  exactly the filename, then commit. After committing, fetch the raw file and grep for the string
+  you added; if it is not there, the commit did not happen.
+- The commit button on the upload page is "Commit changes" (no ellipsis) and commits directly; on
+  the delete page it is "Commit changes..." which opens a dialog whose "Commit changes" must be
+  clicked. Clicking the wrong one navigates without committing, which is how a change looked landed
+  and was not.
+- GitHub's API answers can be stale for minutes; add a `?t=<epoch>` cache-buster, and read the raw
+  file rather than a blob page for a large file, because the blob page text does not include the
+  whole file.
+- `apply.py` regenerated the Onda player block on every build and committed the result back, which
+  reverted hand edits (builds 80 and 81). Do not re-enable `patch_player()`.
+- A mipmap in `windowSplashScreenAnimatedIcon` produces an APK Android refuses to install.
+- `SongItem.duration` is in seconds. Sheets composed after an early `return` never render.
+  CompositionLocals with no default throw outside the app root.
 
 ## Build and release route
 
-- Build: `.github/workflows/build-debug-apk.yml`, `workflow_dispatch` (run it from the cloud
-  browser: Actions → the workflow → Run workflow). versionCode = 156 + run number.
-- Artifact: release tag `debug-latest`, asset `metrolist-debug-b<N>.apk`.
-- The build commits `ci-last-error.txt` / `ci-apk-check.txt` and, if a patch changed anything,
-  `Onda chrome: ...` back to main. Expect those commits.
-- Delivery: the GitHub asset URL works on his phone. Every build also needs exact bytes, sha256 and
-  a five minute device test script.
+- Build: `.github/workflows/build-debug-apk.yml`, `workflow_dispatch` from the cloud browser.
+  versionCode = 156 + run number. Signs with `.github/debug-keystore.b64`, same key every run.
+- Artifact: release tag `debug-latest`, asset `metrolist-debug-b<N>.apk`. The release body carries
+  the sha256, but the page can lag; hash the downloaded asset instead.
+- Delivery: the asset URL works on his phone.
 
 ## Tests run
 
-None on a device. There is no Android device and no emulator here. CI compiles. Any smoothness,
-haptic or frame claim must come from the person holding the phone.
+CI compiles and builds. No device, no emulator: smoothness, haptics and frame numbers come from him.

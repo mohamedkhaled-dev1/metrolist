@@ -5,6 +5,28 @@ Newest first. Each entry says what changed and how it was checked.
 ## Unreleased, milestone A
 
 ### Fixed
+- Lyrics and Queue open real surfaces over the player instead of setting state nothing rendered.
+- Shuffle and repeat work from the player, with a Shuffle label that highlights when on.
+- The artist line opens the artist page.
+- `OndaPlayerSurface` referenced `MokaChip` without defining it, so the tree did not compile.
+- `.github/restyle/apply.py` no longer regenerates the Onda player block on every build. It had been
+  reverting hand edits and committing the revert back.
+
+### Added
+- `MokaPlayer.kt`: the Now Playing page with the lyrics page, the queue sheet and the sleep timer.
+- `MokaArtworkTint.kt`: the current artwork, blurred and scrimmed, behind the floating tab bar; the
+  mini player publishes what it is showing and draws its blur from a prepared bitmap only.
+- Press springs and haptics across the player, the mini player and the tab bar.
+- Tab icons: filled when active, outlined when not.
+- `compile-check.yml`: compiles every push to main; the release build fails if `apply.py` rewrites a
+  tracked file.
+
+### Not yet
+- Springs and haptics on list row taps.
+- An overflow menu on the player for share, cast and the video toggle, which the Onda surface does
+  not have.
+
+### Fixed
 - Lyrics and Queue on the player now open real surfaces. The Onda surface replaced the screen that
   hosted them instead of wrapping it, so both labels set state nothing rendered. `MokaPlayer.kt`
   hosts `LyricsViewWithPosition` and `QueueScreen` over the surface, exactly as the fullscreen
