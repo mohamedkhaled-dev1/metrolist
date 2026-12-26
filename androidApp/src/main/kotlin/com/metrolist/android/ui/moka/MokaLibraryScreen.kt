@@ -4,6 +4,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -70,75 +72,27 @@ fun MokaLibraryScreen(
             }
         }
 
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    // MOKA: a hairline field on the page, not a filled Material search box.
-                    .background(Color.White.copy(alpha = 0.04f))
-                    .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(14.dp))
-                    .clickable { onSearchClick() }
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Canvas(modifier = Modifier.size(16.dp)) {
-                    drawCircle(
-                        color = MokaMuted,
-                        radius = size.minDimension * 0.34f,
-                        center = Offset(size.width * 0.42f, size.height * 0.42f),
-                        style = Stroke(width = size.minDimension * 0.12f),
-                    )
-                    drawLine(
-                        color = MokaMuted,
-                        start = Offset(size.width * 0.66f, size.height * 0.66f),
-                        end = Offset(size.width * 0.95f, size.height * 0.95f),
-                        strokeWidth = size.minDimension * 0.12f,
-                    )
-                }
-                Spacer(Modifier.width(12.dp))
-                Text(text = "Artists, Albums, Songs", color = MokaMuted, fontSize = 17.sp)
-            }
-        }
-
         Spacer(Modifier.height(14.dp))
 
-        MokaLibraryFilterRow(
-            glyphIndex = 0,
-            label = "Playlists",
-            count = counts.playlists,
-            onClick = { onOpenFilter(MokaLibraryFilter.PLAYLISTS) },
-        )
-        MokaLibraryFilterRow(
-            glyphIndex = 1,
-            label = "Albums",
-            count = counts.albums,
-            onClick = { onOpenFilter(MokaLibraryFilter.ALBUMS) },
-        )
-        MokaLibraryFilterRow(
-            glyphIndex = 2,
-            label = "Songs",
-            count = counts.songs,
-            onClick = { onOpenFilter(MokaLibraryFilter.SONGS) },
-        )
-        MokaLibraryFilterRow(
-            glyphIndex = 3,
-            label = "Artists",
-            count = counts.artists,
-            onClick = { onOpenFilter(MokaLibraryFilter.ARTISTS) },
-        )
 
-        Spacer(Modifier.height(20.dp))
-        MokaSectionHeader(title = "Downloads", actionLabel = "See All", onSeeAll = { onSeeAll("downloads") })
-        Spacer(Modifier.height(8.dp))
-        downloads.forEach { item ->
-            MokaLibraryRow(item = item, trailing = MokaRowTrailing.DOWNLOADED, onClick = { onItemClick(item.id) }, onLongClick = { onItemLongClick(item.id) })
-        }
+        MokaTileRows(items = downloads.ifEmpty { recentlyAdded }, onItemClick = onItemClick)
 
-        Spacer(Modifier.height(20.dp))
-        MokaSectionHeader(title = "Recently Added", actionLabel = "See All", onSeeAll = { onSeeAll("recent") })
-        Spacer(Modifier.height(8.dp))
+        MokaLibraryFilterRow(glyphIndex = 0, label = "Playlists", onClick = { onOpenFilter(MokaLibraryFilter.PLAYLISTS) })
+        MokaLibraryFilterRow(glyphIndex = 3, label = "Artists", onClick = { onOpenFilter(MokaLibraryFilter.ARTISTS) })
+        MokaLibraryFilterRow(glyphIndex = 1, label = "Albums", onClick = { onOpenFilter(MokaLibraryFilter.ALBUMS) })
+        MokaLibraryFilterRow(glyphIndex = 2, label = "Songs", onClick = { onOpenFilter(MokaLibraryFilter.SONGS) })
+        MokaLibraryFilterRow(glyphIndex = 4, label = "Downloaded", onClick = { onOpenFilter(MokaLibraryFilter.DOWNLOADED) })
+
+        Spacer(Modifier.height(24.dp))
+        Text(
+            text = "Recently Added",
+            color = MokaInk,
+            fontSize = 24.sp,
+            lineHeight = 30.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-0.6).sp,
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 10.dp),
+        )
         recentlyAdded.forEach { item ->
             MokaLibraryRow(item = item, trailing = MokaRowTrailing.NONE, onClick = { onItemClick(item.id) }, onLongClick = { onItemLongClick(item.id) })
         }
@@ -149,7 +103,6 @@ fun MokaLibraryScreen(
 private fun MokaLibraryFilterRow(
     glyphIndex: Int,
     label: String,
-    count: Int,
     onClick: () -> Unit,
 ) {
     Row(
@@ -171,11 +124,58 @@ private fun MokaLibraryFilterRow(
             fontWeight = FontWeight.SemiBold,
         )
         Spacer(Modifier.weight(1f))
-        Text(text = count.toString(), color = MokaMuted, fontSize = 17.sp)
+        Canvas(modifier = Modifier.size(14.dp)) {
+            drawLine(
+                color = MokaMuted,
+                start = Offset(size.width * 0.30f, size.height * 0.18f),
+                end = Offset(size.width * 0.68f, size.height * 0.50f),
+                strokeWidth = size.minDimension * 0.14f,
+            )
+            drawLine(
+                color = MokaMuted,
+                start = Offset(size.width * 0.68f, size.height * 0.50f),
+                end = Offset(size.width * 0.30f, size.height * 0.82f),
+                strokeWidth = size.minDimension * 0.14f,
+            )
+        }
     }
 }
 
-enum class MokaLibraryFilter { PLAYLISTS, ALBUMS, SONGS, ARTISTS }
+/** Two rows of small square tiles with the name underneath. Content, not navigation. */
+@Composable
+private fun MokaTileRows(
+    items: List<MokaShelfItem>,
+    onItemClick: (String) -> Unit,
+) {
+    val shown = items.take(6)
+    if (shown.isEmpty()) return
+    Column(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+        shown.chunked(3).forEach { rowItems ->
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                rowItems.forEach { item ->
+                    Column(modifier = Modifier.width(96.dp).clickable { onItemClick(item.id) }) {
+                        MokaArtwork(model = item.artwork, modifier = Modifier.size(96.dp).clip(RoundedCornerShape(3.dp)))
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = item.title,
+                            color = MokaInk,
+                            fontSize = 13.sp,
+                            lineHeight = 16.sp,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+        }
+    }
+}
+
+enum class MokaLibraryFilter { PLAYLISTS, ALBUMS, SONGS, ARTISTS, DOWNLOADED }
 
 enum class MokaRowTrailing { NONE, DOWNLOADED }
 
@@ -284,6 +284,32 @@ private fun MokaLibraryGlyph(glyphIndex: Int) {
                     topLeft = Offset(size.width * 0.16f, size.height * 0.46f),
                     size = Size(size.width * 0.68f, size.height * 0.52f),
                     style = Stroke(width = size.minDimension * 0.1f),
+                )
+            }
+            4 -> {
+                drawLine(
+                    color = MokaInk,
+                    start = Offset(size.width * 0.5f, size.height * 0.12f),
+                    end = Offset(size.width * 0.5f, size.height * 0.62f),
+                    strokeWidth = size.minDimension * 0.11f,
+                )
+                drawLine(
+                    color = MokaInk,
+                    start = Offset(size.width * 0.24f, size.height * 0.40f),
+                    end = Offset(size.width * 0.5f, size.height * 0.66f),
+                    strokeWidth = size.minDimension * 0.11f,
+                )
+                drawLine(
+                    color = MokaInk,
+                    start = Offset(size.width * 0.76f, size.height * 0.40f),
+                    end = Offset(size.width * 0.5f, size.height * 0.66f),
+                    strokeWidth = size.minDimension * 0.11f,
+                )
+                drawLine(
+                    color = MokaInk,
+                    start = Offset(size.width * 0.22f, size.height * 0.88f),
+                    end = Offset(size.width * 0.78f, size.height * 0.88f),
+                    strokeWidth = size.minDimension * 0.11f,
                 )
             }
         }
