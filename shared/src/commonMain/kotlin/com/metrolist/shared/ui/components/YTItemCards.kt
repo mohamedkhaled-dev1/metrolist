@@ -7,6 +7,8 @@
 
 package com.metrolist.shared.ui.components
 
+import com.metrolist.shared.ui.haptics.HapticEvent
+import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -266,6 +268,7 @@ fun SongListItem(
     enabled: Boolean = !song.isUnavailable,
 ) {
     val effectiveSong = SongMetadataState.displayed(song)
+    val haptics = rememberMetrolistHaptics()
     val hasArtwork = song.thumbnail != null && (isCurrent || showThumbnail || leadingContent != null || index == null)
     val colors = animateCurrentSongColors(isCurrent)
     val contentColor = colors.content
@@ -298,13 +301,23 @@ fun SongListItem(
                 .currentSongSemantics(isCurrent, isPlaying)
                 .combinedClickable(
                     onClick = {
+                        // MOKA: every row answers the finger the same way the chrome does.
+                        haptics.perform(HapticEvent.PRESS)
                         if (enabled) {
                             onClick()
                         } else if (song.isUnavailable) {
                             UnavailableSongTaps.tapped()
                         }
                     },
-                    onLongClick = if (longClickEnabled) onLongClick ?: onShowMenu else null,
+                    onLongClick =
+                        if (longClickEnabled) {
+                            {
+                                haptics.perform(HapticEvent.LONG_PRESS)
+                                (onLongClick ?: onShowMenu)()
+                            }
+                        } else {
+                            null
+                        },
                 ).onSecondaryClick(onShowMenu)
                 .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
