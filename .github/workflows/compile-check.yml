@@ -10,7 +10,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  # write, because the failure step commits the compiler errors to main so the next run can read them
+  contents: write
 
 concurrency:
   group: compile-check-${{ github.ref }}
