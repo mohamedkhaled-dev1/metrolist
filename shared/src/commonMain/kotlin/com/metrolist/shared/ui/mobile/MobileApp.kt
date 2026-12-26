@@ -862,13 +862,13 @@ fun MobileApp(
                 MobileRoute.History,
                 stringResource(Res.string.history),
                 MetrolistIcons.Outlined.History,
-                MetrolistIcons.Outlined.History,
+                MetrolistIcons.Filled.History,
             ),
             AdaptiveNavigationItem<MobileRoute>(
                 downloadsTabRoute,
                 stringResource(Res.string.downloaded),
                 MetrolistIcons.Outlined.Download,
-                MetrolistIcons.Outlined.Download,
+                MetrolistIcons.Filled.Download,
             ),
             AdaptiveNavigationItem<MobileRoute>(
                 MobileRoute.EasterEgg,
