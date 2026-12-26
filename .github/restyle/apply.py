@@ -120,6 +120,10 @@ def patch_app():
 
 
 def patch_player():
+    # Retired 26 Dec 2026: the player is authored in the repository now. This patch used to
+    # strip and re-insert the Onda surface block on every build, which silently reverted hand
+    # edits to PlayerScreen.kt (builds 80 and 81 both did). Nothing calls it any more.
+    return
     if not PLAYER.exists():
         print("PlayerScreen.kt missing")
         return
@@ -914,7 +918,6 @@ def patch_moka_search_landing_shared():
 
 def main():
     patch_app()
-    patch_player()
     patch_miniplayer()
     patch_search()
     patch_search_recent()
