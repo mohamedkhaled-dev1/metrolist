@@ -59,6 +59,25 @@ jobs:
             exit 1
           fi
 
+      # Durable guard: the v31 splash icon is what made builds 77, 78, 86 and 87 refuse to install
+      # on Android 12+ ("package appears to be invalid") while every static check called them sound.
+      # A commit alone is not enough - a build script already reinstated an old block over hand
+      # edits once - so this fails the build if the attribute is ever anything but moka_splash.
+      - name: Fail if the v31 splash icon is not moka_splash
+        run: |
+          FILE=androidApp/src/main/res/values-v31/themes.xml
+          WANT='<item name="windowSplashScreenAnimatedIcon">@drawable/moka_splash</item>'
+          if [ ! -f "$FILE" ]; then
+            echo "::error::$FILE is missing"
+            exit 1
+          fi
+          if ! grep -qF "$WANT" "$FILE"; then
+            echo "::error::$FILE must keep windowSplashScreenAnimatedIcon on @drawable/moka_splash; anything else ships an APK Android refuses to install."
+            grep -n "windowSplashScreenAnimatedIcon" "$FILE" || true
+            exit 1
+          fi
+          echo "v31 splash icon is @drawable/moka_splash."
+
       - name: Compile the app
         run: |
           set -o pipefail
