@@ -1,0 +1,326 @@
+/**
+ * Metrolist Project (C) 2026
+ * Licensed under GPL-3.0 | See git history for contributors
+ *
+ * MOKA: the Now Playing page, with the lyrics page and the queue sheet hosted over it.
+ *
+ * OndaPlayerSurface stays a pure value renderer so it can be rendered in CI without a player.
+ * Everything that needs the view model lives here, which is the piece that was missing: the
+ * surface's Lyrics and Queue labels set state that nothing rendered, so they looked dead.
+ */
+
+package com.metrolist.shared.ui.player
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.metrolist.shared.ui.haptics.HapticEvent
+import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
+import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.navigation.blockInput
+import com.metrolist.shared.viewmodels.PlayerViewModel
+
+/** The scrim the lyrics page and the queue sheet sit on, so the artwork still reads behind them. */
+private val MokaOverlayScrim = Color(0xB3000000)
+
+/**
+ * A tap target that dips under the finger on a spring and comes back with a little overshoot.
+ * The spring is the shared press spec, so every control on this page feels the same.
+ */
+@Composable
+internal fun MokaPressTarget(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    contentAlignment: Alignment = Alignment.Center,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.9f else 1f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+        label = "mokaPress",
+    )
+    Box(
+        modifier =
+            modifier
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                }.clickable(interactionSource = interaction, indication = null, onClick = onClick),
+        contentAlignment = contentAlignment,
+        content = content,
+    )
+}
+
+/**
+ * The MOKA Now Playing page.
+ *
+ * The surface is the page; the lyrics and the queue are layered over it, driven by the same
+ * uiState flags the stock player used. Haptics live at the call sites here rather than inside the
+ * surface, so the surface keeps rendering in CI where there is no settings store.
+ */
+@Composable
+internal fun MokaPlayer(
+    state: OndaPlayerState,
+    viewModel: PlayerViewModel,
+    uiState: PlayerViewModel.PlayerUiState,
+    isCasting: Boolean,
+    isBuffering: Boolean,
+    onBack: () -> Unit,
+    onPlayPause: () -> Unit,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    onSeek: (Float) -> Unit,
+    onFavorite: () -> Unit,
+    onShuffle: () -> Unit,
+    onRepeat: () -> Unit,
+    onArtistClick: (String) -> Unit,
+    onShowSleepTimer: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val haptics = rememberMetrolistHaptics()
+    Box(modifier.fillMaxSize()) {
+        OndaPlayerSurface(
+            state = state,
+            onBack = onBack,
+            onArtistClick = { id ->
+                haptics.perform(HapticEvent.PRESS)
+                onArtistClick(id)
+            },
+            onPlayPause = {
+                haptics.perform(HapticEvent.PRESS)
+                onPlayPause()
+            },
+            onPrevious = {
+                haptics.perform(HapticEvent.PRESS)
+                onPrevious()
+            },
+            onNext = {
+                haptics.perform(HapticEvent.PRESS)
+                onNext()
+            },
+            onSeek = onSeek,
+            onFavorite = {
+                haptics.toggle(!state.isFavorite)
+                onFavorite()
+            },
+            onShuffle = {
+                haptics.toggle(!state.isShuffled)
+                onShuffle()
+            },
+            onRepeat = {
+                haptics.perform(HapticEvent.PRESS)
+                onRepeat()
+            },
+            onShowLyrics = {
+                haptics.toggle(true)
+                viewModel.setLyricsVisible(true)
+            },
+            onShowQueue = {
+                haptics.toggle(true)
+                viewModel.setQueueVisible(true)
+            },
+            modifier = Modifier.fillMaxSize(),
+        )
+
+        MokaLyricsPage(
+            visible = uiState.isLyricsVisible,
+            uiState = uiState,
+            viewModel = viewModel,
+            isCasting = isCasting,
+            isBuffering = isBuffering,
+            onClose = { viewModel.setLyricsVisible(false) },
+        )
+
+        MokaQueueSheet(
+            visible = uiState.isQueueVisible,
+            viewModel = viewModel,
+            onShowSleepTimer = onShowSleepTimer,
+            onNavigateToArtist = onArtistClick,
+            onClose = { viewModel.setQueueVisible(false) },
+        )
+    }
+}
+
+/**
+ * Lyrics take the page, the way the reference does: the artwork's colour stays behind a scrim,
+ * the words sit on top, and the chevron puts the player back.
+ */
+@Composable
+private fun MokaLyricsPage(
+    visible: Boolean,
+    uiState: PlayerViewModel.PlayerUiState,
+    viewModel: PlayerViewModel,
+    isCasting: Boolean,
+    isBuffering: Boolean,
+    onClose: () -> Unit,
+) {
+    AnimatedVisibility(
+        visible = visible,
+        enter =
+            fadeIn(animationSpec = tween(200)) +
+                slideInVertically(
+                    animationSpec = spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow),
+                    initialOffsetY = { height -> height / 8 },
+                ),
+        exit =
+            fadeOut(animationSpec = tween(160)) +
+                slideOutVertically(animationSpec = tween(200), targetOffsetY = { height -> height / 10 }),
+    ) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .background(MokaOverlayScrim)
+                    .windowInsetsPadding(WindowInsets.statusBars)
+                    .windowInsetsPadding(WindowInsets.navigationBars),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 6.dp, bottom = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = uiState.currentSong?.title.orEmpty(),
+                        color = Color.White,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = uiState.currentSong?.artists?.joinToString(", ") { it.name }.orEmpty(),
+                        color = Color.White.copy(alpha = 0.7f),
+                        fontSize = 13.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                MokaPressTarget(onClick = onClose, modifier = Modifier.size(44.dp)) {
+                    Icon(
+                        imageVector = MetrolistIcons.Rounded.KeyboardArrowDown,
+                        contentDescription = "Close lyrics",
+                        tint = Color.White,
+                        modifier = Modifier.size(28.dp),
+                    )
+                }
+            }
+            Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 24.dp)) {
+                LyricsViewWithPosition(
+                    viewModel = viewModel,
+                    lyrics = uiState.lyrics,
+                    songwriters = uiState.lyricsSongwriters,
+                    agents = uiState.lyricsAgents,
+                    provider = uiState.lyricsProvider,
+                    timingOffsetMs = uiState.lyricsOffsetMs,
+                    onSeek = viewModel::seekToPosition,
+                    isLoading = uiState.isLyricsLoading,
+                    textColor = Color.White,
+                    isCasting = isCasting,
+                    isBuffering = isBuffering,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * The queue rides up from the bottom as a sheet. QueueScreen is the same one the stock player
+ * used, so drag, swipe, reorder and undo all keep working.
+ */
+@Composable
+private fun MokaQueueSheet(
+    visible: Boolean,
+    viewModel: PlayerViewModel,
+    onShowSleepTimer: () -> Unit,
+    onNavigateToArtist: (String) -> Unit,
+    onClose: () -> Unit,
+) {
+    AnimatedVisibility(
+        visible = visible,
+        enter =
+            fadeIn(animationSpec = tween(160)) +
+                slideInVertically(
+                    animationSpec = spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow),
+                    initialOffsetY = { height -> height },
+                ),
+        exit =
+            fadeOut(animationSpec = tween(140)) +
+                slideOutVertically(animationSpec = tween(200), targetOffsetY = { height -> height }),
+    ) {
+        Box(Modifier.fillMaxSize()) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.45f))
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = onClose,
+                    ),
+            )
+            Surface(
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .fillMaxHeight(0.86f)
+                        .blockInput(!visible),
+                shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+            ) {
+                QueueScreen(
+                    onClose = onClose,
+                    onShowSleepTimer = onShowSleepTimer,
+                    onNavigateToArtist = onNavigateToArtist,
+                    modifier = Modifier.fillMaxSize(),
+                    viewModel = viewModel,
+                    backHandlerEnabled = visible,
+                    handleDismissalBack = false,
+                )
+            }
+        }
+    }
+}

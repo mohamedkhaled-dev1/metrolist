@@ -60,6 +60,8 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.delay
 
 private val MokaInk = Color(0xFFFFFFFF)
+/** The plate behind the contained artwork card while it loads. */
+private val MokaChip = Color(0x1FFFFFFF)
 private val MokaMuted = Color(0xB8FFFFFF)
 private val MokaFaint = Color(0x7AFFFFFF)
 
@@ -152,10 +154,7 @@ fun OndaPlayerSurface(
                 .padding(horizontal = 26.dp),
         ) {
             Spacer(Modifier.height(10.dp))
-            Box(
-                Modifier.fillMaxWidth().clickable { onBack() },
-                contentAlignment = Alignment.Center,
-            ) {
+            MokaPressTarget(onClick = onBack, modifier = Modifier.fillMaxWidth().height(28.dp)) {
                 Box(
                     Modifier
                         .size(width = 40.dp, height = 4.dp)
@@ -222,15 +221,14 @@ fun OndaPlayerSurface(
                             },
                     )
                 }
-                Icon(
-                    imageVector = if (state.isFavorite) MetrolistIcons.Filled.Star else MetrolistIcons.Outlined.Star,
-                    contentDescription = "Favourite",
-                    tint = if (state.isFavorite) MokaInk else MokaMuted,
-                    modifier =
-                        Modifier
-                            .size(26.dp)
-                            .clickable { onFavorite() },
-                )
+                MokaPressTarget(onClick = onFavorite, modifier = Modifier.size(44.dp)) {
+                    Icon(
+                        imageVector = if (state.isFavorite) MetrolistIcons.Filled.Star else MetrolistIcons.Outlined.Star,
+                        contentDescription = "Favourite",
+                        tint = if (state.isFavorite) MokaInk else MokaMuted,
+                        modifier = Modifier.size(26.dp),
+                    )
+                }
             }
 
             Spacer(Modifier.height(14.dp))
@@ -298,12 +296,14 @@ fun OndaPlayerSurface(
                     )
                 }
                 Spacer(Modifier.width(46.dp))
-                Icon(
-                    imageVector = if (state.isPlaying) MetrolistIcons.Filled.Pause else MetrolistIcons.Filled.PlayArrow,
-                    contentDescription = if (state.isPlaying) "Pause" else "Play",
-                    tint = MokaInk,
-                    modifier = Modifier.size(58.dp).clickable { onPlayPause() },
-                )
+                MokaPressTarget(onClick = onPlayPause, modifier = Modifier.size(58.dp)) {
+                    Icon(
+                        imageVector = if (state.isPlaying) MetrolistIcons.Filled.Pause else MetrolistIcons.Filled.PlayArrow,
+                        contentDescription = if (state.isPlaying) "Pause" else "Play",
+                        tint = MokaInk,
+                        modifier = Modifier.size(58.dp),
+                    )
+                }
                 Spacer(Modifier.width(46.dp))
                 OndaHoldSeekButton(
                     direction = 1,
@@ -330,10 +330,12 @@ fun OndaPlayerSurface(
             ) {
                 // Text labels rather than glyphs: the icon set in this app has no queue mark that
                 // resolves, and a label is honest where a borrowed icon would not be.
+                PlayerFooterLabel(text = "Shuffle", highlighted = state.isShuffled, onClick = onShuffle)
+                Spacer(Modifier.width(20.dp))
                 PlayerFooterLabel(text = "Lyrics", onClick = onShowLyrics)
-                Spacer(Modifier.width(34.dp))
+                Spacer(Modifier.width(20.dp))
                 PlayerFooterLabel(text = "Queue", onClick = onShowQueue)
-                Spacer(Modifier.width(34.dp))
+                Spacer(Modifier.width(20.dp))
                 PlayerFooterLabel(
                     text = "Repeat",
                     highlighted = state.repeatMode != RepeatMode.OFF,
@@ -440,12 +442,14 @@ private fun PlayerFooterLabel(
     highlighted: Boolean = false,
     onClick: () -> Unit,
 ) {
-    Text(
-        text = text,
-        color = if (highlighted) MokaInk else MokaMuted,
-        fontSize = 13.sp,
-        fontWeight = FontWeight.SemiBold,
-        letterSpacing = 0.4.sp,
-        modifier = Modifier.clickable { onClick() }.padding(vertical = 6.dp, horizontal = 4.dp),
-    )
+    MokaPressTarget(onClick = onClick) {
+        Text(
+            text = text,
+            color = if (highlighted) MokaInk else MokaMuted,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = 0.4.sp,
+            modifier = Modifier.padding(vertical = 8.dp, horizontal = 6.dp),
+        )
+    }
 }
