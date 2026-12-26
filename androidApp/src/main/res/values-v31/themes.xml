@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- MOKA: Android 12+ draws this icon inside a fixed mask, so it must be the bare mark.
-         The wordmark lockup is too wide for the mask and was being cropped; it belongs on the
-         in-app launch screen instead. -->
+    <!-- MOKA: 27 Dec 2026. The launcher foreground here (mipmap in b77/b78, drawable in b80+) is
+         what made the APK refuse to install on Android 12+ with "package appears to be invalid",
+         while every static check called it sound. moka_splash is the only icon this attribute has
+         been shown to install with. Do not point this at ic_launcher_foreground again. -->
     <style name="Theme.Metrolist.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@android:color/black</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/moka_splash</item>
         <item name="postSplashScreenTheme">@style/Theme.Metrolist</item>
     </style>
 </resources>
