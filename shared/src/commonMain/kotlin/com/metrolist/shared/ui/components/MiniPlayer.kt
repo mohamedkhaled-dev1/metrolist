@@ -98,6 +98,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.design.expressive.components.ExpressiveMiniPlayer
+import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.theme.getGradientColors
@@ -493,7 +494,10 @@ fun MiniPlayer(
                         }
 
                         IconButton(
-                            onClick = onSkipNext,
+                            onClick = {
+                                haptics.perform(HapticEvent.PRESS)
+                                onSkipNext()
+                            },
                             enabled = canSkipNext,
                             colors =
                                 IconButtonDefaults.iconButtonColors(
