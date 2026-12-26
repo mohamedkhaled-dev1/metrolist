@@ -42,6 +42,7 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -173,6 +174,8 @@ fun MiniPlayer(
 
     val bgStyle = Settings.shared.miniPlayerBackgroundStyle
     val useSolidBlack = bgStyle == "SOLID_BLACK"
+    // The tab bar tints itself with the same artwork, and it has no playback state of its own.
+    LaunchedEffect(song.previewThumbnailUrl) { MokaNowPlayingArtwork.publish(song.previewThumbnailUrl) }
     val useBlur = bgStyle == "BLURRED_ARTWORK" && song.thumbnail != null
     val useGradient = bgStyle == "GRADIENT"
     val baseSeedColor = MaterialTheme.colorScheme.primary
@@ -255,21 +258,14 @@ fun MiniPlayer(
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             if (useBlur) {
-                if (!supportsNativeBlur()) {
-                    BlurredArtworkBackground(
-                        url = song.previewThumbnailUrl,
-                        modifier = Modifier.fillMaxSize(),
-                        blurRadiusPx = with(LocalDensity.current) { 24.dp.toPx() },
-                        crossfade = true,
-                    )
-                } else {
-                    AsyncImage(
-                        url = song.previewThumbnailUrl,
-                        contentDescription = null,
-                        modifier = Modifier.fillMaxSize().artworkBlur(24.dp, backgroundColor),
-                        contentScale = ContentScale.Crop,
-                    )
-                }
+                // MOKA: one prepared bitmap, blurred once per track. The RenderEffect path was a
+                // live blur redrawn with the chrome and it is what stutters on a weak GPU.
+                BlurredArtworkBackground(
+                    url = song.previewThumbnailUrl,
+                    modifier = Modifier.fillMaxSize(),
+                    blurRadiusPx = with(LocalDensity.current) { 24.dp.toPx() },
+                    crossfade = true,
+                )
                 Box(
                     modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)),
                 )
