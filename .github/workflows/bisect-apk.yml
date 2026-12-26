@@ -75,6 +75,24 @@ jobs:
           ./gradlew :androidApp:assembleDebug --no-daemon --max-workers=4 --build-cache -Dorg.gradle.caching=true \
             "-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
             -PversionCodeOverride=${{ inputs.version_code }} -PappVersion=${{ inputs.version_name }} 2>&1 | tee bisect-build.log
+      # Match the release pipeline's signing shape (v1 + v2 + v3). A control build must differ from
+      # a release build only in its content, never in how it is signed, or a failed install proves
+      # nothing about the code.
+      - name: Re-sign with v1, v2 and v3
+        run: |
+          set -euo pipefail
+          APK=$(ls androidApp/build/outputs/apk/debug/*.apk | head -1)
+          BT=$(dirname "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort | tail -1)")
+          ZA=$(find "$ANDROID_HOME/build-tools" -name zipalign | sort | tail -1)
+          "$ZA" -p -f 4 "$APK" /tmp/aligned.apk
+          "$BT/apksigner" sign \
+            --ks "$HOME/.android/debug.keystore" --ks-pass pass:android --key-pass pass:android \
+            --ks-key-alias androiddebugkey \
+            --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
+            --out /tmp/resigned.apk /tmp/aligned.apk
+          cp /tmp/resigned.apk "$APK"
+          echo "Re-signed with v1, v2 and v3."
+
       - name: Verify and upload
         run: |
           set -euo pipefail
