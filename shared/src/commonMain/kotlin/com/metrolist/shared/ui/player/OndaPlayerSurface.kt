@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -134,8 +135,8 @@ fun OndaPlayerSurface(
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
-                        0.00f to Color.Transparent,
-                        0.26f to Color.Black.copy(alpha = 0.06f),
+                        0.00f to Color.Black.copy(alpha = 0.55f),
+                        0.26f to Color.Black.copy(alpha = 0.60f),
                         0.40f to Color.Black.copy(alpha = 0.34f),
                         0.50f to pageTint.copy(alpha = 0.86f),
                         0.60f to pageTint,
@@ -161,6 +162,28 @@ fun OndaPlayerSurface(
                         .clip(RoundedCornerShape(2.dp))
                         .background(MokaFaint),
                 )
+            }
+
+            Spacer(Modifier.height(20.dp))
+
+            // MOKA: the artwork is a contained card at its own aspect ratio. It is never cropped;
+            // the full-bleed copy behind it is the backdrop, dimmed, and the page tint carries down.
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(1f)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(MokaChip),
+            ) {
+                if (state.artworkUrl != null) {
+                    AsyncImage(
+                        url = state.artworkUrl,
+                        contentDescription = null,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
             }
 
             Spacer(Modifier.weight(1f))
