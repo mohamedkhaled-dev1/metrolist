@@ -52,6 +52,19 @@ jobs:
       - name: Apply the Onda chrome patch
         run: python3 .github/restyle/apply.py
 
+      # A build step that edits committed source keeps eating hand fixes, and nobody notices until
+      # it ships. apply.py must be a no-op on the committed tree; if it is not, stop here instead of
+      # building something that differs from main.
+      - name: Fail if the restyle patch rewrote committed source
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "::error::apply.py modified tracked files. Commit the patched result to main instead of letting the build rewrite it."
+            git status --porcelain
+            git --no-pager diff --stat
+            exit 1
+          fi
+          echo "apply.py changed nothing; the committed tree is the built tree."
+
       - name: Build debug-signed APK
         env:
           BUILD_NUMBER: ${{ github.run_number }}
