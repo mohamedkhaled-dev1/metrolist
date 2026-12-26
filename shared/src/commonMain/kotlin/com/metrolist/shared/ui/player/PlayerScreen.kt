@@ -934,7 +934,6 @@ fun PlayerScreen(
                 artist = currentSong?.artists?.joinToString(", ") { it.name } ?: "",
                 album = currentSong?.album,
                 artworkUrl = currentSong?.displayThumbnail,
-                artistId = currentSong?.artists?.firstOrNull()?.id,
                 isPlaying = isPlaying,
                 isFavorite = isLiked,
                 progress = if (duration > 0L) ondaPosition.toFloat() / duration.toFloat() else 0f,
@@ -956,12 +955,12 @@ fun PlayerScreen(
         onNext = { viewModel.next() },
         onSeek = { fraction -> viewModel.seekTo(fraction, duration, currentSong?.id) },
         onFavorite = { toggleDisplayedLike() },
-        onArtistClick = { id -> if (id.isNotBlank()) onNavigateToArtist(id) },
-        onShuffle = { viewModel.toggleShuffle() },
-        onRepeat = { viewModel.cycleRepeatMode() },
+        onShuffle = {},
+        onRepeat = {},
         modifier = modifier,
     )
     return
+
 
 
 
