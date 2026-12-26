@@ -1,69 +1,69 @@
 == matches ==
-15:To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
-637:    Unresolved reference 'ALL'.
-644:FAILURE: Build failed with an exception.
-646:* What went wrong:
-647:Execution failed for task ':androidApp:compileDebugKotlin' (registered by plugin 'com.android.internal.application').
-651:         Unresolved reference 'ALL'.
+12:To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+125:    Conflicting overloads:
+133:FAILURE: Build failed with an exception.
+135:* What went wrong:
+136:Execution failed for task ':shared:compileAndroidMain' (registered by plugin 'com.android.internal.kotlin.multiplatform.library').
+140:         Conflicting overloads:
 == context around the first kotlin error ==
 == last 60 lines ==
+> Task :opusDecoder:processDebugManifest FROM-CACHE
+> Task :shared:processAndroidMainManifest FROM-CACHE
+> Task :androidApp:mergeExtDexDebug FROM-CACHE
+> Task :opusDecoder:mapDebugSourceSetPaths
+> Task :opusDecoder:compileDebugLibraryResources FROM-CACHE
+> Task :shared:mapAndroidMainSourceSetPaths
+> Task :shared:compileAndroidMainLibraryResources FROM-CACHE
+> Task :androidApp:mergeDebugJniLibFolders
+> Task :androidApp:processDebugMainManifest
+> Task :opusDecoder:buildOpusJni FROM-CACHE
+> Task :androidApp:processDebugManifest
+> Task :opusDecoder:mergeDebugJniLibFolders
+> Task :androidApp:processDebugManifestForPackage
+> Task :shared:mergeAndroidMainJniLibFolders
+> Task :shared:mergeAndroidMainNativeLibs NO-SOURCE
+> Task :opusDecoder:mergeDebugNativeLibs
 > Task :opusDecoder:copyDebugJniLibsProjectOnly
+> Task :shared:copyAndroidMainJniLibsProjectOnly
 > Task :androidApp:mergeDebugNativeLibs
+> Task :androidApp:validateSigningDebug
+> Task :androidApp:writeDebugAppMetadata
 > Task :androidApp:stripDebugDebugSymbols
+> Task :androidApp:writeDebugSigningConfigVersions
+> Task :androidApp:mergeDebugResources
+> Task :androidApp:processDebugResources
+> Task :shared:kspAndroidMain
 > Task :shared:compileAndroidMain
-Problem found: Kotlin compiler: RETURN_VALUE_NOT_USED (id: RETURN_VALUE_NOT_USED, in kotlin > compiler:warning)
-  Kotlin compiler warning
-    Unused return value of 'invoke'.
-    Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/deviceconnect/DeviceConnectRemote.kt:513
-Problem found: Kotlin compiler: DEPRECATION (id: DEPRECATION, in kotlin > compiler:warning)
-  Kotlin compiler warning
-    'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
-    Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/components/CastDeviceDialog.kt:129
-Problem found: Kotlin compiler: ERROR_SUPPRESSION (id: ERROR_SUPPRESSION, in kotlin > compiler:warning)
-  Kotlin compiler warning
-    Suppression of error 'INVISIBLE_REFERENCE' might compile and work, but the compiler behavior is UNSPECIFIED and WILL NOT BE PRESERVED. Please report your use case to the Kotlin issue tracker instead: https://kotl.in/issue
-    Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/components/DesktopHorizontalScrollControls.kt:88
-Problem found: Kotlin compiler: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS (id: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS, in kotlin > compiler:warning)
-  Kotlin compiler warning
-    Java type mismatch: inferred type is 'String?', but 'String' was expected.
-    Location: /home/runner/work/metrolist/metrolist/shared/src/jvmSharedMain/kotlin/com/metrolist/shared/cast/JvmFcastSession.kt:11
-Problem found: Kotlin compiler: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS (id: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS, in kotlin > compiler:warning)
-  Kotlin compiler warning
-    Java type mismatch: inferred type is 'String?', but 'String' was expected.
-    Location: /home/runner/work/metrolist/metrolist/shared/src/jvmSharedMain/kotlin/com/metrolist/shared/cast/JvmGoogleCastSession.kt:10
-
-> Task :shared:compressAndroidMainJavaRes
-> Task :shared:bundleAndroidMainClassesToCompileJar
-> Task :shared:bundleAndroidMainClassesToRuntimeJar
-> Task :androidApp:compileDebugKotlin
-Problem found: Kotlin compiler: UNRESOLVED_REFERENCE (id: UNRESOLVED_REFERENCE, in kotlin > compiler:error)
+Problem found: Kotlin compiler: CONFLICTING_OVERLOADS (id: CONFLICTING_OVERLOADS, in kotlin > compiler:error)
   Kotlin compiler error
-    Unresolved reference 'ALL'.
-    Location: /home/runner/work/metrolist/metrolist/androidApp/src/main/kotlin/com/metrolist/android/ui/screens/LibraryScreen.kt:632
+    Conflicting overloads:
+    fun MobileApp(database: MusicDatabase, playbackController: PlaybackController, listenTogetherManager: ListenTogetherManager, playerServices: PlayerPlatformServices, lyricsShareAction: ComposableFunction1<PlayerViewModel, ((String) -> Unit)?>, onExportStatistics: suspend (ImageBitmap) -> Boolean, onPickPlaylistCover: suspend () -> ByteArray?, onSavePlaylistCover: suspend (PlaylistItem, ByteArray?, Boolean) -> Result<Unit>, touchExplorationEnabled: Boolean, resolveAndPlayVideo: suspend (String) -> Boolean, systemCountry: String, systemLanguage: String, contentLanguageChoices: List<SettingsChoice>, contentCountryChoices: List<SettingsChoice>, appLanguageChoices: List<SettingsChoice>, storageTotalBytes: Long?, storageFreeBytes: Long?, onRemoveDownloads: suspend (List<String>) -> Int, onDownloadSongs: suspend (List<SongItem>) -> Int, onDownloadPlaylist: suspend (String) -> Int, onRemovePlaylistDownloads: suspend (String, List<String>) -> Int, iosSettingsPageContent: ComposableFunction2<SettingsPageId, () -> Unit, Unit>, formatHistoryMonth: (Long) -> String, deviceConnectManager: DeviceConnectManager? = ..., oauthCallbackUrls: Flow<String> = ..., initialSettingsPage: SettingsPageId? = ..., loginContent: ComposableFunction4<Boolean, () -> Unit, () -> Unit, () -> Unit, Unit>): Unit
+    Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/mobile/MobileApp (2).kt:334
 
-> Task :androidApp:compileDebugKotlin FAILED
+> Task :shared:compileAndroidMain FAILED
 
 [Incubating] Problems report is available at: file:///home/runner/work/metrolist/metrolist/build/reports/problems/problems-report.html
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':androidApp:compileDebugKotlin' (registered by plugin 'com.android.internal.application').
+Execution failed for task ':shared:compileAndroidMain' (registered by plugin 'com.android.internal.kotlin.multiplatform.library').
 > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-   > Kotlin compiler: UNRESOLVED_REFERENCE
+   > Kotlin compiler: CONFLICTING_OVERLOADS
        Kotlin compiler error
-         Unresolved reference 'ALL'.
-         Location: /home/runner/work/metrolist/metrolist/androidApp/src/main/kotlin/com/metrolist/android/ui/screens/LibraryScreen.kt:632
+         Conflicting overloads:
+         fun MobileApp(database: MusicDatabase, playbackController: PlaybackController, listenTogetherManager: ListenTogetherManager, playerServices: PlayerPlatformServices, lyricsShareAction: ComposableFunction1<PlayerViewModel, ((String) -> Unit)?>, onExportStatistics: suspend (ImageBitmap) -> Boolean, onPickPlaylistCover: suspend () -> ByteArray?, onSavePlaylistCover: suspend (PlaylistItem, ByteArray?, Boolean) -> Result<Unit>, touchExplorationEnabled: Boolean, resolveAndPlayVideo: suspend (String) -> Boolean, systemCountry: String, systemLanguage: String, contentLanguageChoices: List<SettingsChoice>, contentCountryChoices: List<SettingsChoice>, appLanguageChoices: List<SettingsChoice>, storageTotalBytes: Long?, storageFreeBytes: Long?, onRemoveDownloads: suspend (List<String>) -> Int, onDownloadSongs: suspend (List<SongItem>) -> Int, onDownloadPlaylist: suspend (String) -> Int, onRemovePlaylistDownloads: suspend (String, List<String>) -> Int, iosSettingsPageContent: ComposableFunction2<SettingsPageId, () -> Unit, Unit>, formatHistoryMonth: (Long) -> String, deviceConnectManager: DeviceConnectManager? = ..., oauthCallbackUrls: Flow<String> = ..., initialSettingsPage: SettingsPageId? = ..., loginContent: ComposableFunction4<Boolean, () -> Unit, () -> Unit, () -> Unit, Unit>): Unit
+         Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/mobile/MobileApp (2).kt:334
 
 * Try:
 > Run with --stacktrace option to get the stack trace.
 > Run with --info or --debug option to get more log output.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 13m 2s
-86 actionable tasks: 83 executed, 3 from cache
+BUILD FAILED in 1m 50s
+82 actionable tasks: 53 executed, 29 from cache
 
 Publishing Build Scan to Develocity...
-https://gradle.com/s/i3mslxoarfxje
+https://gradle.com/s/tiokfghlun63a
 
 Configuration cache entry stored.
