@@ -18,13 +18,13 @@ Newest first. Each entry says what changed and how it was checked.
   mini player publishes what it is showing and draws its blur from a prepared bitmap only.
 - Press springs and haptics across the player, the mini player and the tab bar.
 - Tab icons: filled when active, outlined when not.
+- List rows give a haptic on tap and on long press.
 - `compile-check.yml`: compiles every push to main; the release build fails if `apply.py` rewrites a
   tracked file.
 
 ### Not yet
-- Springs and haptics on list row taps.
 - An overflow menu on the player for share, cast and the video toggle, which the Onda surface does
-  not have.
+  not have. Waiting on his decision, not on work.
 
 ### Fixed
 - Lyrics and Queue on the player now open real surfaces. The Onda surface replaced the screen that

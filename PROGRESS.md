@@ -1,13 +1,13 @@
 # MOKA progress
 
-Last updated: 26 Dec 2026, 17:49 EET. Trust `git log --oneline -30` over this file.
+Last updated: 26 Dec 2026, 21:49 EET. Trust `git log --oneline -30` over this file.
 
 ## Where it stands
 
-Milestone A shipped as **build 86** (`metrolist-debug-b86.apk`, sha256
-115302fa..., 50,450,834 bytes, versionName 14.1.0-restyle.86, versionCode 242).
-Green in CI and downloaded and hashed locally; the APK contains MokaPlayer, MokaArtworkTint and the
-tab press spring. Build 85 is also green and is the fallback.
+Milestone A shipped as **build 87** (`metrolist-debug-b87.apk`, sha256 c5a61657..., 50,450,834
+bytes, versionName 14.1.0-restyle.87, versionCode 243). b86 is the same build minus list row
+haptics; both are green and both are on the debug-latest release. Downloaded and hashed locally;
+the APK contains MokaPlayer, MokaArtworkTint and the haptics calls.
 
 ## What is in it
 
@@ -30,7 +30,8 @@ tab press spring. Build 85 is also green and is the fallback.
    measurement of smoothness that exists.
 2. Put an overflow back on the player if he uses share, cast or the video toggle: the Onda surface
    has no menu, and those controls lived in the stock page it replaced.
-3. List row taps still have no spring or haptic. The player, mini player and tab bar do.
+3. A decision, not a task: does the player need an overflow for share, cast and the video toggle?
+   The approved Onda surface has none, so adding one is a design change and needs his word.
 
 ## Traps, do not rediscover
 
