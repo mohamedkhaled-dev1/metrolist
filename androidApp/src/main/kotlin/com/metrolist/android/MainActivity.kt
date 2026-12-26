@@ -151,6 +151,8 @@ class MainActivity : ComponentActivity() {
         val recovery = app.recovery
         val startedAt = SystemClock.elapsedRealtime()
         startupPresentation = StartupPresentation(startedAt)
+        // MOKA: debug frame meter, writes to filesDir/crashes/frames.txt so Crash logs carry numbers.
+        MokaFrameMeter.start(this)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             Trace.beginAsyncSection("Metrolist.startup.firstFrame", hashCode())
             startupTraceOpen = true
