@@ -48,7 +48,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -128,6 +130,8 @@ internal fun MokaPlayer(
     expandProgress: () -> Float = { 1f },
 ) {
     val haptics = rememberMetrolistHaptics()
+    // The queue follows the pull before it is open, so the gesture feels attached to the finger.
+    var queuePull by remember { mutableStateOf(0f) }
     Box(modifier.fillMaxSize()) {
         OndaPlayerSurface(
             state = state,
@@ -175,6 +179,7 @@ internal fun MokaPlayer(
             onVolumeChange = onVolumeChange,
             expandProgress = expandProgress,
             lyricsVisible = uiState.isLyricsVisible,
+            onQueuePull = { queuePull = it },
             lyrics = {
                 LyricsViewWithPosition(
                     viewModel = viewModel,
@@ -196,6 +201,7 @@ internal fun MokaPlayer(
 
         MokaQueueSheet(
             visible = uiState.isQueueVisible,
+            pull = queuePull,
             viewModel = viewModel,
             onShowSleepTimer = onShowSleepTimer,
             onNavigateToArtist = onArtistClick,
@@ -373,13 +379,14 @@ private fun MokaLyricsPage(
 @Composable
 private fun MokaQueueSheet(
     visible: Boolean,
+    pull: Float = 0f,
     viewModel: PlayerViewModel,
     onShowSleepTimer: () -> Unit,
     onNavigateToArtist: (String) -> Unit,
     onClose: () -> Unit,
 ) {
     AnimatedVisibility(
-        visible = visible,
+        visible = visible || pull > 0f,
         enter =
             fadeIn(animationSpec = tween(160)) +
                 slideInVertically(
@@ -407,6 +414,8 @@ private fun MokaQueueSheet(
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
                         .fillMaxHeight(0.86f)
+                        // While the finger is still pulling, the sheet rides with it.
+                        .graphicsLayer { if (!visible) translationY = size.height * (1f - pull) }
                         .blockInput(!visible),
                 shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
