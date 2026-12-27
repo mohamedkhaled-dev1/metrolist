@@ -27,6 +27,7 @@ import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.edit
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.ProcessLifecycleOwner
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
@@ -335,6 +336,17 @@ class App :
                 .distinctUntilChanged()
                 .collect(DiscordRpcManager::setForeground)
         }
+        // Launch-only checks miss an update while the app stays open for hours. The same throttled
+        // entry point is reused, so this costs nothing until the hour is up.
+        ProcessLifecycleOwner.get().lifecycle.addObserver(
+            LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_START) {
+                    get<CoroutineScope>().launch(Dispatchers.Main.immediate) {
+                        AppUpdateManager.checkAtStartup(this@App, Settings.shared.checkForUpdates)
+                    }
+                }
+            },
+        )
         get<CoroutineScope>().launch(Dispatchers.Main.immediate) {
             observeDiscordInitialization {
                 DiscordTokenStore.init(this@App)
@@ -549,3 +561,4 @@ private fun currentProcessName(): String =
     } else {
         File("/proc/self/cmdline").readText().substringBefore('\u0000')
     }
+
