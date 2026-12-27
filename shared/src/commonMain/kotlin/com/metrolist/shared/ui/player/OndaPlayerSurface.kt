@@ -191,7 +191,7 @@ fun OndaPlayerSurface(
                             val shrink = 1f - 0.45f * lyricsP
                             scaleX = grow * shrink
                             scaleY = grow * shrink
-                            alpha = (0.18f + 0.82f * p) * (1f - 0.9f * lyricsP)
+                            alpha = (0.18f + 0.82f * p) * (1f - lyricsP)
                         },
             )
         }
@@ -731,6 +731,7 @@ private fun PlayerFooterLabel(
         )
     }
 }
+
 
 
 
