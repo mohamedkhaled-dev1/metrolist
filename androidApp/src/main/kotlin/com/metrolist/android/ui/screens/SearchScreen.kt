@@ -506,6 +506,8 @@ fun SearchScreen(
                                     focusRequester.requestFocus()
                                     keyboardController?.show()
                                 },
+                                voiceSearchEnabled = voiceSearchEnabled,
+                                onVoiceSearchClick = launchVoiceSearch,
                             )
                         },
                         onAlbumPlay = { album ->
@@ -809,3 +811,4 @@ private fun PlaylistContextMenu(
         }
     }
 }
+
