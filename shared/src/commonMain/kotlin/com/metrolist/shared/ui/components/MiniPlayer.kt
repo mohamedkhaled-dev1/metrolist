@@ -170,7 +170,7 @@ fun MiniPlayer(
  }
  val isModern = Settings.shared.miniPlayerType == MiniPlayerType.MODERN
  val isVideoSong = song.isVideoSong
- val cornerRadius = if (isModern) modernMiniPlayerHeight(LocalDensity.current) / 2 else 16.dp
+ val cornerRadius = if (isModern) modernMiniPlayerHeight(LocalDensity.current) / 2 else 24.dp
 
  val bgStyle = Settings.shared.miniPlayerBackgroundStyle
  val useSolidBlack = bgStyle == "SOLID_BLACK"
@@ -193,7 +193,8 @@ fun MiniPlayer(
  // white is painted over the blurred artwork below it.
  Color.Transparent
  }
- val contentColor = if (useSolidBlack || useBlur || useGradient) Color.White else Color.Black
+ // The chrome is dark glass now, so the content is white in every background style.
+ val contentColor = Color.White
  val secondaryContentColor = if (useBlur) contentColor else contentColor.copy(alpha = 0.7f)
  val buttonBorderColor = contentColor.copy(alpha = 0.25f)
 
@@ -262,7 +263,7 @@ fun MiniPlayer(
  border =
  BorderStroke(
  width = 1.dp,
- color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f),
+ color = Color.White.copy(alpha = 0.10f),
  ),
  ) {
  Box(modifier = Modifier.fillMaxSize()) {
@@ -287,14 +288,18 @@ fun MiniPlayer(
  .background(Color.Black.copy(alpha = 0.2f)),
  )
  } else {
- // MOKA: the same shared blur the tab bar uses, then the white veil that makes the
- // frosted pill. One component, one cached bitmap, no live RenderEffect.
- MokaArtworkTint(modifier = Modifier.fillMaxSize(), scrimAlpha = 0f)
+ // MOKA: the same shared blur the tab bar uses, then the dark veil that makes the
+ // smoked glass. One component, one cached bitmap, no live RenderEffect.
+ MokaArtworkTint(modifier = Modifier.fillMaxSize(), scrimAlpha = 0.62f)
  Box(
  modifier =
  Modifier
  .fillMaxSize()
- .background(Color.White.copy(alpha = 0.82f)),
+ .background(
+ Brush.verticalGradient(
+ listOf(Color(0x992E2E34), Color(0xA81A1A1E)),
+ ),
+ ),
  )
  }
 
@@ -549,4 +554,5 @@ fun MiniPlayer(
  }
  }
 }
+
 
