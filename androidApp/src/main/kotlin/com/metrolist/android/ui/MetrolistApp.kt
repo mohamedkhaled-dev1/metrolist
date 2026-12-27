@@ -922,7 +922,10 @@ fun MetrolistApp(
             if (useDesktopMiniPlayer) {
                 DesktopMiniPlayerHeight
             } else if (isExpressiveMiniPlayer) {
-                ExpressiveMiniPlayerHeight
+                // The pill itself grows with the system font (heightIn), so the slot it is drawn in
+                // has to grow with it or the sheet clips the text. 36sp is the two line boxes the
+                // pill holds (title 19sp + artist 17sp) and 12dp is its inner padding.
+                maxOf(ExpressiveMiniPlayerHeight, with(LocalDensity.current) { 36.sp.toDp() } + 12.dp)
             } else if (isModernMiniPlayer) {
                 modernMiniPlayerHeight(LocalDensity.current)
             } else {
@@ -3085,5 +3088,6 @@ val LocalImmersiveContent = staticCompositionLocalOf<MutableState<Boolean>> { mu
 // The local intent stays true while buffering, and a Cast session holds the install even while paused because installing ends it.
 private fun PlayerConnection.playbackActive() =
     combine(wantsPlaybackState, isPlaying, castState) { wants, playing, cast -> wants || playing || cast.isConnected }
+
 
 
