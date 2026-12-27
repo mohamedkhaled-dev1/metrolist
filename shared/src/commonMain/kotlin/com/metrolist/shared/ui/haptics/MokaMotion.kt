@@ -1,5 +1,6 @@
 package com.metrolist.shared.ui.haptics
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -7,11 +8,13 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -87,24 +90,40 @@ fun MokaPressable(
 ) {
     val haptics = rememberMokaHaptics()
     val reduceMotion = rememberReduceMotion()
-    val pressed by interactionSource.collectIsPressedAsState()
-    val scaleAnim by animateFloatAsState(
-        targetValue = if (pressed && !reduceMotion) scale else 1f,
-        animationSpec = MokaMotion.press(),
-        label = "mokaPressScale",
-    )
-    val dimAnim by animateFloatAsState(
-        targetValue = if (pressed) 1f - dim else 1f,
-        animationSpec = MokaMotion.press(),
-        label = "mokaPressDim",
-    )
+    // An Animatable driven straight off the interaction flow. Nothing here reads state in
+    // composition, so a press animates in the draw phase and never recomposes the row it sits on.
+    val pressScale = remember { Animatable(1f) }
+    val pressAlpha = remember { Animatable(1f) }
+    LaunchedEffect(interactionSource, scale, dim, reduceMotion) {
+        interactionSource.interactions.collect { interaction ->
+            when (interaction) {
+                is PressInteraction.Press -> {
+                    launch {
+                        if (reduceMotion) {
+                            pressScale.snapTo(1f)
+                        } else {
+                            pressScale.animateTo(scale, MokaMotion.press())
+                        }
+                    }
+                    launch { pressAlpha.animateTo(1f - dim, MokaMotion.press()) }
+                }
+
+                is PressInteraction.Release,
+                is PressInteraction.Cancel,
+                -> {
+                    launch { pressScale.animateTo(1f, MokaMotion.press()) }
+                    launch { pressAlpha.animateTo(1f, MokaMotion.press()) }
+                }
+            }
+        }
+    }
     Box(
         modifier =
             modifier
                 .graphicsLayer {
-                    scaleX = scaleAnim
-                    scaleY = scaleAnim
-                    alpha = dimAnim
+                    scaleX = pressScale.value
+                    scaleY = pressScale.value
+                    alpha = pressAlpha.value
                 }
                 .then(
                     if (onLongClick != null) {
