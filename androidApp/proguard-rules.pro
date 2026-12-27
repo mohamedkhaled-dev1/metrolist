@@ -24,3 +24,10 @@
 -keepclassmembers class rikka.shizuku.Shizuku {
     private static rikka.shizuku.ShizukuRemoteProcess newProcess(java.lang.String[], java.lang.String[], java.lang.String);
 }
+
+# Koin ships no consumer rules of its own: in the merged configuration for the moka variant its
+# three artifacts contribute a rules file with nothing in it. Koin resolves modules, definitions and
+# view model factories through reflection, so -dontobfuscate alone is not enough - names survive but
+# R8 can still drop code it cannot see called. Keep Koin and the view model constructors it creates.
+-keep class io.insert.koin.** { *; }
+-keepclassmembers class * extends androidx.lifecycle.ViewModel { <init>(...); }
