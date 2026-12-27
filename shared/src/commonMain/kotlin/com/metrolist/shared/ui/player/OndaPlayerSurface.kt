@@ -42,14 +42,17 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -60,6 +63,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -139,6 +143,8 @@ fun OndaPlayerSurface(
     volume: Float = 1f,
     onVolumeChange: (Float) -> Unit = {},
     expandProgress: () -> Float = { 1f },
+    lyricsVisible: Boolean = false,
+    lyrics: @Composable (Modifier) -> Unit = {},
 ) {
     val wash = rememberArtworkSeedColor(state.artworkUrl)
     val pageTint = mokaPageTint(wash)
@@ -159,6 +165,13 @@ fun OndaPlayerSurface(
         label = "volumeThickness",
     )
     val shownProgress = state.progress.coerceIn(0f, 1f)
+    // MOKA: the lyrics are not a layer over the player. The cover recedes and the words take
+    // the space it was using, so nothing is ever drawn on top of the title, the bar or the keys.
+    val lyricsP by animateFloatAsState(
+        targetValue = if (lyricsVisible) 1f else 0f,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "mokaLyricsCover",
+    )
 
     Box(modifier.fillMaxSize().background(Color.Black)) {
         if (state.artworkUrl != null) {
@@ -175,9 +188,10 @@ fun OndaPlayerSurface(
                         .graphicsLayer {
                             val p = expandProgress().coerceIn(0f, 1f)
                             val grow = 0.62f + 0.38f * p
-                            scaleX = grow
-                            scaleY = grow
-                            alpha = 0.18f + 0.82f * p
+                            val shrink = 1f - 0.45f * lyricsP
+                            scaleX = grow * shrink
+                            scaleY = grow * shrink
+                            alpha = (0.18f + 0.82f * p) * (1f - 0.9f * lyricsP)
                         },
             )
         }
@@ -238,7 +252,45 @@ fun OndaPlayerSurface(
 
             Spacer(Modifier.height(20.dp))
 
-            Spacer(Modifier.weight(1f))
+            // The cover's space. With the lyrics open this holds a thumbnail and the words; with
+            // them closed it stays empty and the cover behind it does the work.
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                AnimatedVisibility(
+                    visible = lyricsVisible,
+                    enter =
+                        fadeIn(animationSpec = tween(280)) +
+                            expandVertically(
+                                animationSpec = spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow),
+                            ),
+                    exit =
+                        fadeOut(animationSpec = tween(180)) +
+                            shrinkVertically(animationSpec = tween(240)),
+                ) {
+                    Column(Modifier.fillMaxSize()) {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .size(52.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(Color.White.copy(alpha = 0.08f)),
+                        ) {
+                            if (state.artworkUrl != null) {
+                                AsyncImage(
+                                    url = state.artworkUrl,
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        // Clipped to its own area: no lyric line can ever paint outside it.
+                        Box(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
+                            lyrics(Modifier.fillMaxSize())
+                        }
+                    }
+                }
+            }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -679,6 +731,7 @@ private fun PlayerFooterLabel(
         )
     }
 }
+
 
 
 
