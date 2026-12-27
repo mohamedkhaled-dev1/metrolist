@@ -40,6 +40,7 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.haptics.MokaHapticIntent
 import com.metrolist.shared.ui.haptics.MokaMotion
 import com.metrolist.shared.ui.haptics.MokaPressable
+import com.metrolist.shared.ui.screens.LibraryAutoPlaylist
 
 /**
  * MOKA library, to the 29376 layout: wordmark and chrome actions, the title, a search field, the
@@ -51,6 +52,8 @@ fun MokaLibraryScreen(
     @Suppress("UNUSED_PARAMETER") downloads: List<MokaShelfItem>,
     recentlyAdded: List<MokaShelfItem>,
     onOpenFilter: (MokaLibraryFilter) -> Unit,
+    autoPlaylists: List<LibraryAutoPlaylist> = emptyList(),
+    onAutoPlaylistClick: (String) -> Unit = {},
     onSearchClick: () -> Unit,
     onSeeAll: (String) -> Unit,
     onItemClick: (String) -> Unit,
@@ -112,6 +115,70 @@ fun MokaLibraryScreen(
         MokaCountCard(glyphIndex = 1, label = "Albums", count = counts.albums) { onOpenFilter(MokaLibraryFilter.ALBUMS) }
         MokaCountCard(glyphIndex = 2, label = "Songs", count = counts.songs) { onOpenFilter(MokaLibraryFilter.SONGS) }
         MokaCountCard(glyphIndex = 4, label = "Downloaded", count = counts.downloaded) { onOpenFilter(MokaLibraryFilter.DOWNLOADED) }
+
+        if (autoPlaylists.isNotEmpty()) {
+            Spacer(Modifier.height(14.dp))
+            Text(
+                text = "Playlists",
+                color = MokaInk,
+                fontSize = 22.sp,
+                lineHeight = 26.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = (-0.4).sp,
+                modifier = Modifier.padding(start = 14.dp),
+            )
+            Spacer(Modifier.height(6.dp))
+            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp)) {
+                autoPlaylists.forEach { playlist ->
+                    Row(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable { onAutoPlaylistClick(playlist.type) }
+                                .padding(vertical = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .size(52.dp)
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .background(MokaChip),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = playlist.icon,
+                                contentDescription = null,
+                                tint = MokaInk,
+                                modifier = Modifier.size(22.dp),
+                            )
+                        }
+                        Spacer(Modifier.width(14.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                text = playlist.title,
+                                color = MokaInk,
+                                fontSize = 17.sp,
+                                lineHeight = 21.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                text = playlist.subtitle,
+                                color = MokaMuted,
+                                fontSize = 14.sp,
+                                lineHeight = 18.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        MokaChevron()
+                    }
+                }
+            }
+        }
 
         Spacer(Modifier.height(14.dp))
         Row(
@@ -370,6 +437,7 @@ private fun MokaLibraryGlyph(glyphIndex: Int) {
         }
     }
 }
+
 
 
 
