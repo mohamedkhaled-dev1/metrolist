@@ -36,6 +36,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.haptics.MokaHapticIntent
+import com.metrolist.shared.ui.haptics.MokaMotion
+import com.metrolist.shared.ui.haptics.MokaPressable
 
 /**
  * MOKA library, to the 29376 layout: wordmark and chrome actions, the title, a search field, the
@@ -136,7 +139,12 @@ fun MokaLibraryScreen(
             horizontalArrangement = Arrangement.spacedBy(9.dp),
         ) {
             items(recentlyAdded, key = { it.id }) { item ->
-                Column(modifier = Modifier.width(86.dp).clickable { onItemClick(item.id) }) {
+                MokaPressable(
+                    onClick = { onItemClick(item.id) },
+                    scale = MokaMotion.PRESS_SCALE_CARD,
+                    modifier = Modifier.width(86.dp),
+                ) {
+                Column {
                     Box {
                         MokaArtwork(
                             model = item.artwork,
@@ -179,6 +187,7 @@ fun MokaLibraryScreen(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
+                }
             }
         }
         Spacer(Modifier.height(16.dp))
@@ -192,15 +201,19 @@ private fun MokaCountCard(
     count: Int,
     onClick: () -> Unit,
 ) {
+    MokaPressable(
+        onClick = onClick,
+        haptic = MokaHapticIntent.Selection,
+        scale = MokaMotion.PRESS_SCALE_CARD,
+        modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = 8.dp),
+    ) {
     Row(
         modifier =
             Modifier
-                .padding(start = 14.dp, end = 14.dp, bottom = 8.dp)
                 .fillMaxWidth()
                 .height(52.dp)
                 .clip(RoundedCornerShape(14.dp))
                 .background(MokaChip)
-                .clickable { onClick() }
                 .padding(horizontal = 13.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -210,6 +223,7 @@ private fun MokaCountCard(
         Text(text = count.toString(), color = MokaMuted, fontSize = 16.sp)
         Spacer(Modifier.width(10.dp))
         MokaChevron()
+    }
     }
 }
 
