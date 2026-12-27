@@ -41,6 +41,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -132,6 +135,20 @@ fun OndaPlayerSurface(
     val pageTint = mokaPageTint(wash)
     var barWidth by remember { mutableStateOf(1f) }
     var volWidth by remember { mutableStateOf(1f) }
+    var seeking by remember { mutableStateOf(false) }
+    var touchingVolume by remember { mutableStateOf(false) }
+    // A bar thickens under the finger and eases back when it lets go. The value is read in
+    // graphicsLayer, so a scrub never recomposes the page.
+    val seekThickness by animateFloatAsState(
+        targetValue = if (seeking) 1.9f else 1f,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "seekThickness",
+    )
+    val volumeThickness by animateFloatAsState(
+        targetValue = if (touchingVolume) 1.9f else 1f,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "volumeThickness",
+    )
     val shownProgress = state.progress.coerceIn(0f, 1f)
 
     Box(modifier.fillMaxSize().background(Color.Black)) {
@@ -302,12 +319,20 @@ fun OndaPlayerSurface(
                             // One tick when the drag starts and one when it ends. Never per frame:
                             // a haptic on every pixel of a scrub is a buzz, not feedback.
                             detectHorizontalDragGestures(
-                                onDragStart = { onSeekHaptic() },
-                                onDragEnd = { onSeekHaptic() },
+                                onDragStart = {
+                                    seeking = true
+                                    onSeekHaptic()
+                                },
+                                onDragEnd = {
+                                    seeking = false
+                                    onSeekHaptic()
+                                },
+                                onDragCancel = { seeking = false },
                             ) { change, _ ->
                                 onSeek((change.position.x / barWidth).coerceIn(0f, 1f))
                             }
-                        },
+                        }
+                        .graphicsLayer { scaleY = seekThickness },
                 contentAlignment = Alignment.CenterStart,
             ) {
                 Box(
@@ -404,7 +429,11 @@ fun OndaPlayerSurface(
                             .height(24.dp)
                             .onSizeChanged { volWidth = it.width.toFloat().coerceAtLeast(1f) }
                             .pointerInput(Unit) {
-                                detectHorizontalDragGestures { change, _ ->
+                                detectHorizontalDragGestures(
+                                    onDragStart = { touchingVolume = true },
+                                    onDragEnd = { touchingVolume = false },
+                                    onDragCancel = { touchingVolume = false },
+                                ) { change, _ ->
                                     onVolumeChange((change.position.x / volWidth).coerceIn(0f, 1f))
                                 }
                             }
@@ -412,7 +441,8 @@ fun OndaPlayerSurface(
                                 detectTapGestures { offset ->
                                     onVolumeChange((offset.x / volWidth).coerceIn(0f, 1f))
                                 }
-                            },
+                            }
+                            .graphicsLayer { scaleY = volumeThickness },
                     contentAlignment = Alignment.CenterStart,
                 ) {
                     Box(
@@ -614,5 +644,6 @@ private fun PlayerFooterLabel(
         )
     }
 }
+
 
 
