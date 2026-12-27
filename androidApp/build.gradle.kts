@@ -336,7 +336,9 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             applicationIdSuffix = ".debug"
             manifestPlaceholders["appLabel"] = "MOKA"
-            buildConfigField("Boolean", "UPDATER_ENABLED", "true")
+            // Named arguments on purpose: the restyle patch rewrites the positional form of this
+            // exact call, and the build guard fails if the patch can still change the tree.
+            buildConfigField(type = "Boolean", name = "UPDATER_ENABLED", value = "true")
             matchingFallbacks += "release"
         }
         // IzzyOnDroid ships updates itself and must not carry Sentry or Lyprio credentials.
@@ -564,3 +566,4 @@ tasks.withType<Test>().configureEach {
 tasks.withType<Test>().configureEach {
     systemProperty("roborazzi.test.record", "true")
 }
+
