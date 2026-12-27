@@ -31,6 +31,11 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.material3.Icon
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -365,12 +370,9 @@ fun OndaPlayerSurface(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    imageVector = MetrolistIcons.Outlined.VolumeDown,
-                    contentDescription = null,
-                    tint = MokaMuted,
-                    modifier = Modifier.size(20.dp),
-                )
+                // Drawn rather than borrowed: this icon set has no volume glyph, and a wrong name
+                // is a compile error where a small Canvas is not.
+                MokaSpeakerGlyph(waves = 1)
                 Spacer(Modifier.width(10.dp))
                 Box(
                     modifier =
@@ -406,12 +408,7 @@ fun OndaPlayerSurface(
                     )
                 }
                 Spacer(Modifier.width(10.dp))
-                Icon(
-                    imageVector = MetrolistIcons.Outlined.VolumeUp,
-                    contentDescription = null,
-                    tint = MokaMuted,
-                    modifier = Modifier.size(20.dp),
-                )
+                MokaSpeakerGlyph(waves = 2)
             }
 
             Spacer(Modifier.height(18.dp))
@@ -537,6 +534,35 @@ private fun OndaHoldSeekButton(
         contentAlignment = Alignment.Center,
     ) {
         content()
+    }
+}
+
+@Composable
+private fun MokaSpeakerGlyph(waves: Int) {
+    Canvas(modifier = Modifier.size(20.dp)) {
+        val bodyLeft = size.width * 0.12f
+        val bodyRight = size.width * 0.42f
+        val path = Path()
+        path.moveTo(bodyLeft, size.height * 0.36f)
+        path.lineTo(bodyRight, size.height * 0.36f)
+        path.lineTo(size.width * 0.62f, size.height * 0.16f)
+        path.lineTo(size.width * 0.62f, size.height * 0.84f)
+        path.lineTo(bodyRight, size.height * 0.64f)
+        path.lineTo(bodyLeft, size.height * 0.64f)
+        path.close()
+        drawPath(path, color = MokaMuted)
+        repeat(waves) { index ->
+            val inset = size.width * (0.16f + index * 0.18f)
+            drawArc(
+                color = MokaMuted,
+                startAngle = -50f,
+                sweepAngle = 100f,
+                useCenter = false,
+                topLeft = Offset(size.width * 0.52f + inset * 0.2f, size.height * 0.5f - inset),
+                size = Size(inset * 2f, inset * 2f),
+                style = Stroke(width = size.minDimension * 0.09f),
+            )
+        }
     }
 }
 
