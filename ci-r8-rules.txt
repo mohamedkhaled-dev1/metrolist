@@ -1,0 +1,71 @@
+== merged configuration ==
+-rw-r--r-- 1 runner runner 103207 Dec 27 20:22 androidApp/build/outputs/mapping/moka/configuration.txt
+== io.insert.koin ==
+6
+# The proguard configuration file for the following section is io.insert-koin:koin-compose-viewmodel-android:4.3.0-Beta1 (extracted file: /home/runner/.gradle/caches/9.9.3/transforms/7ae1febe91e361d276fb14f5f44b721a/transformed/proguard.txt)
+# End of content from io.insert-koin:koin-compose-viewmodel-android:4.3.0-Beta1 (extracted file: /home/runner/.gradle/caches/9.9.3/transforms/7ae1febe91e361d276fb14f5f44b721a/transformed/proguard.txt)
+# The proguard configuration file for the following section is io.insert-koin:koin-android:4.3.0-Beta1 (extracted file: /home/runner/.gradle/caches/9.9.3/transforms/5c7c9848b391e61cf66d1ae81c4d0ed1/transformed/proguard.txt)
+# End of content from io.insert-koin:koin-android:4.3.0-Beta1 (extracted file: /home/runner/.gradle/caches/9.9.3/transforms/5c7c9848b391e61cf66d1ae81c4d0ed1/transformed/proguard.txt)
+# The proguard configuration file for the following section is io.insert-koin:koin-core-viewmodel-android:4.3.0-Beta1 (extracted file: /home/runner/.gradle/caches/9.9.3/transforms/c936d9106984ff9a615eb274d71e9e54/transformed/proguard.txt)
+# End of content from io.insert-koin:koin-core-viewmodel-android:4.3.0-Beta1 (extracted file: /home/runner/.gradle/caches/9.9.3/transforms/c936d9106984ff9a615eb274d71e9e54/transformed/proguard.txt)
+== androidx.room ==
+8
+# The proguard configuration file for the following section is androidx.room3:room3-runtime-android:3.0.3 (extracted file: /home/runner/.gradle/caches/9.9.3/transforms/47e1bd38aafcedde8302f58c22fbf843/transformed/proguard.txt)
+-keep class * extends androidx.room3.RoomDatabase { void <init>(); }
+-dontwarn androidx.room3.paging.**
+# End of content from androidx.room3:room3-runtime-android:3.0.3 (extracted file: /home/runner/.gradle/caches/9.9.3/transforms/47e1bd38aafcedde8302f58c22fbf843/transformed/proguard.txt)
+# The proguard configuration file for the following section is androidx.room:room-runtime-android:2.7.0 (extracted file: /home/runner/.gradle/caches/9.9.3/transforms/d1e11d754373e3b8394762f2cf110580/transformed/proguard.txt)
+-keep class * extends androidx.room.RoomDatabase { void <init>(); }
+-dontwarn androidx.room.paging.**
+# End of content from androidx.room:room-runtime-android:2.7.0 (extracted file: /home/runner/.gradle/caches/9.9.3/transforms/d1e11d754373e3b8394762f2cf110580/transformed/proguard.txt)
+== io.ktor ==
+5
+# The proguard configuration file for the following section is io.ktor:ktor-utils-jvm:3.6.2 (extracted file: /home/runner/.gradle/caches/9.9.3/transforms/3cba997f2509e36d6985b1ec0ace589b/transformed/shrink-rules/lib/META-INF/proguard/ktor.pro)
+-keepclassmembers class io.ktor.** {
+-keepclassmembernames class io.ktor.** {
+-keep class io.ktor.client.engine.** implements io.ktor.client.HttpClientEngineContainer
+# End of content from io.ktor:ktor-utils-jvm:3.6.2 (extracted file: /home/runner/.gradle/caches/9.9.3/transforms/3cba997f2509e36d6985b1ec0ace589b/transformed/shrink-rules/lib/META-INF/proguard/ktor.pro)
+== coil3 ==
+4
+# The proguard configuration file for the following section is io.coil-kt.coil3:coil-core-android:3.6.3 (extracted file: /home/runner/.gradle/caches/9.9.3/transforms/4c2505311dcac33e6b9f31e6c04eb4c3/transformed/proguard.txt)
+-dontwarn coil3.PlatformContext
+-keep class * extends coil3.target.GenericViewTarget { *; }
+# End of content from io.coil-kt.coil3:coil-core-android:3.6.3 (extracted file: /home/runner/.gradle/caches/9.9.3/transforms/4c2505311dcac33e6b9f31e6c04eb4c3/transformed/proguard.txt)
+== androidx.media3 ==
+94
+-keep,includedescriptorclasses class androidx.media3.decoder.opus.** {
+-keep class androidx.media3.decoder.SimpleDecoderOutputBuffer {
+# The proguard configuration file for the following section is androidx.media3:media3-exoplayer:1.12.0-rc01 (extracted file: /home/runner/.gradle/caches/9.9.3/transforms/0b14977f1140ffeeca69675040639a74/transformed/proguard.txt)
+-dontnote androidx.media3.decoder.vp9.LibvpxVideoRenderer
+-keepclassmembers class androidx.media3.decoder.vp9.LibvpxVideoRenderer {
+  <init>(long, android.os.Handler, androidx.media3.exoplayer.video.VideoRendererEventListener, int);
+-dontnote androidx.media3.decoder.av1.Libdav1dVideoRenderer
+-keepclassmembers class androidx.media3.decoder.av1.Libdav1dVideoRenderer {
+== kotlinx.serialization ==
+25
+# We depend on kotlinx-serialization as compileOnly.
+# kotlinx-serialization dependency, but Proguard emits warnings about datetime
+-dontwarn kotlinx.serialization.KSerializer
+-dontwarn kotlinx.serialization.Serializable
+# The proguard configuration file for the following section is org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.13.0 (extracted file: /home/runner/.gradle/caches/9.9.3/transforms/2c8336f6c29c5810912af07097e08192/transformed/shrink-rules/lib/META-INF/com.android.tools/r8/kotlinx-serialization-r8.pro)
+# see https://github.com/Kotlin/kotlinx.serialization/issues/2050
+-if @kotlinx.serialization.Serializable class **
+-if @kotlinx.serialization.internal.NamedCompanion class *
+== io.sentry ==
+38
+# The proguard configuration file for the following section is io.sentry:sentry-android-ndk:8.67.0 (extracted file: /home/runner/.gradle/caches/9.9.3/transforms/d80fd4e5c84ab773fda173724eb90fa2/transformed/proguard.txt)
+-keep class io.sentry.android.ndk.SentryNdk { *; }
+-keepclasseswithmembernames,includedescriptorclasses class io.sentry.** {
+# End of content from io.sentry:sentry-android-ndk:8.67.0 (extracted file: /home/runner/.gradle/caches/9.9.3/transforms/d80fd4e5c84ab773fda173724eb90fa2/transformed/proguard.txt)
+# The proguard configuration file for the following section is io.sentry:sentry-android-core:8.67.0 (extracted file: /home/runner/.gradle/caches/9.9.3/transforms/06a45075fbd4f167be676dc0135c9612/transformed/proguard.txt)
+-keepclassmembers enum io.sentry.** { *; }
+# To filter out io.sentry frames from stacktraces
+-keeppackagenames io.sentry.**
+== okhttp3 ==
+3
+# The proguard configuration file for the following section is com.squareup.okhttp3:okhttp-android:5.5.1 (extracted file: /home/runner/.gradle/caches/9.9.3/transforms/53941db34ce2966b451d00735ae4abd6/transformed/proguard.txt)
+-dontwarn okhttp3.internal.platform.**
+# End of content from com.squareup.okhttp3:okhttp-android:5.5.1 (extracted file: /home/runner/.gradle/caches/9.9.3/transforms/53941db34ce2966b451d00735ae4abd6/transformed/proguard.txt)
+== kept class roots that name the app ==
+-keep class com.metrolist.shared.scrobble.ScrobbleManager$** { *; }
+-keepclassmembers class com.metrolist.music.listentogether.proto.** extends com.google.protobuf.GeneratedMessageLite {
