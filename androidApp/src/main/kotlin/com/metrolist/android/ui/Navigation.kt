@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -38,6 +39,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -191,6 +193,13 @@ fun MetrolistNavigationScaffold(
     }
 }
 
+/** The capsule's floor height and the padding inside it; the bar grows past them with the font. */
+internal val OndaBottomBarCapsuleHeight = 45.dp
+private val OndaBottomBarInnerPadding = 6.dp
+
+/** Everything the bar occupies above the system navigation inset, for content padding. */
+internal val OndaBottomBarOccupiedHeight = OndaBottomBarCapsuleHeight + OndaBottomBarInnerPadding * 2 + 16.dp
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun OndaBottomBar(
@@ -212,14 +221,16 @@ internal fun OndaBottomBar(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .height(45.dp)
+                    // Grows with the system font instead of clipping it; 45dp is the floor.
+                    .heightIn(min = OndaBottomBarCapsuleHeight)
                     .clip(RoundedCornerShape(22.5.dp))
                     .background(
                         Brush.verticalGradient(
                             listOf(Color(0x992E2E34), Color(0xA81A1A1E)),
                         ),
                     )
-                    .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(22.5.dp)),
+                    .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(22.5.dp))
+                    .padding(vertical = OndaBottomBarInnerPadding),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             OndaTab.entries.forEach { tab ->
@@ -232,8 +243,7 @@ internal fun OndaBottomBar(
                             .combinedClickable(
                                 onClick = { onSelect(tab) },
                                 onLongClick = if (tab == OndaTab.Library) onLongPressLibrary else null,
-                            )
-                            .fillMaxHeight(),
+                            ),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
@@ -248,10 +258,12 @@ internal fun OndaBottomBar(
                         text = tab.label,
                         color = tint,
                         fontSize = 10.sp,
+                        lineHeight = 13.sp,
                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
                         letterSpacing = 0.2.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        textDirection = TextDirection.Content,
                     )
                 }
             }
@@ -332,3 +344,4 @@ private fun OndaMenuSheet(
         }
     }
 }
+
