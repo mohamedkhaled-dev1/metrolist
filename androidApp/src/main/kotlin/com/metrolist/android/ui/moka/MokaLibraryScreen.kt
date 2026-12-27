@@ -57,18 +57,21 @@ fun MokaLibraryScreen(
     onItemLongClick: (String) -> Unit = {},
     onHistoryClick: () -> Unit = {},
     onAccountClick: () -> Unit = {},
+    onListenTogetherClick: () -> Unit = {},
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 18.dp, top = 15.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 18.dp, top = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             MokaLibraryWordmark()
             Spacer(Modifier.weight(1f))
             Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                // One set, one order, on every page: history, people, account. Search is the field
+                // under the title on this page, so it does not need a header slot as well.
                 MokaLibraryHeaderAction(onClick = onHistoryClick) { MetrolistIcons.Outlined.MusicHistory }
+                MokaLibraryHeaderAction(onClick = onListenTogetherClick) { MetrolistIcons.Outlined.Group }
                 MokaLibraryHeaderAction(onClick = onAccountClick) { MetrolistIcons.Outlined.AccountCircle }
-                MokaLibraryHeaderAction(onClick = onSearchClick) { MetrolistIcons.Outlined.Search }
             }
         }
         Text(
@@ -366,4 +369,5 @@ private fun MokaLibraryGlyph(glyphIndex: Int) {
         }
     }
 }
+
 
