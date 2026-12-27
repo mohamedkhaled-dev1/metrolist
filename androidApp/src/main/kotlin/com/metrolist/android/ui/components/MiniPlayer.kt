@@ -331,7 +331,15 @@ fun MiniPlayer(
 
     // At 73 percent sensitivity the multiplier is 1; it ranges from 1.73 at 0 to 0.73 at 100.
     val sensitivityFactor = (173f - Settings.shared.swipeSensitivity) / 100f
-    val swipeThreshold = with(LocalDensity.current) { 100.dp.toPx() } * sensitivityFactor
+    // Swiping the artwork is its own setting. With it off the gesture is not attached at all, so
+    // the pill cannot be dragged and the track cannot change.
+    val swipeArtworkEnabled = Settings.shared.swipeThumbnail
+    val swipeThreshold =
+        if (swipeArtworkEnabled) {
+            with(LocalDensity.current) { 100.dp.toPx() } * sensitivityFactor
+        } else {
+            Float.MAX_VALUE
+        }
 
     val marqueeModifier = rememberTrackMarquee(song.id, miniPlayerActive, 10_000L)
     val arcAlpha =
@@ -362,20 +370,26 @@ fun MiniPlayer(
                     } else {
                         Modifier
                     },
-                ).miniPlayerGestures(
-                    layoutDirection = layoutDirection,
-                    hapticManager = hapticManager,
-                    dragOffset = dragOffset,
-                    onDragStart = {
-                        offsetResetJob?.cancel()
-                        dragOffset.value = Offset.Zero
-                    },
-                    onResetDragOffset = ::resetDragOffset,
-                    swipeThreshold = swipeThreshold,
-                    canSkipNext = canSkipNext && !isListenTogetherGuest,
-                    canSkipPrevious = canSkipPrevious && !isListenTogetherGuest,
-                    onSkipNext = { playerConnection.skipToNext() },
-                    onSkipPrevious = { playerConnection.skipToPrevious() },
+                ).then(
+                    if (swipeArtworkEnabled) {
+                        Modifier.miniPlayerGestures(
+                            layoutDirection = layoutDirection,
+                            hapticManager = hapticManager,
+                            dragOffset = dragOffset,
+                            onDragStart = {
+                                offsetResetJob?.cancel()
+                                dragOffset.value = Offset.Zero
+                            },
+                            onResetDragOffset = ::resetDragOffset,
+                            swipeThreshold = swipeThreshold,
+                            canSkipNext = canSkipNext && !isListenTogetherGuest,
+                            canSkipPrevious = canSkipPrevious && !isListenTogetherGuest,
+                            onSkipNext = { playerConnection.skipToNext() },
+                            onSkipPrevious = { playerConnection.skipToPrevious() },
+                        )
+                    } else {
+                        Modifier
+                    }
                 ),
     ) {
         if (isExpressiveMiniPlayer) {
@@ -1424,3 +1438,4 @@ private fun Modifier.ondaMiniProgress(progress: () -> Float): Modifier =
             drawRect(color = OndaMiniAccent, size = Size(size.width * fraction, barHeight))
         }
     }
+
