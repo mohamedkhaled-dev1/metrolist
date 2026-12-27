@@ -118,6 +118,8 @@ internal fun MokaPlayer(
     onArtistClick: (String) -> Unit,
     onShowSleepTimer: () -> Unit,
     modifier: Modifier = Modifier,
+    volume: Float = 1f,
+    onVolumeChange: (Float) -> Unit = {},
 ) {
     val haptics = rememberMetrolistHaptics()
     Box(modifier.fillMaxSize()) {
@@ -161,6 +163,10 @@ internal fun MokaPlayer(
                 haptics.toggle(true)
                 viewModel.setQueueVisible(true)
             },
+            onShowSleepTimer = onShowSleepTimer,
+            onSeekHaptic = { haptics.perform(HapticEvent.PRESS) },
+            volume = volume,
+            onVolumeChange = onVolumeChange,
             modifier = Modifier.fillMaxSize(),
         )
 
@@ -324,3 +330,4 @@ private fun MokaQueueSheet(
         }
     }
 }
+
