@@ -48,6 +48,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
@@ -61,6 +63,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.input.pointer.util.addPointerInputChange
+import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
@@ -196,6 +199,7 @@ fun BottomSheet(
     state: BottomSheetState,
     modifier: Modifier = Modifier,
     collapsedHeaderHeight: Dp = state.collapsedBound,
+    collapsedBottomFade: Dp = 0.dp,
     background: @Composable (BoxScope.() -> Unit) = { },
     prepareDismissal: (() -> (() -> Unit))? = null,
     collapsedContentAlpha: (Float) -> Float = { progress -> 1f - (progress * 4).coerceAtMost(1f) },
@@ -299,6 +303,10 @@ fun BottomSheet(
             Modifier
         }
 
+    // Where the collapsed content's bottom edge sits, in root coordinates. Measured rather than
+    // computed: the sheet is translated by its own state and the tab bar's height is not ours.
+    var collapsedBottomInRoot by remember { mutableStateOf(Float.NaN) }
+    var backgroundTopInRoot by remember { mutableStateOf(Float.NaN) }
     Box(
         modifier =
             modifier
@@ -310,7 +318,33 @@ fun BottomSheet(
                         } else {
                             (1.4f * (state.progress.coerceAtLeast(0.1f) - 0.1f).pow(0.5f)).coerceIn(0f, 1f)
                         }
-                }.fillMaxSize(),
+                }.fillMaxSize()
+                .onGloballyPositioned { backgroundTopInRoot = it.boundsInRoot().top }
+                .drawWithContent {
+                    drawContent()
+                    if (collapsedBottomFade > 0.dp && state.isCollapsed &&
+                        !collapsedBottomInRoot.isNaN() && !backgroundTopInRoot.isNaN()
+                    ) {
+                        val top = collapsedBottomInRoot - backgroundTopInRoot
+                        val fadePx = collapsedBottomFade.toPx()
+                        // Opaque where it meets the pill, clear 24dp below: content dissolves into the
+                        // page instead of being cut by the pill's rounded edge. If the measurement is
+                        // not there yet, nothing is drawn, which fails safe.
+                        if (top > 0f && top + fadePx <= size.height) {
+                            drawRect(
+                                brush =
+                                    Brush.verticalGradient(
+                                        0f to Color.Black,
+                                        1f to Color.Transparent,
+                                        startY = top,
+                                        endY = top + fadePx,
+                                    ),
+                                topLeft = Offset(0f, top),
+                                size = Size(size.width, fadePx),
+                            )
+                        }
+                    }
+                },
         content = background,
     )
     Box(
@@ -444,7 +478,10 @@ fun BottomSheet(
                     .height(collapsedHeaderHeight)
 
             Box(
-                modifier = collapsedModifier,
+                modifier =
+                    collapsedModifier.onGloballyPositioned {
+                        collapsedBottomInRoot = it.boundsInRoot().bottom
+                    },
             ) {
                 CompositionLocalProvider(
                     LocalPlayerSheetContainer provides container,
@@ -809,3 +846,4 @@ fun rememberBottomSheetState(
     }
     return state
 }
+
