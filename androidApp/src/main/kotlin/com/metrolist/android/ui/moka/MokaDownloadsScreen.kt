@@ -28,6 +28,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.metrolist.shared.ui.haptics.MokaHapticIntent
+import com.metrolist.shared.ui.haptics.MokaMotion
+import com.metrolist.shared.ui.haptics.MokaPressable
 
 /**
  * MOKA downloads, to the 29376 layout: a summary card, a segmented control that actually filters,
@@ -138,13 +141,17 @@ fun MokaDownloadsScreen(
         ) {
             tabLabels.forEachIndexed { index, label ->
                 val selected = index == selectedTab
+                MokaPressable(
+                    onClick = { onTabSelected(index) },
+                    haptic = MokaHapticIntent.Selection,
+                    modifier = Modifier.weight(1f),
+                ) {
                 Box(
                     modifier =
                         Modifier
-                            .weight(1f)
+                            .fillMaxWidth()
                             .clip(RoundedCornerShape(9.dp))
-                            .background(if (selected) MokaInk else Color.Transparent)
-                            .clickable { onTabSelected(index) },
+                            .background(if (selected) MokaInk else Color.Transparent),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
@@ -153,6 +160,7 @@ fun MokaDownloadsScreen(
                         fontSize = 15.sp,
                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                     )
+                }
                 }
             }
         }
@@ -178,11 +186,15 @@ fun MokaDownloadsScreen(
             )
         } else {
             shown.forEach { item ->
+                MokaPressable(
+                    onClick = { onItemClick(item.id) },
+                    scale = MokaMotion.PRESS_SCALE_CARD,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
                 Row(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .clickable { onItemClick(item.id) }
                             .padding(horizontal = 14.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -218,6 +230,7 @@ fun MokaDownloadsScreen(
                             Box(Modifier.size(2.5.dp).clip(CircleShape).background(MokaMuted))
                         }
                     }
+                }
                 }
                 Box(Modifier.fillMaxWidth().padding(start = 79.dp, end = 14.dp).height(0.5.dp).background(MokaHairline))
             }
