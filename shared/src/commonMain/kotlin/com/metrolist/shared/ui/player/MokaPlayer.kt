@@ -125,6 +125,7 @@ internal fun MokaPlayer(
     modifier: Modifier = Modifier,
     volume: Float = 1f,
     onVolumeChange: (Float) -> Unit = {},
+    expandProgress: () -> Float = { 1f },
 ) {
     val haptics = rememberMetrolistHaptics()
     Box(modifier.fillMaxSize()) {
@@ -172,6 +173,7 @@ internal fun MokaPlayer(
             onSeekHaptic = { haptics.perform(HapticEvent.PRESS) },
             volume = volume,
             onVolumeChange = onVolumeChange,
+            expandProgress = expandProgress,
             modifier = Modifier.fillMaxSize(),
         )
 
@@ -420,4 +422,5 @@ private fun MokaQueueSheet(
         }
     }
 }
+
 
