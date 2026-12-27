@@ -3,6 +3,7 @@ package com.metrolist.android.ui.moka
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -224,10 +225,21 @@ private fun MokaCoverRow(
                         Modifier.fillMaxSize().background(
                             Brush.verticalGradient(
                                 0f to Color.Transparent,
-                                0.50f to Color.Black.copy(alpha = 0.30f),
-                                0.76f to Color.Black.copy(alpha = 0.72f),
-                                1f to Color.Black.copy(alpha = 0.92f),
+                                0.34f to Color.Transparent,
+                                0.45f to Color.Black.copy(alpha = 0.95f),
+                                0.70f to Color.Black.copy(alpha = 0.98f),
+                                1f to Color.Black,
                             ),
+                        ),
+                )
+                // A hairline round the card: covers that are dark at the edge otherwise dissolve into
+                // the page, and then two rows of the same 120x150 card look like different sizes.
+                Box(
+                    modifier =
+                        Modifier.matchParentSize().border(
+                            0.5.dp,
+                            Color.White.copy(alpha = 0.08f),
+                            RoundedCornerShape(8.dp),
                         ),
                 )
                 Column(
@@ -537,5 +549,6 @@ val MokaInk = Color(0xFFFFFFFF)
 val MokaMuted = Color(0xFF8C8C8E)
 val MokaChip = Color(0xFF1C1C1E)
 val MokaHairline = Color(0xFF232325)
+
 
 
