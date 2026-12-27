@@ -41,7 +41,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -163,7 +162,6 @@ internal fun MokaSectionHeader(
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     softWrap = false,
-                    textDirection = TextDirection.Content,
                 )
             }
             Spacer(Modifier.width(3.dp))
@@ -268,7 +266,6 @@ private fun MokaCoverRow(
                         letterSpacing = (-0.1).sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        textDirection = TextDirection.Content,
                     )
                     Spacer(Modifier.height(1.dp))
                     Text(
@@ -279,7 +276,6 @@ private fun MokaCoverRow(
                         fontWeight = FontWeight.Medium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        textDirection = TextDirection.Content,
                     )
                 }
                 if (item.isPlaying) {
@@ -559,7 +555,7 @@ val MokaHairline = Color(0xFF232325)
 private fun titleWithoutArtist(title: String, artist: String): String {
     if (artist.isBlank()) return title
     val artists = artist.split(',').map { it.trim().lowercase() }.filter { it.isNotEmpty() }
-    for (separator in listOf(" - ", " – ", " — ", " | ")) {
+    for (separator in listOf(" - ", " â ", " â ", " | ")) {
         val index = title.lastIndexOf(separator)
         if (index <= 0) continue
         val head = title.substring(0, index).trim()
@@ -569,3 +565,4 @@ private fun titleWithoutArtist(title: String, artist: String): String {
     }
     return title
 }
+
