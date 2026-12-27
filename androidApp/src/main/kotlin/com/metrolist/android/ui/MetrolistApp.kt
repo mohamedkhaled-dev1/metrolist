@@ -400,8 +400,8 @@ import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 import coil3.compose.AsyncImage as CoilAsyncImage
 import com.metrolist.android.ui.screens.settings.IntegrationsScreen as SettingsIntegrationsScreen
 
@@ -664,9 +664,10 @@ fun MetrolistApp(
                     AppUpdateManager.autoInstall(context, pending, playbackViewModel.playerConnection.playbackActive())
                 }
             }
-            // Hourly keeps nightly users current while staying far below GitHub's unauthenticated rate limit.
+            // checkAtStartup owns the real throttle; this loop only has to wake often enough to use
+            // it, so an app left open sees a new release within the same ten minute window.
             while (true) {
-                delay(1.hours)
+                delay(10.minutes)
                 if (!Settings.shared.checkForUpdates) continue
                 AppUpdateManager.checkAtStartup(context, networkEnabled = true)?.let { release ->
                     updateScope.launch {
@@ -3088,6 +3089,7 @@ val LocalImmersiveContent = staticCompositionLocalOf<MutableState<Boolean>> { mu
 // The local intent stays true while buffering, and a Cast session holds the install even while paused because installing ends it.
 private fun PlayerConnection.playbackActive() =
     combine(wantsPlaybackState, isPlaying, castState) { wants, playing, cast -> wants || playing || cast.isConnected }
+
 
 
 
