@@ -32,6 +32,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -115,10 +117,15 @@ fun OndaPlayerSurface(
     modifier: Modifier = Modifier,
     onShowQueue: () -> Unit = {},
     onShowLyrics: () -> Unit = {},
+    onShowSleepTimer: () -> Unit = {},
+    onSeekHaptic: () -> Unit = {},
+    volume: Float = 1f,
+    onVolumeChange: (Float) -> Unit = {},
 ) {
     val wash = rememberArtworkSeedColor(state.artworkUrl)
     val pageTint = mokaPageTint(wash)
     var barWidth by remember { mutableStateOf(1f) }
+    var volWidth by remember { mutableStateOf(1f) }
     val shownProgress = state.progress.coerceIn(0f, 1f)
 
     Box(modifier.fillMaxSize().background(Color.Black)) {
@@ -165,26 +172,6 @@ fun OndaPlayerSurface(
 
             Spacer(Modifier.height(20.dp))
 
-            // MOKA: the artwork is a contained card at its own aspect ratio. It is never cropped;
-            // the full-bleed copy behind it is the backdrop, dimmed, and the page tint carries down.
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(1f)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(MokaChip),
-            ) {
-                if (state.artworkUrl != null) {
-                    AsyncImage(
-                        url = state.artworkUrl,
-                        contentDescription = null,
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
-            }
-
             Spacer(Modifier.weight(1f))
 
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -229,6 +216,45 @@ fun OndaPlayerSurface(
                         modifier = Modifier.size(26.dp),
                     )
                 }
+                // One overflow, as the reference has it. Nothing that was reachable is lost: the
+                // artist page and the queue are here while the footer carries only glyphs.
+                Box {
+                    var showOverflow by remember { mutableStateOf(false) }
+                    MokaPressTarget(onClick = { showOverflow = true }, modifier = Modifier.size(44.dp)) {
+                        Icon(
+                            imageVector = MetrolistIcons.Filled.MoreVert,
+                            contentDescription = "More",
+                            tint = MokaMuted,
+                            modifier = Modifier.size(24.dp),
+                        )
+                    }
+                    DropdownMenu(expanded = showOverflow, onDismissRequest = { showOverflow = false }) {
+                        val artistId = state.artistId
+                        if (!artistId.isNullOrBlank()) {
+                            DropdownMenuItem(
+                                text = { Text("Go to artist") },
+                                onClick = {
+                                    showOverflow = false
+                                    onArtistClick(artistId)
+                                },
+                            )
+                        }
+                        DropdownMenuItem(
+                            text = { Text("Queue") },
+                            onClick = {
+                                showOverflow = false
+                                onShowQueue()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Sleep timer") },
+                            onClick = {
+                                showOverflow = false
+                                onShowSleepTimer()
+                            },
+                        )
+                    }
+                }
             }
 
             Spacer(Modifier.height(14.dp))
@@ -245,7 +271,12 @@ fun OndaPlayerSurface(
                             }
                         }
                         .pointerInput(Unit) {
-                            detectHorizontalDragGestures { change, _ ->
+                            // One tick when the drag starts and one when it ends. Never per frame:
+                            // a haptic on every pixel of a scrub is a buzz, not feedback.
+                            detectHorizontalDragGestures(
+                                onDragStart = { onSeekHaptic() },
+                                onDragEnd = { onSeekHaptic() },
+                            ) { change, _ ->
                                 onSeek((change.position.x / barWidth).coerceIn(0f, 1f))
                             }
                         },
@@ -270,7 +301,13 @@ fun OndaPlayerSurface(
             Row(Modifier.fillMaxWidth()) {
                 Text(state.positionText, color = MokaFaint, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                 Spacer(Modifier.weight(1f))
-                Text(state.durationText, color = MokaFaint, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                // Minus-remaining, the way Apple Music counts down.
+                Text(
+                    text = "-" + ondaTimeText((state.durationMillis - (state.progress * state.durationMillis).toLong()).coerceAtLeast(0L)),
+                    color = MokaFaint,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                )
             }
 
             Spacer(Modifier.height(26.dp))
@@ -292,19 +329,19 @@ fun OndaPlayerSurface(
                         imageVector = MetrolistIcons.Rounded.SkipPrevious,
                         contentDescription = "Previous",
                         tint = MokaInk,
-                        modifier = Modifier.size(38.dp),
+                        modifier = Modifier.size(32.dp),
                     )
                 }
-                Spacer(Modifier.width(46.dp))
-                MokaPressTarget(onClick = onPlayPause, modifier = Modifier.size(58.dp)) {
+                Spacer(Modifier.width(24.dp))
+                MokaPressTarget(onClick = onPlayPause, modifier = Modifier.size(64.dp)) {
                     Icon(
                         imageVector = if (state.isPlaying) MetrolistIcons.Filled.Pause else MetrolistIcons.Filled.PlayArrow,
                         contentDescription = if (state.isPlaying) "Pause" else "Play",
                         tint = MokaInk,
-                        modifier = Modifier.size(58.dp),
+                        modifier = Modifier.size(46.dp),
                     )
                 }
-                Spacer(Modifier.width(46.dp))
+                Spacer(Modifier.width(24.dp))
                 OndaHoldSeekButton(
                     direction = 1,
                     progress = state.progress,
@@ -323,24 +360,99 @@ fun OndaPlayerSurface(
 
             Spacer(Modifier.height(30.dp))
 
+            // Volume: both speaker glyphs, same track as the seek bar.
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = MetrolistIcons.Outlined.VolumeDown,
+                    contentDescription = null,
+                    tint = MokaMuted,
+                    modifier = Modifier.size(20.dp),
+                )
+                Spacer(Modifier.width(10.dp))
+                Box(
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .height(24.dp)
+                            .onSizeChanged { volWidth = it.width.toFloat().coerceAtLeast(1f) }
+                            .pointerInput(Unit) {
+                                detectHorizontalDragGestures { change, _ ->
+                                    onVolumeChange((change.position.x / volWidth).coerceIn(0f, 1f))
+                                }
+                            }
+                            .pointerInput(Unit) {
+                                detectTapGestures { offset ->
+                                    onVolumeChange((offset.x / volWidth).coerceIn(0f, 1f))
+                                }
+                            },
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(3.dp)
+                            .clip(RoundedCornerShape(1.5.dp))
+                            .background(Color(0x3DFFFFFF)),
+                    )
+                    Box(
+                        Modifier
+                            .fillMaxWidth(volume.coerceIn(0f, 1f))
+                            .height(3.dp)
+                            .clip(RoundedCornerShape(1.5.dp))
+                            .background(MokaInk),
+                    )
+                }
+                Spacer(Modifier.width(10.dp))
+                Icon(
+                    imageVector = MetrolistIcons.Outlined.VolumeUp,
+                    contentDescription = null,
+                    tint = MokaMuted,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+
+            Spacer(Modifier.height(18.dp))
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                // Text labels rather than glyphs: the icon set in this app has no queue mark that
-                // resolves, and a label is honest where a borrowed icon would not be.
-                PlayerFooterLabel(text = "Shuffle", highlighted = state.isShuffled, onClick = onShuffle)
-                Spacer(Modifier.width(20.dp))
-                PlayerFooterLabel(text = "Lyrics", onClick = onShowLyrics)
-                Spacer(Modifier.width(20.dp))
-                PlayerFooterLabel(text = "Queue", onClick = onShowQueue)
-                Spacer(Modifier.width(20.dp))
-                PlayerFooterLabel(
-                    text = "Repeat",
-                    highlighted = state.repeatMode != RepeatMode.OFF,
-                    onClick = onRepeat,
-                )
+                // Three bare glyphs. Queue moved to the swipe and the overflow; shuffle moved to the
+                // artist page, which is where the reference puts it.
+                MokaPressTarget(onClick = onShowSleepTimer, modifier = Modifier.size(44.dp)) {
+                    Icon(
+                        imageVector = MetrolistIcons.Outlined.Bedtime,
+                        contentDescription = "Sleep timer",
+                        tint = MokaMuted,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+                Spacer(Modifier.width(44.dp))
+                MokaPressTarget(onClick = onShowLyrics, modifier = Modifier.size(44.dp)) {
+                    Icon(
+                        imageVector = MetrolistIcons.Outlined.Lyrics,
+                        contentDescription = "Lyrics",
+                        tint = MokaMuted,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+                Spacer(Modifier.width(44.dp))
+                MokaPressTarget(onClick = onRepeat, modifier = Modifier.size(44.dp)) {
+                    Icon(
+                        imageVector = when (state.repeatMode) {
+                            RepeatMode.ONE -> MetrolistIcons.Filled.RepeatOne
+                            RepeatMode.ALL -> MetrolistIcons.Filled.Repeat
+                            else -> MetrolistIcons.Outlined.Repeat
+                        },
+                        contentDescription = "Repeat",
+                        tint = if (state.repeatMode == RepeatMode.OFF) MokaMuted else MokaInk,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
             }
 
             Spacer(Modifier.height(28.dp))
@@ -453,3 +565,4 @@ private fun PlayerFooterLabel(
         )
     }
 }
+
