@@ -30,4 +30,4 @@
 # view model factories through reflection, so -dontobfuscate alone is not enough - names survive but
 # R8 can still drop code it cannot see called. Keep Koin and the view model constructors it creates.
 -keep class io.insert.koin.** { *; }
--keepclassmembers class * extends androidx.lifecycle.ViewModel { <init>(...); }
+-keep class * extends androidx.lifecycle.ViewModel { *; }
