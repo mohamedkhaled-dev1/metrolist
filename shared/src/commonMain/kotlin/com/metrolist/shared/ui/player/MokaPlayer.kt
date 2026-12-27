@@ -37,6 +37,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -56,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
+import coil3.compose.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.viewmodels.PlayerViewModel
@@ -177,6 +182,11 @@ internal fun MokaPlayer(
             isCasting = isCasting,
             isBuffering = isBuffering,
             onClose = { viewModel.setLyricsVisible(false) },
+            artworkUrl = state.artworkUrl,
+            isPlaying = state.isPlaying,
+            onPlayPause = onPlayPause,
+            onPrevious = onPrevious,
+            onNext = onNext,
         )
 
         MokaQueueSheet(
@@ -201,6 +211,11 @@ private fun MokaLyricsPage(
     isCasting: Boolean,
     isBuffering: Boolean,
     onClose: () -> Unit,
+    artworkUrl: String? = null,
+    isPlaying: Boolean = false,
+    onPlayPause: () -> Unit = {},
+    onPrevious: () -> Unit = {},
+    onNext: () -> Unit = {},
 ) {
     AnimatedVisibility(
         visible = visible,
@@ -266,6 +281,81 @@ private fun MokaLyricsPage(
                     isCasting = isCasting,
                     isBuffering = isBuffering,
                 )
+            }
+
+            // The artwork shrinks to a card at the bottom and the transport sits under it, so the
+            // words keep the page while the controls stay in reach.
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier =
+                        Modifier
+                            .size(52.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(Color.White.copy(alpha = 0.08f)),
+                ) {
+                    if (artworkUrl != null) {
+                        AsyncImage(
+                            model = artworkUrl,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = uiState.currentSong?.title.orEmpty(),
+                        color = Color.White,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = uiState.currentSong?.artists?.joinToString(", ") { it.name }.orEmpty(),
+                        color = Color.White.copy(alpha = 0.7f),
+                        fontSize = 12.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                MokaPressTarget(onClick = onPrevious, modifier = Modifier.size(44.dp)) {
+                    Icon(
+                        imageVector = MetrolistIcons.Rounded.SkipPrevious,
+                        contentDescription = "Previous",
+                        tint = Color.White,
+                        modifier = Modifier.size(30.dp),
+                    )
+                }
+                Spacer(Modifier.width(28.dp))
+                MokaPressTarget(onClick = onPlayPause, modifier = Modifier.size(56.dp)) {
+                    Icon(
+                        imageVector = if (isPlaying) MetrolistIcons.Filled.Pause else MetrolistIcons.Filled.PlayArrow,
+                        contentDescription = if (isPlaying) "Pause" else "Play",
+                        tint = Color.White,
+                        modifier = Modifier.size(44.dp),
+                    )
+                }
+                Spacer(Modifier.width(28.dp))
+                MokaPressTarget(onClick = onNext, modifier = Modifier.size(44.dp)) {
+                    Icon(
+                        imageVector = MetrolistIcons.Rounded.SkipNext,
+                        contentDescription = "Next",
+                        tint = Color.White,
+                        modifier = Modifier.size(30.dp),
+                    )
+                }
             }
         }
     }
