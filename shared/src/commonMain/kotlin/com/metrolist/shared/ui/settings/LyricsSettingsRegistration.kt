@@ -132,16 +132,9 @@ internal fun SettingsUiRegistryBuilder.registerLyricsSettings(host: SharedSettin
                 description = stringResource(Res.string.lyrics_show_on_player_desc),
                 checked = settings.showLyricsOnPlayer,
             ) { settings.showLyricsOnPlayer = it }
-            // The desktop player has its own layout and does not place the line by this setting.
-            if (host.platform != SettingsPlatform.DESKTOP) {
-                switch(
-                    id = "activeLyricsAboveArtwork",
-                    title = stringResource(Res.string.lyrics_active_line_above_artwork),
-                    description = stringResource(Res.string.lyrics_active_line_above_artwork_desc),
-                    checked = settings.activeLyricsAboveArtwork,
-                    enabled = settings.showLyricsOnPlayer,
-                ) { settings.activeLyricsAboveArtwork = it }
-            }
+            // MOKA: "lyrics above artwork" is hidden. The Onda player has one lyrics mode - the words
+            // take the page and the artwork recedes behind a scrim - so there is no second placement
+            // to choose. The stored key is kept.
             switch(
                 id = "hideStatusBar",
                 title = stringResource(Res.string.lyrics_hide_status_bar_fullscreen),
@@ -586,3 +579,4 @@ internal fun SettingsUiRegistryBuilder.registerLyricsSettings(host: SharedSettin
         }
     }
 }
+
