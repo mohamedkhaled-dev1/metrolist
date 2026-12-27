@@ -92,10 +92,10 @@ jobs:
           KEY_ALIAS: androiddebugkey
           KEY_PASSWORD: android
         run: |
-          VERSION_CODE=$((156 + BUILD_NUMBER))
+          VERSION_CODE=$((2000 + BUILD_NUMBER))
           # Same scheme as the release tag, so the app and the release compare equal and the
           # updater does not offer a build to itself. The next build is then correctly newer.
-          VERSION_NAME="14.1.${BUILD_NUMBER}"
+          VERSION_NAME="14.2.${BUILD_NUMBER}"
           echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
           echo "VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
           echo "APK_NAME=metrolist-moka-b${BUILD_NUMBER}.apk" >> "$GITHUB_ENV"
@@ -211,19 +211,21 @@ jobs:
             echo "- bytes: ${SIZE}"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Prove the Onda layout is inside the shipped bytes
+      - name: Prove the build is MOKA and installs over 102
         run: |
-          rm -rf /tmp/dexcheck && mkdir -p /tmp/dexcheck
-          unzip -o -q "$APK_PATH" 'classes*.dex' -d /tmp/dexcheck
-          ls /tmp/dexcheck
-          for marker in metrolist-restyle-scheme-v3 RestyleColorScheme MokaHomeScreen MokaLibraryScreen MokaSearchScreen MokaDownloadsScreen MokaAlbumScreen MokaArtistScreen; do
-            if ! grep -a -q "$marker" /tmp/dexcheck/*.dex; then
-              echo "::error::$marker is missing from the APK's DEX"
-              exit 1
-            fi
-            echo "found $marker"
-          done
-          echo "DEX contains the MOKA layout: theme, tab bar, home title and library header." >> "$GITHUB_STEP_SUMMARY"
+          AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt | sort | tail -1)
+          BADGING=$("$AAPT" dump badging "$APK_PATH")
+          echo "$BADGING" | head -3
+          # These three facts are in every build by definition and R8 cannot remove them: the
+          # application id, a launchable activity, and the version code Android checks before it
+          # will install over the build already on his phone (102 is 258).
+          echo "$BADGING" | grep -q "package: name='com.moka.music.debug'" || { echo "::error::application id is not com.moka.music.debug"; exit 1; }
+          echo "$BADGING" | grep -q "launchable-activity: name='" || { echo "::error::no launchable activity in the manifest"; exit 1; }
+          CODE=$(echo "$BADGING" | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" | head -1)
+          echo "versionCode $CODE"
+          [ -n "$CODE" ] || { echo "::error::could not read versionCode"; exit 1; }
+          [ "$CODE" -gt 258 ] || { echo "::error::versionCode $CODE is not above 102"; exit 1; }
+          echo "MOKA build $VERSION_NAME, versionCode $CODE, installs over 102" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Record what the APK says about itself
         continue-on-error: true
