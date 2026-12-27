@@ -91,8 +91,8 @@ fun MokaHomeScreen(
             Text(
                 text = "Home",
                 color = MokaInk,
-                fontSize = 33.sp,
-                lineHeight = 40.sp,
+                fontSize = 36.sp,
+                lineHeight = 43.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = (-0.6).sp,
             )
@@ -113,7 +113,7 @@ fun MokaHomeScreen(
         }
 
         shelves.forEachIndexed { index, shelf ->
-            Spacer(Modifier.height(if (index == 0) 9.dp else 56.dp))
+            Spacer(Modifier.height(if (index == 0) 10.dp else 28.dp))
             MokaSectionHeader(
                 title = shelf.title,
                 actionLabel = shelf.actionLabel,
@@ -154,10 +154,10 @@ internal fun MokaSectionHeader(
         Text(
             text = title,
             color = MokaInk,
-            fontSize = 15.sp,
-            lineHeight = 18.sp,
+            fontSize = 17.sp,
+            lineHeight = 21.sp,
             fontWeight = FontWeight.Bold,
-            letterSpacing = (-0.15).sp,
+            letterSpacing = (-0.2).sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
@@ -168,7 +168,7 @@ internal fun MokaSectionHeader(
                 Text(
                     text = actionLabel,
                     color = MokaMuted.copy(alpha = 0.55f),
-                    fontSize = 12.sp,
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     softWrap = false,
@@ -213,8 +213,8 @@ private fun MokaCoverRow(
             Box(
                 modifier =
                     Modifier
-                        .width(98.dp)
-                        .height(124.5.dp)
+                        .width(108.dp)
+                        .height(135.dp)
                         .clip(RoundedCornerShape(8.dp)),
             ) {
                 MokaArtwork(model = item.artwork, modifier = Modifier.fillMaxSize())
@@ -224,9 +224,9 @@ private fun MokaCoverRow(
                         Modifier.fillMaxSize().background(
                             Brush.verticalGradient(
                                 0f to Color.Transparent,
-                                0.30f to Color.Black.copy(alpha = 0.18f),
-                                0.58f to Color.Black.copy(alpha = 0.62f),
-                                1f to Color.Black.copy(alpha = 0.93f),
+                                0.50f to Color.Black.copy(alpha = 0.30f),
+                                0.76f to Color.Black.copy(alpha = 0.72f),
+                                1f to Color.Black.copy(alpha = 0.92f),
                             ),
                         ),
                 )
@@ -250,8 +250,8 @@ private fun MokaCoverRow(
                     Text(
                         text = item.title,
                         color = MokaInk,
-                        fontSize = 12.sp,
-                        lineHeight = 14.sp,
+                        fontSize = 13.sp,
+                        lineHeight = 16.sp,
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = (-0.1).sp,
                         maxLines = 2,
@@ -261,8 +261,8 @@ private fun MokaCoverRow(
                     Text(
                         text = item.subtitle,
                         color = Color.White.copy(alpha = 0.66f),
-                        fontSize = 10.sp,
-                        lineHeight = 12.sp,
+                        fontSize = 11.sp,
+                        lineHeight = 13.sp,
                         fontWeight = FontWeight.Medium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -537,4 +537,5 @@ val MokaInk = Color(0xFFFFFFFF)
 val MokaMuted = Color(0xFF8C8C8E)
 val MokaChip = Color(0xFF1C1C1E)
 val MokaHairline = Color(0xFF232325)
+
 
