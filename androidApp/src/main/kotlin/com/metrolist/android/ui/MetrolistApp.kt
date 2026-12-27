@@ -857,7 +857,8 @@ fun MetrolistApp(
             // Home draws its own 29367 header, so the app bar would put a second title on screen.
             navigationState.topLevelRoute in topLevelScreens &&
                 currentRoute in topLevelScreens &&
-                navigationState.topLevelRoute != Screen.Home
+                navigationState.topLevelRoute != Screen.Home &&
+                navigationState.topLevelRoute != Screen.Library
 
         val useFloatingTopBar = Settings.shared.floatingTopBar && !hasDesktopCaption
         val topAppBarScrollBehavior = appBarScrollBehavior()
@@ -2711,6 +2712,9 @@ fun getEntryProvider(
         entry<Screen.Library>(metadata = navTabMetadata) {
             LibraryScreen(
                 viewModel = libraryViewModel,
+                onNavigateToHistory = { navigator.navigate(Screen.History) },
+                onNavigateToSearch = { navigator.navigate(Screen.Search) },
+                onAccountClick = onAccountClick,
                 floatingActionsBottomInset = floatingActionsBottomInset,
                 scrollToTopEvents = libraryScrollToTopEvents,
                 onNavigateToAlbum = { albumId -> navigator.navigate(Screen.Album(albumId)) },
