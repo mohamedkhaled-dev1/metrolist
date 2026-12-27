@@ -155,14 +155,8 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 range = 5f..30f,
                 steps = 4,
             ) { settings.seekDurationSeconds = it.roundToInt() }
-            if (host.platform != SettingsPlatform.DESKTOP) {
-                switch(
-                    id = "seekExtraSeconds",
-                    title = stringResource(Res.string.seek_seconds_addup),
-                    description = stringResource(Res.string.seek_seconds_addup_desc),
-                    checked = settings.seekExtraSeconds,
-                ) { settings.seekExtraSeconds = it }
-            }
+            // MOKA: "progressive seek" is hidden. Its only reader is the old player body, which the
+            // Onda player replaced, so the row reached nothing on the player he sees. Key kept.
             switch(
                 id = "varispeed",
                 title = stringResource(Res.string.varispeed),
@@ -437,3 +431,4 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
         }
     }
 }
+
