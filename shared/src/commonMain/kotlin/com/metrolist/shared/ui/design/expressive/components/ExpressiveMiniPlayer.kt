@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
@@ -62,6 +63,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -171,7 +173,7 @@ fun ExpressiveMiniPlayer(
                     } else {
                         false
                     }
-                }.height(barHeight)
+                }.heightIn(min = barHeight)
                 .graphicsLayer {
                     translationX = dragOffsetX
                     alpha = if (isVisible) 1f else 0f
@@ -219,7 +221,7 @@ fun ExpressiveMiniPlayer(
         BoxWithConstraints(Modifier.fillMaxWidth().padding(start = 10.dp, end = 12.dp)) {
             val controlsMaxWidth = maxWidth * 0.5f
             Row(
-                modifier = Modifier.fillMaxWidth().height(barHeight),
+                modifier = Modifier.fillMaxWidth().heightIn(min = barHeight).padding(vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 val showProgress = settings.showExpressiveMiniPlayerProgress && progressAvailable
@@ -297,6 +299,7 @@ fun ExpressiveMiniPlayer(
                         style =
                             MaterialTheme.typography.titleSmall.copy(
                                 fontSize = 15.sp,
+                                lineHeight = 19.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 letterSpacing = (-0.2).sp,
                             ),
@@ -304,15 +307,22 @@ fun ExpressiveMiniPlayer(
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Ellipsis,
+                        textDirection = TextDirection.Content,
                         modifier = marquee,
                     )
                     Text(
                         text = song.artists.joinToString { it.displayName },
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp, letterSpacing = 0.sp),
+                        style =
+                            MaterialTheme.typography.bodySmall.copy(
+                                fontSize = 13.sp,
+                                lineHeight = 17.sp,
+                                letterSpacing = 0.sp,
+                            ),
                         color = onContainer.copy(alpha = 0.7f),
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Ellipsis,
+                        textDirection = TextDirection.Content,
                         modifier = marquee,
                     )
                 }
@@ -454,4 +464,5 @@ private fun ExpressiveMiniButton(
         )
     }
 }
+
 
