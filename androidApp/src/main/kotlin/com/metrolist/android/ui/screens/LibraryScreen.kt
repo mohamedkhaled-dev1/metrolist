@@ -200,16 +200,16 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 
-@OptIn(
-    ExperimentalMaterial3Api::class,
-    ExperimentalMaterial3ExpressiveApi::class,
-)
 private fun mokaDuration(millis: Long?): String? {
     if (millis == null || millis <= 0L) return null
     val totalSeconds = millis / 1000
     return "${totalSeconds / 60}:${(totalSeconds % 60).toString().padStart(2, '0')}"
 }
 
+@OptIn(
+    ExperimentalMaterial3Api::class,
+    ExperimentalMaterial3ExpressiveApi::class,
+)
 @Composable
 fun LibraryScreen(
     onNavigateToAlbum: (String) -> Unit = {},
@@ -1293,4 +1293,5 @@ private fun MokaLibraryHeader(
         }
     }
 }
+
 
