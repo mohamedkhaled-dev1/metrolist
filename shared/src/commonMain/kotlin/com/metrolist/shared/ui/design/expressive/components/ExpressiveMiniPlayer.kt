@@ -329,7 +329,9 @@ fun ExpressiveMiniPlayer(
                                     ExpressiveMiniButton(
                                         icon = MetrolistIcons.Rounded.SkipPrevious,
                                         description = stringResource(Res.string.previous),
-                                        background = scheme.onPrimary,
+                                        // Transparent, not a black disc: on the dark glass the disc was
+                                        // invisible and the two side buttons read as bare glyphs.
+                                        background = Color.Transparent,
                                         tint = scheme.primary,
                                         enabled = canSkipPrevious,
                                         onClick = onSkipPrevious,
@@ -353,7 +355,7 @@ fun ExpressiveMiniPlayer(
                                     ExpressiveMiniButton(
                                         icon = MetrolistIcons.Rounded.SkipNext,
                                         description = stringResource(Res.string.next),
-                                        background = scheme.onPrimary,
+                                        background = Color.Transparent,
                                         tint = scheme.primary,
                                         enabled = canSkipNext,
                                         onClick = onSkipNext,
@@ -452,3 +454,4 @@ private fun ExpressiveMiniButton(
         )
     }
 }
+
