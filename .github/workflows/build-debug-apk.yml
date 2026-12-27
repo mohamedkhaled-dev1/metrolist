@@ -92,10 +92,11 @@ jobs:
           KEY_ALIAS: androiddebugkey
           KEY_PASSWORD: android
         run: |
-          VERSION_CODE=$((156 + BUILD_NUMBER))
-          # Same scheme as the release tag, so the app and the release compare equal and the
+          VERSION_CODE=$((2000 + BUILD_NUMBER))
+          # One scheme for every workflow: 2000 + run number, so no build can fall below the one already
+          # on his phone. Same scheme as the release tag, so the app and the release compare equal and the
           # updater does not offer a build to itself. The next build is then correctly newer.
-          VERSION_NAME="14.1.${BUILD_NUMBER}"
+          VERSION_NAME="14.2.${BUILD_NUMBER}"
           echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
           echo "VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
           echo "APK_NAME=metrolist-debug-b${BUILD_NUMBER}.apk" >> "$GITHUB_ENV"
@@ -278,8 +279,8 @@ jobs:
           # named metrolist-android-<version>.apk. debug-latest is neither, so each build also
           # gets its own versioned release. The build number is in the tag and the asset name,
           # so the next build cannot overwrite this one.
-          VERSIONED_TAG="v14.1.${GITHUB_RUN_NUMBER}"
-          VERSIONED_ASSET="metrolist-android-14.1.${GITHUB_RUN_NUMBER}.apk"
+          VERSIONED_TAG="v14.2.${GITHUB_RUN_NUMBER}"
+          VERSIONED_ASSET="metrolist-android-14.2.${GITHUB_RUN_NUMBER}.apk"
           cp "$APK_PATH" "/tmp/$VERSIONED_ASSET"
           if gh release view "$VERSIONED_TAG" >/dev/null 2>&1; then
             gh release delete "$VERSIONED_TAG" --yes --cleanup-tag
@@ -307,4 +308,5 @@ jobs:
           fi
           echo "PUBLISHED_SHA=$PUBLISHED" >> "$GITHUB_ENV"
           echo "Verified: the release asset is byte-identical to this build's APK." >> "$GITHUB_STEP_SUMMARY"
+
 
