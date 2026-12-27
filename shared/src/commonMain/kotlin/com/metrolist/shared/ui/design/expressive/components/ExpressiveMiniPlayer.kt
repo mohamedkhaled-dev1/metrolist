@@ -302,12 +302,12 @@ fun ExpressiveMiniPlayer(
                                 lineHeight = 19.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 letterSpacing = (-0.2).sp,
+                                textDirection = TextDirection.Content,
                             ),
                         color = onContainer,
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Ellipsis,
-                        textDirection = TextDirection.Content,
                         modifier = marquee,
                     )
                     Text(
@@ -317,12 +317,12 @@ fun ExpressiveMiniPlayer(
                                 fontSize = 13.sp,
                                 lineHeight = 17.sp,
                                 letterSpacing = 0.sp,
+                                textDirection = TextDirection.Content,
                             ),
                         color = onContainer.copy(alpha = 0.7f),
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Ellipsis,
-                        textDirection = TextDirection.Content,
                         modifier = marquee,
                     )
                 }
@@ -464,5 +464,6 @@ private fun ExpressiveMiniButton(
         )
     }
 }
+
 
 
