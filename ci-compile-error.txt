@@ -2,9 +2,9 @@
 84:FAILURE: Build failed with an exception.
 86:* What went wrong:
 == last 40 lines ==
-> Task :shared:generateComposeResClass
-> Task :shared:generateExpectResourceCollectorsForCommonMain
-> Task :androidApp:processDebugNavigationResources
+> Task :opusDecoder:parseDebugLocalResources FROM-CACHE
+> Task :opusDecoder:generateDebugRFile FROM-CACHE
+> Task :opusDecoder:compileDebugKotlin NO-SOURCE
 > Task :androidApp:parseDebugLocalResources
 > Task :androidApp:generateDebugRFile FROM-CACHE
 > Task :opusDecoder:compileDebugJavaWithJavac FROM-CACHE
@@ -35,10 +35,10 @@ Execution failed for task ':shared:compileAndroidMain' (registered by plugin 'co
 > Run with --info or --debug option to get more log output.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 2m 40s
+BUILD FAILED in 1m 52s
 39 actionable tasks: 24 executed, 15 from cache
 
 Publishing Build Scan to Develocity...
-https://gradle.com/s/pzu6gdpxfiu3i
+https://gradle.com/s/thbykaqvrtudk
 
 Configuration cache entry stored.
