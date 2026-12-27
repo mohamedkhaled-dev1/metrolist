@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -138,6 +139,7 @@ fun MokaDownloadsScreen(
                     .background(MokaChip)
                     .padding(4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             tabLabels.forEachIndexed { index, label ->
                 val selected = index == selectedTab
@@ -150,6 +152,7 @@ fun MokaDownloadsScreen(
                     modifier =
                         Modifier
                             .fillMaxWidth()
+                            .fillMaxHeight()
                             .clip(RoundedCornerShape(9.dp))
                             .background(if (selected) MokaInk else Color.Transparent),
                     contentAlignment = Alignment.Center,
@@ -329,4 +332,5 @@ private fun MokaCheckMark() {
         )
     }
 }
+
 
