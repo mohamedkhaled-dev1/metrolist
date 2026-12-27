@@ -174,7 +174,6 @@ fun OndaPlayerSurface(
     var seekBounds by remember { mutableStateOf(Rect.Zero) }
     var volBounds by remember { mutableStateOf(Rect.Zero) }
     var queuePull by remember { mutableStateOf(0f) }
-    val queueOpenPx = with(LocalDensity.current) { 150.dp.toPx() }
     // MOKA: the lyrics are not a layer over the player. The cover recedes and the words take
     // the space it was using, so nothing is ever drawn on top of the title, the bar or the keys.
     val lyricsP by animateFloatAsState(
@@ -188,6 +187,9 @@ fun OndaPlayerSurface(
             .fillMaxSize()
             .background(Color.Black)
             .pointerInput(Unit) {
+                // PointerInputScope is a Density, so the threshold converts here without a
+                // LocalDensity import this file does not otherwise need.
+                val queueOpenPx = 150.dp.toPx()
                 var dragged = 0f
                 var blocked = false
                 detectVerticalDragGestures(
