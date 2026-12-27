@@ -330,6 +330,8 @@ fun LibraryScreen(
     val hiddenItemKeys = remember(hiddenItemVersion, contentFilterVersion) { HiddenLibraryItems.keys() }
     val miniPlayerInset = LocalMiniPlayerBottomInset.current
     val topPadding = tabContentTopPadding()
+    // MOKA: no top app bar is drawn here, so the 64dp reserved for one is a dead band.
+    val mokaTopPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val hasNewUploads by UploadNotificationState.hasNewUploads.collectAsStateWithLifecycle()
     val moreOptionsLabel = stringResource(Res.string.more_options)
     val autoPlaylists = libraryAutoPlaylists(hasNewUploads)
@@ -557,7 +559,7 @@ fun LibraryScreen(
                         Modifier
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState())
-                            .padding(top = topPadding, bottom = 16.dp),
+                            .padding(top = mokaTopPadding, bottom = miniPlayerInset + 75.dp),
                 ) {
                     MokaLibraryScreen(
                         counts =
@@ -1293,5 +1295,6 @@ private fun MokaLibraryHeader(
         }
     }
 }
+
 
 
