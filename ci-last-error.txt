@@ -1,71 +1,69 @@
 == matches ==
 12:To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
-125:    Conflicting overloads:
-126:    fun MiniPlayer(song: SongItem, isPlaying: Boolean, isLoading: Boolean, positionMs: () -> Long, durationMs: Long, onTogglePlay: () -> Unit, onSkipNext: () -> Unit, onSkipPrevious: () -> Unit, onExpand: () -> Unit, modifier: Modifier = ..., isLiked: Boolean = ..., onLike: (() -> Unit)? = ..., artistId: String? = ..., isArtistSubscribed: Boolean = ..., onSubscribeToggle: (() -> Unit)? = ..., onAddToPlaylist: (() -> Unit)? = ..., canSkipNext: Boolean = ..., canSkipPrevious: Boolean = ..., error: String? = ..., isActive: Boolean = ..., playbackEnabled: Boolean = ...): Unit
-133:FAILURE: Build failed with an exception.
-135:* What went wrong:
-136:Execution failed for task ':shared:compileAndroidMain' (registered by plugin 'com.android.internal.kotlin.multiplatform.library').
-140:         Conflicting overloads:
-141:         fun MiniPlayer(song: SongItem, isPlaying: Boolean, isLoading: Boolean, positionMs: () -> Long, durationMs: Long, onTogglePlay: () -> Unit, onSkipNext: () -> Unit, onSkipPrevious: () -> Unit, onExpand: () -> Unit, modifier: Modifier = ..., isLiked: Boolean = ..., onLike: (() -> Unit)? = ..., artistId: String? = ..., isArtistSubscribed: Boolean = ..., onSubscribeToggle: (() -> Unit)? = ..., onAddToPlaylist: (() -> Unit)? = ..., canSkipNext: Boolean = ..., canSkipPrevious: Boolean = ..., error: String? = ..., isActive: Boolean = ..., playbackEnabled: Boolean = ...): Unit
+184:    Unresolved reference 'SentryManager'.
+191:FAILURE: Build failed with an exception.
+193:* What went wrong:
+194:Execution failed for task ':androidApp:compileMokaKotlin' (registered by plugin 'com.android.internal.application').
+198:         Unresolved reference 'SentryManager'.
 == context around the first kotlin error ==
 == last 60 lines ==
-> Task :opusDecoder:processDebugManifest FROM-CACHE
-> Task :shared:processAndroidMainManifest FROM-CACHE
-> Task :androidApp:mergeExtDexDebug FROM-CACHE
-> Task :opusDecoder:mapDebugSourceSetPaths
-> Task :opusDecoder:compileDebugLibraryResources FROM-CACHE
-> Task :shared:mapAndroidMainSourceSetPaths
-> Task :shared:compileAndroidMainLibraryResources FROM-CACHE
-> Task :androidApp:mergeDebugJniLibFolders
-> Task :androidApp:processDebugMainManifest
-> Task :androidApp:processDebugManifest
-> Task :androidApp:processDebugManifestForPackage
-> Task :shared:mergeAndroidMainJniLibFolders
-> Task :shared:mergeAndroidMainNativeLibs NO-SOURCE
-> Task :shared:copyAndroidMainJniLibsProjectOnly
-> Task :opusDecoder:buildOpusJni FROM-CACHE
-> Task :opusDecoder:mergeDebugJniLibFolders
-> Task :opusDecoder:mergeDebugNativeLibs
-> Task :opusDecoder:copyDebugJniLibsProjectOnly
-> Task :androidApp:mergeDebugNativeLibs
-> Task :androidApp:validateSigningDebug
-> Task :androidApp:writeDebugAppMetadata
-> Task :androidApp:stripDebugDebugSymbols
-> Task :androidApp:writeDebugSigningConfigVersions
-> Task :androidApp:mergeDebugResources
-> Task :androidApp:processDebugResources
-> Task :shared:kspAndroidMain
-> Task :shared:compileAndroidMain
-Problem found: Kotlin compiler: CONFLICTING_OVERLOADS (id: CONFLICTING_OVERLOADS, in kotlin > compiler:error)
-  Kotlin compiler error
-    Conflicting overloads:
-    fun MiniPlayer(song: SongItem, isPlaying: Boolean, isLoading: Boolean, positionMs: () -> Long, durationMs: Long, onTogglePlay: () -> Unit, onSkipNext: () -> Unit, onSkipPrevious: () -> Unit, onExpand: () -> Unit, modifier: Modifier = ..., isLiked: Boolean = ..., onLike: (() -> Unit)? = ..., artistId: String? = ..., isArtistSubscribed: Boolean = ..., onSubscribeToggle: (() -> Unit)? = ..., onAddToPlaylist: (() -> Unit)? = ..., canSkipNext: Boolean = ..., canSkipPrevious: Boolean = ..., error: String? = ..., isActive: Boolean = ..., playbackEnabled: Boolean = ...): Unit
-    Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/components/MiniPlayer (2).kt:115
+    Unused return value of 'invoke'.
+    Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/deviceconnect/DeviceConnectRemote.kt:513
+Problem found: Kotlin compiler: DEPRECATION (id: DEPRECATION, in kotlin > compiler:warning)
+  Kotlin compiler warning
+    'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+    Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/components/CastDeviceDialog.kt:129
+Problem found: Kotlin compiler: ERROR_SUPPRESSION (id: ERROR_SUPPRESSION, in kotlin > compiler:warning)
+  Kotlin compiler warning
+    Suppression of error 'INVISIBLE_REFERENCE' might compile and work, but the compiler behavior is UNSPECIFIED and WILL NOT BE PRESERVED. Please report your use case to the Kotlin issue tracker instead: https://kotl.in/issue
+    Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/components/DesktopHorizontalScrollControls.kt:88
+Problem found: Kotlin compiler: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS (id: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS, in kotlin > compiler:warning)
+  Kotlin compiler warning
+    Java type mismatch: inferred type is 'String?', but 'String' was expected.
+    Location: /home/runner/work/metrolist/metrolist/shared/src/jvmSharedMain/kotlin/com/metrolist/shared/cast/JvmFcastSession.kt:11
+Problem found: Kotlin compiler: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS (id: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS, in kotlin > compiler:warning)
+  Kotlin compiler warning
+    Java type mismatch: inferred type is 'String?', but 'String' was expected.
+    Location: /home/runner/work/metrolist/metrolist/shared/src/jvmSharedMain/kotlin/com/metrolist/shared/cast/JvmGoogleCastSession.kt:10
 
-> Task :shared:compileAndroidMain FAILED
+> Task :shared:mergeAndroidMainGeneratedProguardFiles
+> Task :shared:exportAndroidMainConsumerProguardFiles
+> Task :shared:compressAndroidMainJavaRes
+> Task :shared:mergeAndroidMainJavaResource
+> Task :shared:bundleAndroidMainClassesToRuntimeJar
+> Task :shared:bundleAndroidMainClassesToCompileJar
+> Task :shared:createFullJarAndroidMain
+> Task :shared:syncAndroidMainLibJars
+> Task :shared:bundleAndroidMainLocalLintAar
+> Task :androidApp:compileMokaKotlin
+Problem found: Kotlin compiler: UNRESOLVED_IMPORT (id: UNRESOLVED_IMPORT, in kotlin > compiler:error)
+  Kotlin compiler error
+    Unresolved reference 'SentryManager'.
+    Location: /home/runner/work/metrolist/metrolist/androidApp/src/main/kotlin/com/metrolist/android/App.kt:54
+
+> Task :androidApp:compileMokaKotlin FAILED
 
 [Incubating] Problems report is available at: file:///home/runner/work/metrolist/metrolist/build/reports/problems/problems-report.html
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':shared:compileAndroidMain' (registered by plugin 'com.android.internal.kotlin.multiplatform.library').
+Execution failed for task ':androidApp:compileMokaKotlin' (registered by plugin 'com.android.internal.application').
 > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-   > Kotlin compiler: CONFLICTING_OVERLOADS
+   > Kotlin compiler: UNRESOLVED_IMPORT
        Kotlin compiler error
-         Conflicting overloads:
-         fun MiniPlayer(song: SongItem, isPlaying: Boolean, isLoading: Boolean, positionMs: () -> Long, durationMs: Long, onTogglePlay: () -> Unit, onSkipNext: () -> Unit, onSkipPrevious: () -> Unit, onExpand: () -> Unit, modifier: Modifier = ..., isLiked: Boolean = ..., onLike: (() -> Unit)? = ..., artistId: String? = ..., isArtistSubscribed: Boolean = ..., onSubscribeToggle: (() -> Unit)? = ..., onAddToPlaylist: (() -> Unit)? = ..., canSkipNext: Boolean = ..., canSkipPrevious: Boolean = ..., error: String? = ..., isActive: Boolean = ..., playbackEnabled: Boolean = ...): Unit
-         Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/components/MiniPlayer (2).kt:115
+         Unresolved reference 'SentryManager'.
+         Location: /home/runner/work/metrolist/metrolist/androidApp/src/main/kotlin/com/metrolist/android/App.kt:54
 
 * Try:
 > Run with --stacktrace option to get the stack trace.
 > Run with --info or --debug option to get more log output.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 2m 7s
-82 actionable tasks: 53 executed, 29 from cache
+BUILD FAILED in 5m 53s
+120 actionable tasks: 99 executed, 21 from cache
 
 Publishing Build Scan to Develocity...
-https://gradle.com/s/gt2657aop3fow
+https://gradle.com/s/7en5fe52j33ty
 
 Configuration cache entry stored.
