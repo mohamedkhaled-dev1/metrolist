@@ -629,7 +629,9 @@ fun LibraryScreen(
                         Modifier
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState())
-                            .padding(top = topPadding, bottom = 16.dp),
+                            // Same top inset as the Moka library root: the tab-content padding was
+                            // applied on top of the status bar and left a band of dead space.
+                            .padding(top = mokaTopPadding, bottom = 16.dp),
                 ) {
                     MokaDownloadsScreen(
                         summary = "${uiState.downloadedSongs.size} songs downloaded",
@@ -1298,6 +1300,7 @@ private fun MokaLibraryHeader(
         }
     }
 }
+
 
 
 
