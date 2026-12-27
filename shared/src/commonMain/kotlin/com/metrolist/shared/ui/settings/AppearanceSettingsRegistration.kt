@@ -44,43 +44,9 @@ import kotlin.math.roundToInt
 @Composable
 internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSettingsHost) {
     val settings = Settings.shared
-    val themeChoices =
-        listOf(
-            SettingsChoice(
-                ThemeMode.AUTO.name,
-                stringResource(Res.string.audio_quality_auto),
-                preview = { ThemeModePreview(ThemeMode.AUTO) },
-            ),
-            SettingsChoice(
-                ThemeMode.LIGHT.name,
-                stringResource(Res.string.theme_mode_light),
-                preview = { ThemeModePreview(ThemeMode.LIGHT) },
-            ),
-            SettingsChoice(
-                ThemeMode.DARK.name,
-                stringResource(Res.string.theme_mode_dark),
-                preview = { ThemeModePreview(ThemeMode.DARK) },
-            ),
-            SettingsChoice(
-                ThemeMode.PURE_BLACK.name,
-                stringResource(Res.string.pure_black),
-                preview = { ThemeModePreview(ThemeMode.PURE_BLACK) },
-            ),
-        )
-    val selectedThemeMode = settings.themeMode
-    val paletteChoices =
-        listOf(
-            SettingsChoice(ThemePaletteStyle.DYNAMIC.name, stringResource(Res.string.theme_palette_dynamic)),
-            SettingsChoice(ThemePaletteStyle.TONAL_SPOT.name, stringResource(Res.string.theme_palette_tonal_spot)),
-            SettingsChoice(ThemePaletteStyle.VIBRANT.name, stringResource(Res.string.theme_palette_vibrant)),
-            SettingsChoice(ThemePaletteStyle.EXPRESSIVE.name, stringResource(Res.string.expressive_style)),
-            SettingsChoice(ThemePaletteStyle.RAINBOW.name, stringResource(Res.string.theme_palette_rainbow)),
-            SettingsChoice(ThemePaletteStyle.FRUIT_SALAD.name, stringResource(Res.string.theme_palette_fruit_salad)),
-            SettingsChoice(ThemePaletteStyle.MONOCHROME.name, stringResource(Res.string.theme_palette_monochrome)),
-            SettingsChoice(ThemePaletteStyle.NEUTRAL.name, stringResource(Res.string.theme_palette_neutral)),
-            SettingsChoice(ThemePaletteStyle.CONTENT.name, stringResource(Res.string.theme_palette_content)),
-        )
-    val selectedPalette = paletteChoices.first { it.id == settings.themePaletteStyle.name }.label
+    // MOKA: the app is black only for now, so the theme controls (mode, Material You, seed colour,
+    // artwork colours, palette style) are not offered. Their keys stay in the store and are still
+    // read by MetrolistTheme, so nothing has to be migrated when the controls come back.
     page(
         id = SettingsPageId.APPEARANCE,
         title = stringResource(Res.string.appearance_title),
@@ -88,16 +54,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
         tone = SettingsTone.ORANGE,
         subtitle = stringResource(Res.string.settings_appearance_overview),
     ) {
-        group("theme", stringResource(Res.string.appearance_theme)) {
-            choice(
-                id = "themeMode",
-                title = stringResource(Res.string.theme_mode),
-                valueLabel = themeChoices.first { it.id == selectedThemeMode.name }.label,
-                choices = themeChoices,
-                selectedChoiceId = selectedThemeMode.name,
-            ) { id ->
-                settings.themeMode = ThemeMode.valueOf(id)
-            }
+        group("listAppearance", stringResource(Res.string.appearance_misc)) {
             val appIconChoices = host.hostChoices[SettingsHostChoice.APP_ICON].orEmpty()
             if (appIconChoices.isNotEmpty()) {
                 val selectedIconLabel = appIconChoices.firstOrNull { it.id == settings.appIcon }?.label
@@ -121,61 +78,6 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     ) { host.onHostChoiceSelected(SettingsHostChoice.APP_ICON, it) }
                 }
             }
-            if (host.platform == SettingsPlatform.DESKTOP) {
-                switch(
-                    id = "matugen",
-                    title = stringResource(Res.string.matugen_colors),
-                    description = stringResource(Res.string.matugen_colors_description),
-                    checked = settings.matugenTheme,
-                ) { settings.matugenTheme = it }
-            }
-            val matugenActive = host.platform == SettingsPlatform.DESKTOP && settings.matugenTheme
-            switch(
-                id = "materialYou",
-                title = stringResource(Res.string.material_you),
-                description = stringResource(Res.string.material_you_description),
-                checked = settings.materialYouEnabled,
-                enabled = !matugenActive,
-            ) { settings.materialYouEnabled = it }
-            switch(
-                id = "uiEnhancements",
-                title = stringResource(Res.string.ui_enhancements),
-                description = stringResource(Res.string.ui_enhancements_description),
-                checked = settings.uiEnhancements,
-            ) { settings.uiEnhancements = it }
-            if (!settings.materialYouEnabled && !matugenActive) {
-                custom(
-                    id = "themeColor",
-                    title = stringResource(Res.string.settings_theme_color),
-                    description = stringResource(Res.string.settings_theme_color_description),
-                ) {
-                    ThemeSeedColorSetting(
-                        title = stringResource(Res.string.settings_theme_color),
-                        description = stringResource(Res.string.settings_theme_color_description),
-                        selectedValue = settings.selectedThemeColor,
-                        onColorSelected = { color ->
-                            settings.selectedThemeColor = color
-                            host.onSeedColorSelected(color)
-                        },
-                    )
-                }
-            }
-            switch(
-                id = "dynamicTheme",
-                title = stringResource(Res.string.song_artwork_colors),
-                description = stringResource(Res.string.song_artwork_colors_description),
-                checked = settings.dynamicTheme,
-                enabled = settings.materialYouEnabled && !matugenActive,
-            ) { settings.dynamicTheme = it }
-            choice(
-                id = "paletteStyle",
-                title = stringResource(Res.string.theme_palette_style),
-                valueLabel = selectedPalette,
-                choices = paletteChoices,
-                selectedChoiceId = settings.themePaletteStyle.name,
-                description = stringResource(Res.string.settings_palette_style_summary),
-                enabled = !matugenActive,
-            ) { settings.themePaletteStyle = ThemePaletteStyle.valueOf(it) }
             if (SettingsPageId.FONTS in host.availablePages) {
                 navigation(
                     id = "fonts",
@@ -184,8 +86,20 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     description = stringResource(Res.string.settings_fonts_overview),
                 )
             }
-        }
-        group("listAppearance", stringResource(Res.string.appearance_misc)) {
+            if (host.platform == SettingsPlatform.DESKTOP) {
+                switch(
+                    id = "matugen",
+                    title = stringResource(Res.string.matugen_colors),
+                    description = stringResource(Res.string.matugen_colors_description),
+                    checked = settings.matugenTheme,
+                ) { settings.matugenTheme = it }
+            }
+            switch(
+                id = "uiEnhancements",
+                title = stringResource(Res.string.ui_enhancements),
+                description = stringResource(Res.string.ui_enhancements_description),
+                checked = settings.uiEnhancements,
+            ) { settings.uiEnhancements = it }
             switch(
                 id = "multilineSongTitles",
                 title = stringResource(Res.string.multiline_song_titles),
@@ -1064,4 +978,5 @@ private fun SettingsGroupRegistryBuilder.videoPlaybackSettings(host: SharedSetti
         }
     }
 }
+
 
