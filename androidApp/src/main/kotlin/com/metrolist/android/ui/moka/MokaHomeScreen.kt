@@ -22,23 +22,28 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import com.metrolist.shared.ui.icons.MetrolistIcons
 
 /**
  * MOKA home. Monochrome chrome, artwork carries the colour: square covers on a plain black page,
@@ -51,6 +56,10 @@ fun MokaHomeScreen(
     onSeeAll: (String) -> Unit,
     modifier: Modifier = Modifier,
     onItemLongClick: (String) -> Unit = {},
+    onHistoryClick: () -> Unit = {},
+    onListenTogetherClick: () -> Unit = {},
+    onAccountClick: () -> Unit = {},
+    onSearchClick: () -> Unit = {},
     contentPadding: PaddingValues = PaddingValues(bottom = 96.dp),
     miniPlayer: MokaMiniPlayerState? = null,
     onMiniPlayerToggle: () -> Unit = {},
@@ -58,39 +67,54 @@ fun MokaHomeScreen(
     onMiniPlayerClick: () -> Unit = {},
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
+        // 29367 header: wordmark and the three chrome actions, then the page title with the round
+        // search button. On Home this replaces the app-level top bar, so the title appears once.
         Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 4.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 20.dp, top = 15.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            MokaWordmark()
+            Spacer(Modifier.weight(1f))
+            Row(horizontalArrangement = Arrangement.spacedBy(29.dp)) {
+                MokaHeaderAction(onClick = onHistoryClick) { MetrolistIcons.Outlined.MusicHistory }
+                MokaHeaderAction(onClick = onListenTogetherClick) { MetrolistIcons.Outlined.Group }
+                MokaHeaderAction(onClick = onAccountClick) { MetrolistIcons.Outlined.AccountCircle }
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 11.dp, top = 15.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = "Home",
                 color = MokaInk,
-                fontSize = 40.sp,
-                lineHeight = 46.sp,
+                fontSize = 33.sp,
+                lineHeight = 40.sp,
                 fontWeight = FontWeight.Bold,
-                letterSpacing = (-1.4).sp,
+                letterSpacing = (-0.6).sp,
             )
             Spacer(Modifier.weight(1f))
             Box(
-                modifier = Modifier.size(44.dp).clip(CircleShape).background(MokaChip).clickable { onSeeAll("menu") },
+                modifier = Modifier.size(36.dp).clip(CircleShape).background(MokaChip).clickable { onSearchClick() },
                 contentAlignment = Alignment.Center,
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                    repeat(3) {
-                        Box(Modifier.size(4.dp).clip(CircleShape).background(MokaInk))
-                    }
-                }
+                Icon(
+                    imageVector = MetrolistIcons.Outlined.Search,
+                    contentDescription = null,
+                    tint = MokaInk,
+                    modifier = Modifier.size(17.dp),
+                )
             }
         }
 
-        shelves.forEach { shelf ->
-            Spacer(Modifier.height(18.dp))
+        shelves.forEachIndexed { index, shelf ->
+            Spacer(Modifier.height(if (index == 0) 9.dp else 56.dp))
             MokaSectionHeader(
                 title = shelf.title,
                 actionLabel = shelf.actionLabel,
                 onSeeAll = { onSeeAll(shelf.key) },
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(9.dp))
             when (shelf.style) {
                 MokaShelfStyle.COVERS -> MokaCoverRow(shelf.items, onItemClick, onItemLongClick)
                 MokaShelfStyle.ROWS -> MokaListRows(shelf.items, onItemClick, onItemLongClick)
@@ -117,7 +141,7 @@ internal fun MokaSectionHeader(
     onSeeAll: () -> Unit,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // The title takes what is left and the label never wraps: a long shelf name used to
@@ -125,25 +149,40 @@ internal fun MokaSectionHeader(
         Text(
             text = title,
             color = MokaInk,
-            fontSize = 23.sp,
-            lineHeight = 28.sp,
+            fontSize = 15.sp,
+            lineHeight = 18.sp,
             fontWeight = FontWeight.Bold,
-            letterSpacing = (-0.6).sp,
+            letterSpacing = (-0.15).sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false),
+            modifier = Modifier.weight(1f),
         )
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(7.dp))
         if (actionLabel.isNotEmpty()) {
             Text(
                 text = actionLabel,
-                color = MokaMuted,
-                fontSize = 15.sp,
+                color = MokaMuted.copy(alpha = 0.55f),
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 softWrap = false,
                 modifier = Modifier.clickable { onSeeAll() },
             )
+            Spacer(Modifier.width(3.dp))
+            Canvas(modifier = Modifier.size(10.dp)) {
+                drawLine(
+                    color = MokaMuted.copy(alpha = 0.55f),
+                    start = Offset(size.width * 0.34f, size.height * 0.18f),
+                    end = Offset(size.width * 0.68f, size.height * 0.5f),
+                    strokeWidth = size.minDimension * 0.22f,
+                )
+                drawLine(
+                    color = MokaMuted.copy(alpha = 0.55f),
+                    start = Offset(size.width * 0.68f, size.height * 0.5f),
+                    end = Offset(size.width * 0.34f, size.height * 0.82f),
+                    strokeWidth = size.minDimension * 0.22f,
+                )
+            }
         }
     }
 }
@@ -156,49 +195,120 @@ private fun MokaCoverRow(
     onItemLongClick: (String) -> Unit,
 ) {
     LazyRow(
-        contentPadding = PaddingValues(horizontal = 20.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(horizontal = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.5.dp),
     ) {
         items(items, key = { it.id }) { item ->
-            Column(
+            Box(
                 modifier =
-                    Modifier.width(116.dp).combinedClickable(
-                        onClick = { onItemClick(item.id) },
-                        onLongClick = { onItemLongClick(item.id) },
-                    ),
+                    Modifier
+                        .width(98.dp)
+                        .height(124.5.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .combinedClickable(
+                            onClick = { onItemClick(item.id) },
+                            onLongClick = { onItemLongClick(item.id) },
+                        ),
             ) {
-                Box {
-                    MokaArtwork(
-                        model = item.artwork,
-                        modifier = Modifier.size(116.dp).clip(RoundedCornerShape(4.dp)),
-                    )
-                    if (item.isPlaying) {
-                        MokaPlayingBars(
-                            modifier = Modifier.align(Alignment.BottomStart).padding(8.dp),
-                        )
-                    }
-                }
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = item.title,
-                    color = MokaInk,
-                    fontSize = 16.sp,
-                    lineHeight = 20.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                MokaArtwork(model = item.artwork, modifier = Modifier.fillMaxSize())
+                // The artwork carries the type: a gradient under the caption instead of a panel.
+                Box(
+                    modifier =
+                        Modifier.fillMaxSize().background(
+                            Brush.verticalGradient(
+                                0f to Color.Transparent,
+                                0.30f to Color.Black.copy(alpha = 0.18f),
+                                0.58f to Color.Black.copy(alpha = 0.62f),
+                                1f to Color.Black.copy(alpha = 0.93f),
+                            ),
+                        ),
                 )
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = item.subtitle,
-                    color = MokaMuted,
-                    fontSize = 14.sp,
-                    lineHeight = 18.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                Column(
+                    modifier = Modifier.align(Alignment.BottomStart).padding(start = 6.dp, end = 6.dp, bottom = 5.dp),
+                ) {
+                    Box(
+                        modifier = Modifier.size(17.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.42f)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Canvas(modifier = Modifier.size(8.dp)) {
+                            val path = Path()
+                            path.moveTo(size.width * 0.16f, 0f)
+                            path.lineTo(size.width, size.height * 0.5f)
+                            path.lineTo(size.width * 0.16f, size.height)
+                            path.close()
+                            drawPath(path, color = MokaInk)
+                        }
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = item.title,
+                        color = MokaInk,
+                        fontSize = 12.sp,
+                        lineHeight = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = (-0.1).sp,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(Modifier.height(1.dp))
+                    Text(
+                        text = item.subtitle,
+                        color = Color.White.copy(alpha = 0.66f),
+                        fontSize = 10.sp,
+                        lineHeight = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                if (item.isPlaying) {
+                    MokaPlayingBars(
+                        modifier = Modifier.align(Alignment.TopStart).padding(6.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MokaHeaderAction(
+    onClick: () -> Unit,
+    icon: () -> ImageVector,
+) {
+    Icon(
+        imageVector = icon(),
+        contentDescription = null,
+        tint = MokaInk,
+        modifier = Modifier.size(16.dp).clickable { onClick() },
+    )
+}
+
+/** The MOKA wordmark: three rounded bars, then the name. */
+@Composable
+private fun MokaWordmark() {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Canvas(modifier = Modifier.size(width = 22.dp, height = 22.dp)) {
+            val barWidth = size.width * 0.15f
+            val fractions = listOf(0.52f, 1f, 0.78f)
+            fractions.forEachIndexed { index, fraction ->
+                drawRoundRect(
+                    color = MokaInk,
+                    topLeft = Offset(size.width * (0.08f + index * 0.34f), size.height * (1f - fraction)),
+                    size = Size(barWidth, size.height * fraction),
+                    cornerRadius = CornerRadius(barWidth / 2f, barWidth / 2f),
                 )
             }
         }
+        Spacer(Modifier.width(9.dp))
+        Text(
+            text = "MOKA",
+            color = MokaInk,
+            fontSize = 26.sp,
+            lineHeight = 28.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-0.4).sp,
+        )
     }
 }
 
@@ -417,3 +527,4 @@ val MokaInk = Color(0xFFFFFFFF)
 val MokaMuted = Color(0xFF8C8C8E)
 val MokaChip = Color(0xFF1C1C1E)
 val MokaHairline = Color(0xFF232325)
+
