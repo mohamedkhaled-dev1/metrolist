@@ -174,22 +174,25 @@ internal fun MokaPlayer(
             volume = volume,
             onVolumeChange = onVolumeChange,
             expandProgress = expandProgress,
+            lyricsVisible = uiState.isLyricsVisible,
+            lyrics = {
+                LyricsViewWithPosition(
+                    viewModel = viewModel,
+                    lyrics = uiState.lyrics,
+                    songwriters = uiState.lyricsSongwriters,
+                    agents = uiState.lyricsAgents,
+                    provider = uiState.lyricsProvider,
+                    timingOffsetMs = uiState.lyricsOffsetMs,
+                    onSeek = viewModel::seekToPosition,
+                    isLoading = uiState.isLyricsLoading,
+                    textColor = Color.White,
+                    isCasting = isCasting,
+                    isBuffering = isBuffering,
+                )
+            },
             modifier = Modifier.fillMaxSize(),
         )
 
-        MokaLyricsPage(
-            visible = uiState.isLyricsVisible,
-            uiState = uiState,
-            viewModel = viewModel,
-            isCasting = isCasting,
-            isBuffering = isBuffering,
-            onClose = { viewModel.setLyricsVisible(false) },
-            artworkUrl = state.artworkUrl,
-            isPlaying = state.isPlaying,
-            onPlayPause = onPlayPause,
-            onPrevious = onPrevious,
-            onNext = onNext,
-        )
 
         MokaQueueSheet(
             visible = uiState.isQueueVisible,
@@ -422,5 +425,6 @@ private fun MokaQueueSheet(
         }
     }
 }
+
 
 
