@@ -2,19 +2,19 @@
 84:FAILURE: Build failed with an exception.
 86:* What went wrong:
 == last 40 lines ==
-> Task :opusDecoder:generateDebugRFile FROM-CACHE
-> Task :opusDecoder:compileDebugKotlin NO-SOURCE
+> Task :shared:generateExpectResourceCollectorsForCommonMain
+> Task :androidApp:packageDebugResources
 > Task :androidApp:processDebugNavigationResources
+> Task :opusDecoder:compileDebugJavaWithJavac FROM-CACHE
 > Task :androidApp:parseDebugLocalResources
 > Task :androidApp:generateDebugRFile FROM-CACHE
-> Task :opusDecoder:compileDebugJavaWithJavac FROM-CACHE
 > Task :opusDecoder:bundleLibCompileToJarDebug
 > Task :shared:kspAndroidMain
 > Task :shared:compileAndroidMain
-Problem found: Kotlin compiler: WRONG_NUMBER_OF_TYPE_ARGUMENTS (id: WRONG_NUMBER_OF_TYPE_ARGUMENTS, in kotlin > compiler:error)
+Problem found: Kotlin compiler: CANNOT_INFER_PARAMETER_TYPE (id: CANNOT_INFER_PARAMETER_TYPE, in kotlin > compiler:error)
   Kotlin compiler error
-    One type argument expected for 'interface StateFlow<out T> : SharedFlow<T>'.
-    Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/player/PlayerScreen.kt:313
+    Cannot infer type for type parameter 'T'. Specify it explicitly.
+    Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/player/PlayerScreen.kt:351
 
 > Task :shared:compileAndroidMain FAILED
 
@@ -25,20 +25,20 @@ FAILURE: Build failed with an exception.
 * What went wrong:
 Execution failed for task ':shared:compileAndroidMain' (registered by plugin 'com.android.internal.kotlin.multiplatform.library').
 > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-   > Kotlin compiler: WRONG_NUMBER_OF_TYPE_ARGUMENTS
+   > Kotlin compiler: CANNOT_INFER_PARAMETER_TYPE
        Kotlin compiler error
-         One type argument expected for 'interface StateFlow<out T> : SharedFlow<T>'.
-         Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/player/PlayerScreen.kt:313
+         Cannot infer type for type parameter 'T'. Specify it explicitly.
+         Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/player/PlayerScreen.kt:351
 
 * Try:
 > Run with --stacktrace option to get the stack trace.
 > Run with --info or --debug option to get more log output.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 1m 58s
+BUILD FAILED in 2m 3s
 39 actionable tasks: 24 executed, 15 from cache
 
 Publishing Build Scan to Develocity...
-https://gradle.com/s/frftlnurmrmyo
+https://gradle.com/s/tod7xhyjdxlkk
 
 Configuration cache entry stored.
