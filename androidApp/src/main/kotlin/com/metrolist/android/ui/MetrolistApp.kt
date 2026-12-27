@@ -1916,6 +1916,10 @@ fun MetrolistApp(
                                         },
                                     ),
                             collapsedHeaderHeight = miniPlayerHeight,
+                            // A 22dp fade under the pill: content dissolves into the page instead of
+                            // being cut by the pill's rounded bottom edge. Sized to the gap between the
+                            // pill and the tab bar so the bar itself is never dimmed.
+                            collapsedBottomFade = 22.dp,
                             background = {
                                 if (hasMedia && !playerBottomSheetState.isCollapsed) {
                                     Box(
@@ -3081,4 +3085,5 @@ val LocalImmersiveContent = staticCompositionLocalOf<MutableState<Boolean>> { mu
 // The local intent stays true while buffering, and a Cast session holds the install even while paused because installing ends it.
 private fun PlayerConnection.playbackActive() =
     combine(wantsPlaybackState, isPlaying, castState) { wants, playing, cast -> wants || playing || cast.isConnected }
+
 
