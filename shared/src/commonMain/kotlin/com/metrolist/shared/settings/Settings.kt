@@ -273,6 +273,14 @@ import kotlin.reflect.KProperty0
 import kotlin.uuid.Uuid
 import com.russhwolf.settings.Settings as KmpSettings
 
+/**
+ * MOKA: the app is black only for now. While this is true the theme controls are not offered in
+ * Settings and the theme resolves to pure black whatever is stored, so a saved light value, a
+ * restored backup or a light system theme cannot leave the Material surfaces light behind the black
+ * chrome. Flip it to false to bring the three themes back; the stored keys are untouched.
+ */
+const val MokaBlackOnly = true
+
 class Settings(
     private val settings: KmpSettings,
 ) {
@@ -1467,14 +1475,22 @@ class Settings(
     }
 
     fun getCurrentThemeIsDark(): Boolean =
-        when (themeMode) {
-            ThemeMode.LIGHT -> false
-            ThemeMode.DARK, ThemeMode.PURE_BLACK -> true
-            ThemeMode.AUTO -> systemInDarkTheme
+        if (MokaBlackOnly) {
+            true
+        } else {
+            when (themeMode) {
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK, ThemeMode.PURE_BLACK -> true
+                ThemeMode.AUTO -> systemInDarkTheme
+            }
         }
 
     fun isPureBlackTheme(darkTheme: Boolean = getCurrentThemeIsDark()): Boolean =
-        darkTheme && (themeMode == ThemeMode.PURE_BLACK || (themeMode == ThemeMode.AUTO && autoPureBlack))
+        if (MokaBlackOnly) {
+            true
+        } else {
+            darkTheme && (themeMode == ThemeMode.PURE_BLACK || (themeMode == ThemeMode.AUTO && autoPureBlack))
+        }
 
     companion object {
         private val backupCredentialKeys =
@@ -1637,4 +1653,5 @@ private fun legacyValue(
     }
 
 private fun legacyBoolean(value: Any): Boolean? = value as? Boolean ?: (value as? String)?.toBooleanStrictOrNull()
+
 
