@@ -93,12 +93,14 @@ jobs:
           KEY_PASSWORD: android
         run: |
           VERSION_CODE=$((156 + BUILD_NUMBER))
-          VERSION_NAME="14.1.0-restyle.${BUILD_NUMBER}"
+          # Same scheme as the release tag, so the app and the release compare equal and the
+          # updater does not offer a build to itself. The next build is then correctly newer.
+          VERSION_NAME="14.1.${BUILD_NUMBER}"
           echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
           echo "VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
           echo "APK_NAME=metrolist-debug-b${BUILD_NUMBER}.apk" >> "$GITHUB_ENV"
           set -o pipefail
-          ./gradlew :androidApp:assembleDebug --no-daemon --max-workers=4 --build-cache -Dorg.gradle.caching=true \
+          ./gradlew :androidApp:assembleMoka --no-daemon --max-workers=4 --build-cache -Dorg.gradle.caching=true \
             "-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
             -PversionCodeOverride="$VERSION_CODE" -PappVersion="$VERSION_NAME" 2>&1 | tee gradle-build.log
 
@@ -129,7 +131,7 @@ jobs:
       - name: Re-sign the APK with v1, v2 and v3 schemes
         run: |
           set -euo pipefail
-          APK=$(ls androidApp/build/outputs/apk/debug/*.apk | head -1)
+          APK=$(ls androidApp/build/outputs/apk/moka/*.apk | head -1)
           BT=$(dirname "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort | tail -1)")
           ZA=$(find "$ANDROID_HOME/build-tools" -name zipalign | sort | tail -1)
           "$ZA" -p -f 4 "$APK" /tmp/aligned.apk
@@ -148,7 +150,7 @@ jobs:
       - name: Verify the APK signature and how Android reads the zip
         run: |
           set -euo pipefail
-          APK=$(ls androidApp/build/outputs/apk/debug/*.apk | head -1)
+          APK=$(ls androidApp/build/outputs/apk/moka/*.apk | head -1)
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort | tail -1)
           ZA=$(find "$ANDROID_HOME/build-tools" -name zipalign | sort | tail -1)
           AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt | sort | tail -1)
@@ -193,7 +195,7 @@ jobs:
 
       - name: Fingerprint the APK this build produced
         run: |
-          APK=$(ls androidApp/build/outputs/apk/debug/*.apk | head -1)
+          APK=$(ls androidApp/build/outputs/apk/moka/*.apk | head -1)
           SHA=$(sha256sum "$APK" | cut -d' ' -f1)
           SIZE=$(stat -c%s "$APK")
           echo "BUILT_SHA=$SHA" >> "$GITHUB_ENV"
