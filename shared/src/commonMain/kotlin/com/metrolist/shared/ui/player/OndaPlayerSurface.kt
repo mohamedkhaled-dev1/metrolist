@@ -15,6 +15,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -157,6 +158,28 @@ fun OndaPlayerSurface(
                         1.00f to pageTint,
                     ),
                 ),
+        )
+
+        // The queue is a swipe up from the bottom edge now, not a button. The strip is invisible
+        // and sits over the very bottom of the page so it never steals a tap from a control.
+        Box(
+            modifier =
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .height(26.dp)
+                    .pointerInput(Unit) {
+                        var dragged = 0f
+                        detectVerticalDragGestures(
+                            onDragStart = { dragged = 0f },
+                            onDragEnd = {
+                                if (dragged < -36f) onShowQueue()
+                                dragged = 0f
+                            },
+                        ) { _, dragAmount ->
+                            dragged += dragAmount
+                        }
+                    },
         )
 
         Column(
