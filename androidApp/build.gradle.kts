@@ -312,7 +312,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             ndk.debugSymbolLevel = "FULL"
-            manifestPlaceholders["appLabel"] = "Metrolist"
+            manifestPlaceholders["appLabel"] = "MOKA"
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
@@ -576,6 +576,7 @@ tasks.withType<Test>().configureEach {
 tasks.withType<Test>().configureEach {
     systemProperty("roborazzi.test.record", "true")
 }
+
 
 
 
