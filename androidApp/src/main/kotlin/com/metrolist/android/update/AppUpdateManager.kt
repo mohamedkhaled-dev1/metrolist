@@ -227,10 +227,15 @@ object AppUpdateManager {
         }
         val now = System.currentTimeMillis()
         val lastAttempt = Settings.shared.lastUpdateCheckAttemptTimestamp
-        // A fresh install must check once regardless of the hourly throttle: the cached list was
-        // fetched for the previous build, so without this he sees nothing for up to an hour.
+        // A fresh install must check once regardless of the window: the cached list was fetched
+        // for the previous build, so without this he sees nothing until the window expires.
         val newInstall = Settings.shared.cachedUpdateForVersionCode != BuildConfig.VERSION_CODE
-        val checkIsDue = newInstall || lastAttempt !in 1..now || now - lastAttempt >= CHECK_INTERVAL_MILLIS
+        val sinceLastAttempt = if (lastAttempt in 1..now) now - lastAttempt else Long.MAX_VALUE
+        // Resume inside the window serves the cache. Outside it, the network decides: serving a
+        // stale cache past the window is how a published build went unseen for two hours.
+        val checkIsDue =
+            (newInstall || sinceLastAttempt >= CHECK_INTERVAL_MILLIS) &&
+                sinceLastAttempt >= MIN_CHECK_GAP_MILLIS
         if (networkEnabled && checkIsDue) {
             val release = check(context, notify = Settings.shared.updateNotifications, preserveInstallError = true)
             Settings.shared.cachedUpdateForVersionCode = BuildConfig.VERSION_CODE
@@ -278,12 +283,23 @@ object AppUpdateManager {
 
                     is AppUpdateState.Downloaded -> {
                         if (!active.file.isFile) mutableState.value = AppUpdateState.Available(active.release)
-                        return@withLock active.release
+                        // After an install the state stays Downloaded for the build that was just
+                        // installed. Returning it here would answer every later check with that
+                        // release and never reach the network, so only a genuinely newer download
+                        // short-circuits the check.
+                        if (compareVersions(active.release.version, currentVersion) > 0) {
+                            return@withLock active.release
+                        }
                     }
 
                     is AppUpdateState.Error -> {
-                        if (preserveInstallError && active.failure == UpdateFailure.INSTALL) {
-                            return@withLock active.release
+                        val failed = active.release
+                        if (preserveInstallError &&
+                            active.failure == UpdateFailure.INSTALL &&
+                            failed != null &&
+                            compareVersions(failed.version, currentVersion) > 0
+                        ) {
+                            return@withLock failed
                         }
                     }
 
@@ -1058,7 +1074,12 @@ object AppUpdateManager {
     }
 }
 
-private const val CHECK_INTERVAL_MILLIS = 60 * 60 * 1_000L
+// Ten minutes is short enough that a release reaches him while he is still holding the phone,
+// and long enough that the unauthenticated GitHub limit is never in sight: at most six requests
+// an hour even if the app is left open.
+private const val CHECK_INTERVAL_MILLIS = 10 * 60 * 1_000L
+// Hard floor between two network checks, whatever triggered them.
+private const val MIN_CHECK_GAP_MILLIS = 60 * 1_000L
 private const val CACHE_SOURCE = "github-releases-metrolist-v1"
 private val PREFERRED_APK_NAMES =
     listOf(
@@ -1068,4 +1089,5 @@ private val PREFERRED_APK_NAMES =
         "nightly-Metrolist-Android-release.apk",
     )
 private val BLOCKED_APK_MARKERS = listOf("debug", "unsigned", "unaligned", "test", "benchmark")
+
 
