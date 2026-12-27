@@ -824,10 +824,12 @@ fun MetrolistApp(
                 Configuration.UI_MODE_TYPE_DESK
         val useDesktopLayout = hasMouseDevice || isDeskMode
         val adaptiveLayout =
+            // MOKA: the bar geometry switches are gone from Settings, so these are pinned to the
+            // values the app shipped with instead of reading a stored value nobody can change.
             currentAdaptiveLayout(
                 adaptiveFormFactor,
-                forceBottomNavBar = Settings.shared.forceBottomNavBar,
-                slimNavBar = Settings.shared.slimNavBar,
+                forceBottomNavBar = false,
+                slimNavBar = false,
             ).withPointerInput(useDesktopLayout)
         val useDesktopUi = adaptiveLayout.formFactor == AdaptiveFormFactor.DESKTOP
         val useDesktopMiniPlayer =
@@ -842,9 +844,8 @@ fun MetrolistApp(
         val navigationSuiteType = adaptiveLayout.navigationSuiteType
         val useNavigationRail = !navigationSuiteType.isNavigationBar
         // Hiding navigation must not move the retained lookahead tree between scaffolds.
-        val useFloatingNavBar =
-            Settings.shared.floatingNavBar && !useDesktopUi && !usesDirectionalNavigation &&
-                navigationSuiteType.isNavigationBar
+        // MOKA: pinned with the rest of the bar geometry; the capsule is drawn by the scaffold.
+        val useFloatingNavBar = false
         val isImeVisible = WindowInsets.ime.asPaddingValues().calculateBottomPadding() > 0.dp
         val shouldHideMiniPlayerForIme = adaptiveLayout.heightBreakpoint == AdaptiveHeightBreakpoint.COMPACT && isImeVisible
         val shouldShowMiniPlayer = hasMedia
@@ -859,7 +860,7 @@ fun MetrolistApp(
                 navigationState.topLevelRoute != Screen.Home &&
                 navigationState.topLevelRoute != Screen.Library
 
-        val useFloatingTopBar = Settings.shared.floatingTopBar && !hasDesktopCaption
+        val useFloatingTopBar = false
         val topAppBarScrollBehavior = appBarScrollBehavior()
         val selectedRailFocusRequester = remember { FocusRequester() }
         val contentFocusRequester = remember { FocusRequester() }
@@ -3089,6 +3090,7 @@ val LocalImmersiveContent = staticCompositionLocalOf<MutableState<Boolean>> { mu
 // The local intent stays true while buffering, and a Cast session holds the install even while paused because installing ends it.
 private fun PlayerConnection.playbackActive() =
     combine(wantsPlaybackState, isPlaying, castState) { wants, playing, cast -> wants || playing || cast.isConnected }
+
 
 
 
