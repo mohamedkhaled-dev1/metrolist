@@ -1007,6 +1007,8 @@ fun PlayerScreen(
         onArtistClick = onNavigateToArtist,
         onShowSleepTimer = { showSleepTimerDialog = true },
         modifier = modifier,
+        volume = volume,
+        onVolumeChange = { level -> playerConnection?.setVolume(level) },
     )
 
     if (showSleepTimerDialog) {
@@ -1032,4 +1034,5 @@ private fun FullscreenBackgroundBounds(
 
 private val MinPortraitPlayerHeight = 420.dp
 private val ArtworkBesideTitleMaxHeight = 600.dp
+
 
