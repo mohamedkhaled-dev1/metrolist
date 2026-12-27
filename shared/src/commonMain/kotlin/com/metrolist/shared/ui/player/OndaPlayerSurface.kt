@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -68,6 +69,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
@@ -145,6 +148,7 @@ fun OndaPlayerSurface(
     expandProgress: () -> Float = { 1f },
     lyricsVisible: Boolean = false,
     lyrics: @Composable (Modifier) -> Unit = {},
+    onQueuePull: (Float) -> Unit = {},
 ) {
     val wash = rememberArtworkSeedColor(state.artworkUrl)
     val pageTint = mokaPageTint(wash)
@@ -165,6 +169,12 @@ fun OndaPlayerSurface(
         label = "volumeThickness",
     )
     val shownProgress = state.progress.coerceIn(0f, 1f)
+    // The queue answers a pull anywhere on the player, not just the bottom strip. The two
+    // sliders own their own horizontal drags, so a pull that starts on them is ignored here.
+    var seekBounds by remember { mutableStateOf(Rect.Zero) }
+    var volBounds by remember { mutableStateOf(Rect.Zero) }
+    var queuePull by remember { mutableStateOf(0f) }
+    val queueOpenPx = with(LocalDensity.current) { 150.dp.toPx() }
     // MOKA: the lyrics are not a layer over the player. The cover recedes and the words take
     // the space it was using, so nothing is ever drawn on top of the title, the bar or the keys.
     val lyricsP by animateFloatAsState(
@@ -173,7 +183,41 @@ fun OndaPlayerSurface(
         label = "mokaLyricsCover",
     )
 
-    Box(modifier.fillMaxSize().background(Color.Black)) {
+    Box(
+        modifier
+            .fillMaxSize()
+            .background(Color.Black)
+            .pointerInput(Unit) {
+                var dragged = 0f
+                var blocked = false
+                detectVerticalDragGestures(
+                    onDragStart = { offset ->
+                        blocked = seekBounds.contains(offset) || volBounds.contains(offset)
+                        dragged = 0f
+                    },
+                    onDragEnd = {
+                        if (!blocked && dragged < -queueOpenPx * 0.35f) onShowQueue()
+                        dragged = 0f
+                        blocked = false
+                        queuePull = 0f
+                        onQueuePull(0f)
+                    },
+                    onDragCancel = {
+                        dragged = 0f
+                        blocked = false
+                        queuePull = 0f
+                        onQueuePull(0f)
+                    },
+                ) { change, dragAmount ->
+                    if (!blocked) {
+                        dragged = (dragged + dragAmount).coerceAtMost(0f)
+                        queuePull = (-dragged / queueOpenPx).coerceIn(0f, 1f)
+                        onQueuePull(queuePull)
+                        change.consume()
+                    }
+                }
+            },
+    ) {
         if (state.artworkUrl != null) {
             AsyncImage(
                 url = state.artworkUrl,
@@ -191,7 +235,7 @@ fun OndaPlayerSurface(
                             val shrink = 1f - 0.45f * lyricsP
                             scaleX = grow * shrink
                             scaleY = grow * shrink
-                            alpha = (0.18f + 0.82f * p) * (1f - lyricsP)
+                            alpha = (0.18f + 0.82f * p) * (1f - 0.9f * lyricsP)
                         },
             )
         }
@@ -383,6 +427,7 @@ fun OndaPlayerSurface(
                         .fillMaxWidth()
                         .height(26.dp)
                         .onSizeChanged { barWidth = it.width.toFloat().coerceAtLeast(1f) }
+                        .onGloballyPositioned { seekBounds = it.boundsInRoot() }
                         .pointerInput(Unit) {
                             detectTapGestures { offset ->
                                 onSeek((offset.x / barWidth).coerceIn(0f, 1f))
@@ -515,6 +560,7 @@ fun OndaPlayerSurface(
                             .weight(1f)
                             .height(24.dp)
                             .onSizeChanged { volWidth = it.width.toFloat().coerceAtLeast(1f) }
+                            .onGloballyPositioned { volBounds = it.boundsInRoot() }
                             .pointerInput(Unit) {
                                 detectHorizontalDragGestures(
                                     onDragStart = { touchingVolume = true },
@@ -592,7 +638,20 @@ fun OndaPlayerSurface(
                 }
             }
 
-            Spacer(Modifier.height(28.dp))
+            Spacer(Modifier.height(8.dp))
+            // The queue has a handle now. It is always drawn, so the pull is discoverable before
+            // he has ever found the gesture, and it lifts with the drag so the pull feels attached.
+            Box(
+                modifier =
+                    Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .graphicsLayer { translationY = -queuePull * 16.dp.toPx() }
+                        .size(width = 36.dp, height = 4.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(Color.White.copy(alpha = 0.30f)),
+            )
+
+            Spacer(Modifier.height(22.dp))
         }
     }
 }
