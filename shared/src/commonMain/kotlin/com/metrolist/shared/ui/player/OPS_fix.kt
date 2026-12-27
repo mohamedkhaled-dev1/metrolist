@@ -1,0 +1,594 @@
+/**
+ * Metrolist Project (C) 2026
+ * Licensed under GPL-3.0 | See git history for contributors
+ *
+ * MOKA player surface: the whole Now Playing presentation as plain values, so it can be rendered
+ * in CI and iterated on without a device. The real screen keeps its view model and feeds this.
+ *
+ * The cover is the page. It fills the screen edge to edge, dissolves into a tinted gradient taken
+ * from the artwork, and the controls sit on that gradient: no artwork square, no panel.
+ */
+
+package com.metrolist.shared.ui.player
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.material3.Icon
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.metrolist.shared.model.RepeatMode
+import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.rememberArtworkSeedColor
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.delay
+
+private val MokaInk = Color(0xFFFFFFFF)
+/** The plate behind the contained artwork card while it loads. */
+private val MokaChip = Color(0x1FFFFFFF)
+private val MokaMuted = Color(0xB8FFFFFF)
+private val MokaFaint = Color(0x7AFFFFFF)
+
+/** What the MOKA player shows, with no view model, no connection and no Koin. */
+data class OndaPlayerState(
+    val title: String,
+    val artist: String,
+    val artistId: String? = null,
+    val album: String? = null,
+    val artworkUrl: String? = null,
+    val isPlaying: Boolean = false,
+    val isLoading: Boolean = false,
+    val isFavorite: Boolean = false,
+    val isShuffled: Boolean = false,
+    val repeatMode: RepeatMode = RepeatMode.OFF,
+    val progress: Float = 0f,
+    val positionText: String = "0:00",
+    val durationText: String = "0:00",
+    val durationMillis: Long = 0L,
+    val queue: List<OndaQueueRow> = emptyList(),
+)
+
+/** One row of the up-next list. */
+data class OndaQueueRow(
+    val title: String,
+    val artist: String,
+    val isCurrent: Boolean = false,
+)
+
+/** The page colour the artwork dissolves into: the artwork's own hue, pulled down to a dark tint. */
+private fun mokaPageTint(seed: Color?): Color {
+    if (seed == null) return Color(0xFF0C0B0A)
+    val r = (seed.red * 0.20f + 0.03f).coerceIn(0f, 1f)
+    val g = (seed.green * 0.20f + 0.03f).coerceIn(0f, 1f)
+    val b = (seed.blue * 0.20f + 0.03f).coerceIn(0f, 1f)
+    return Color(r, g, b, 1f)
+}
+
+@Composable
+fun OndaPlayerSurface(
+    state: OndaPlayerState,
+    onBack: () -> Unit,
+    onArtistClick: (String) -> Unit = {},
+    onPlayPause: () -> Unit,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    onSeek: (Float) -> Unit,
+    onFavorite: () -> Unit,
+    onShuffle: () -> Unit,
+    onRepeat: () -> Unit,
+    modifier: Modifier = Modifier,
+    onShowQueue: () -> Unit = {},
+    onShowLyrics: () -> Unit = {},
+    onShowSleepTimer: () -> Unit = {},
+    onSeekHaptic: () -> Unit = {},
+    volume: Float = 1f,
+    onVolumeChange: (Float) -> Unit = {},
+) {
+    val wash = rememberArtworkSeedColor(state.artworkUrl)
+    val pageTint = mokaPageTint(wash)
+    var barWidth by remember { mutableStateOf(1f) }
+    var volWidth by remember { mutableStateOf(1f) }
+    val shownProgress = state.progress.coerceIn(0f, 1f)
+
+    Box(modifier.fillMaxSize().background(Color.Black)) {
+        if (state.artworkUrl != null) {
+            AsyncImage(
+                url = state.artworkUrl,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+
+        // The dissolve: sharp cover at the top, then its own colour, then the page.
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        0.00f to Color.Black.copy(alpha = 0.55f),
+                        0.26f to Color.Black.copy(alpha = 0.60f),
+                        0.40f to Color.Black.copy(alpha = 0.34f),
+                        0.50f to pageTint.copy(alpha = 0.86f),
+                        0.60f to pageTint,
+                        1.00f to pageTint,
+                    ),
+                ),
+        )
+
+        Column(
+            Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.statusBars)
+                .padding(horizontal = 26.dp),
+        ) {
+            Spacer(Modifier.height(10.dp))
+            MokaPressTarget(onClick = onBack, modifier = Modifier.fillMaxWidth().height(28.dp)) {
+                Box(
+                    Modifier
+                        .size(width = 40.dp, height = 4.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(MokaFaint),
+                )
+            }
+
+            Spacer(Modifier.height(20.dp))
+
+            Spacer(Modifier.weight(1f))
+
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = state.title,
+                        color = MokaInk,
+                        fontSize = 31.sp,
+                        lineHeight = 36.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = (-1).sp,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(Modifier.height(5.dp))
+                    // The artist line opens the artist page, but only when the track actually names
+                    // one: a dead tap that lands on an empty page is worse than no tap at all.
+                    val artistId = state.artistId
+                    Text(
+                        text = state.artist,
+                        color = MokaMuted,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier =
+                            if (artistId.isNullOrBlank()) {
+                                Modifier
+                            } else {
+                                Modifier
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .clickable { onArtistClick(artistId) }
+                                    .padding(vertical = 2.dp, horizontal = 2.dp)
+                            },
+                    )
+                }
+                MokaPressTarget(onClick = onFavorite, modifier = Modifier.size(44.dp)) {
+                    Icon(
+                        imageVector = if (state.isFavorite) MetrolistIcons.Filled.Star else MetrolistIcons.Outlined.Star,
+                        contentDescription = "Favourite",
+                        tint = if (state.isFavorite) MokaInk else MokaMuted,
+                        modifier = Modifier.size(26.dp),
+                    )
+                }
+                // One overflow, as the reference has it. Nothing that was reachable is lost: the
+                // artist page and the queue are here while the footer carries only glyphs.
+                Box {
+                    var showOverflow by remember { mutableStateOf(false) }
+                    MokaPressTarget(onClick = { showOverflow = true }, modifier = Modifier.size(44.dp)) {
+                        Icon(
+                            imageVector = MetrolistIcons.Filled.MoreVert,
+                            contentDescription = "More",
+                            tint = MokaMuted,
+                            modifier = Modifier.size(24.dp),
+                        )
+                    }
+                    DropdownMenu(expanded = showOverflow, onDismissRequest = { showOverflow = false }) {
+                        val artistId = state.artistId
+                        if (!artistId.isNullOrBlank()) {
+                            DropdownMenuItem(
+                                text = { Text("Go to artist") },
+                                onClick = {
+                                    showOverflow = false
+                                    onArtistClick(artistId)
+                                },
+                            )
+                        }
+                        DropdownMenuItem(
+                            text = { Text("Queue") },
+                            onClick = {
+                                showOverflow = false
+                                onShowQueue()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Sleep timer") },
+                            onClick = {
+                                showOverflow = false
+                                onShowSleepTimer()
+                            },
+                        )
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(14.dp))
+
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(26.dp)
+                        .onSizeChanged { barWidth = it.width.toFloat().coerceAtLeast(1f) }
+                        .pointerInput(Unit) {
+                            detectTapGestures { offset ->
+                                onSeek((offset.x / barWidth).coerceIn(0f, 1f))
+                            }
+                        }
+                        .pointerInput(Unit) {
+                            // One tick when the drag starts and one when it ends. Never per frame:
+                            // a haptic on every pixel of a scrub is a buzz, not feedback.
+                            detectHorizontalDragGestures(
+                                onDragStart = { onSeekHaptic() },
+                                onDragEnd = { onSeekHaptic() },
+                            ) { change, _ ->
+                                onSeek((change.position.x / barWidth).coerceIn(0f, 1f))
+                            }
+                        },
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(4.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(Color(0x3DFFFFFF)),
+                )
+                Box(
+                    Modifier
+                        .fillMaxWidth(shownProgress)
+                        .height(4.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(MokaInk),
+                )
+            }
+
+            Row(Modifier.fillMaxWidth()) {
+                Text(state.positionText, color = MokaFaint, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                Spacer(Modifier.weight(1f))
+                // Minus-remaining, the way Apple Music counts down.
+                Text(
+                    text = "-" + ondaTimeText((state.durationMillis - (state.progress * state.durationMillis).toLong()).coerceAtLeast(0L)),
+                    color = MokaFaint,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                )
+            }
+
+            Spacer(Modifier.height(26.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                // Apple Music behaviour: a tap skips, a hold scrubs at 2x in that direction.
+                OndaHoldSeekButton(
+                    direction = -1,
+                    progress = state.progress,
+                    durationMillis = state.durationMillis,
+                    onTap = onPrevious,
+                    onSeek = onSeek,
+                ) {
+                    Icon(
+                        imageVector = MetrolistIcons.Rounded.SkipPrevious,
+                        contentDescription = "Previous",
+                        tint = MokaInk,
+                        modifier = Modifier.size(32.dp),
+                    )
+                }
+                Spacer(Modifier.width(24.dp))
+                MokaPressTarget(onClick = onPlayPause, modifier = Modifier.size(64.dp)) {
+                    Icon(
+                        imageVector = if (state.isPlaying) MetrolistIcons.Filled.Pause else MetrolistIcons.Filled.PlayArrow,
+                        contentDescription = if (state.isPlaying) "Pause" else "Play",
+                        tint = MokaInk,
+                        modifier = Modifier.size(46.dp),
+                    )
+                }
+                Spacer(Modifier.width(24.dp))
+                OndaHoldSeekButton(
+                    direction = 1,
+                    progress = state.progress,
+                    durationMillis = state.durationMillis,
+                    onTap = onNext,
+                    onSeek = onSeek,
+                ) {
+                    Icon(
+                        imageVector = MetrolistIcons.Rounded.SkipNext,
+                        contentDescription = "Next",
+                        tint = MokaInk,
+                        modifier = Modifier.size(38.dp),
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(30.dp))
+
+            // Volume: both speaker glyphs, same track as the seek bar.
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                // Drawn rather than borrowed: this icon set has no volume glyph, and a wrong name
+                // is a compile error where a small Canvas is not.
+                MokaSpeakerGlyph(waves = 1)
+                Spacer(Modifier.width(10.dp))
+                Box(
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .height(24.dp)
+                            .onSizeChanged { volWidth = it.width.toFloat().coerceAtLeast(1f) }
+                            .pointerInput(Unit) {
+                                detectHorizontalDragGestures { change, _ ->
+                                    onVolumeChange((change.position.x / volWidth).coerceIn(0f, 1f))
+                                }
+                            }
+                            .pointerInput(Unit) {
+                                detectTapGestures { offset ->
+                                    onVolumeChange((offset.x / volWidth).coerceIn(0f, 1f))
+                                }
+                            },
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(3.dp)
+                            .clip(RoundedCornerShape(1.5.dp))
+                            .background(Color(0x3DFFFFFF)),
+                    )
+                    Box(
+                        Modifier
+                            .fillMaxWidth(volume.coerceIn(0f, 1f))
+                            .height(3.dp)
+                            .clip(RoundedCornerShape(1.5.dp))
+                            .background(MokaInk),
+                    )
+                }
+                Spacer(Modifier.width(10.dp))
+                MokaSpeakerGlyph(waves = 2)
+            }
+
+            Spacer(Modifier.height(18.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                // Three bare glyphs. Queue moved to the swipe and the overflow; shuffle moved to the
+                // artist page, which is where the reference puts it.
+                MokaPressTarget(onClick = onShowSleepTimer, modifier = Modifier.size(44.dp)) {
+                    Icon(
+                        imageVector = MetrolistIcons.Outlined.Bedtime,
+                        contentDescription = "Sleep timer",
+                        tint = MokaMuted,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+                Spacer(Modifier.width(44.dp))
+                MokaPressTarget(onClick = onShowLyrics, modifier = Modifier.size(44.dp)) {
+                    Icon(
+                        imageVector = MetrolistIcons.Outlined.Lyrics,
+                        contentDescription = "Lyrics",
+                        tint = MokaMuted,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+                Spacer(Modifier.width(44.dp))
+                MokaPressTarget(onClick = onRepeat, modifier = Modifier.size(44.dp)) {
+                    Icon(
+                        imageVector = when (state.repeatMode) {
+                            RepeatMode.ONE -> MetrolistIcons.Filled.RepeatOne
+                            RepeatMode.ALL -> MetrolistIcons.Filled.Repeat
+                            else -> MetrolistIcons.Outlined.Repeat
+                        },
+                        contentDescription = "Repeat",
+                        tint = if (state.repeatMode == RepeatMode.OFF) MokaMuted else MokaInk,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(28.dp))
+        }
+    }
+}
+
+private const val HOLD_SEEK_SPEED = 2f
+private const val HOLD_SEEK_TICK_MILLIS = 200L
+private const val HOLD_SEEK_START_MILLIS = 350L
+
+/**
+ * Where a press-and-hold scrub lands. Kept as a pure function so the behaviour can be tested
+ * without a player: [elapsedMillis] of holding at [speed]x moves the position that many times
+ * faster than real time, and the result never leaves the track.
+ */
+fun ondaHoldSeekFraction(
+    startFraction: Float,
+    elapsedMillis: Long,
+    durationMillis: Long,
+    speed: Float = HOLD_SEEK_SPEED,
+): Float {
+    if (durationMillis <= 0L) return startFraction.coerceIn(0f, 1f)
+    val advanced = (elapsedMillis.toFloat() * speed) / durationMillis.toFloat()
+    return (startFraction + advanced).coerceIn(0f, 1f)
+}
+
+/**
+ * A transport button that skips on tap and scrubs while held.
+ *
+ * The scrub is driven by elapsed hold time rather than by fighting the player's position updates,
+ * and it updates five times a second: at 2x that is a fifth of a second of movement per tick, which
+ * is smooth to the eye and costs almost nothing on a weak GPU. Releasing, cancelling, or the
+ * gesture being disposed all stop it, because the job is cancelled in the press block's finally.
+ */
+@Composable
+private fun OndaHoldSeekButton(
+    direction: Int,
+    progress: Float,
+    durationMillis: Long,
+    onTap: () -> Unit,
+    onSeek: (Float) -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    Box(
+        modifier =
+            Modifier
+                .size(38.dp)
+                .pointerInput(direction, durationMillis) {
+                    detectTapGestures(
+                        onPress = {
+                            var scrubbing = false
+                            val start = progress
+                            val job =
+                                scope.launch {
+                                    var elapsed = 0L
+                                    while (isActive) {
+                                        delay(HOLD_SEEK_TICK_MILLIS)
+                                        elapsed += HOLD_SEEK_TICK_MILLIS
+                                        if (elapsed < HOLD_SEEK_START_MILLIS) continue
+                                        scrubbing = true
+                                        onSeek(
+                                            ondaHoldSeekFraction(
+                                                startFraction = start,
+                                                elapsedMillis = elapsed,
+                                                durationMillis = durationMillis,
+                                                speed = HOLD_SEEK_SPEED * direction,
+                                            ),
+                                        )
+                                    }
+                                }
+                            try {
+                                awaitRelease()
+                            } finally {
+                                job.cancel()
+                                if (!scrubbing) onTap()
+                            }
+                        },
+                    )
+                },
+        contentAlignment = Alignment.Center,
+    ) {
+        content()
+    }
+}
+
+@Composable
+private fun MokaSpeakerGlyph(waves: Int) {
+    Canvas(modifier = Modifier.size(20.dp)) {
+        val bodyLeft = size.width * 0.12f
+        val bodyRight = size.width * 0.42f
+        val path = Path()
+        path.moveTo(bodyLeft, size.height * 0.36f)
+        path.lineTo(bodyRight, size.height * 0.36f)
+        path.lineTo(size.width * 0.62f, size.height * 0.16f)
+        path.lineTo(size.width * 0.62f, size.height * 0.84f)
+        path.lineTo(bodyRight, size.height * 0.64f)
+        path.lineTo(bodyLeft, size.height * 0.64f)
+        path.close()
+        drawPath(path, color = MokaMuted)
+        repeat(waves) { index ->
+            val inset = size.width * (0.16f + index * 0.18f)
+            drawArc(
+                color = MokaMuted,
+                startAngle = -50f,
+                sweepAngle = 100f,
+                useCenter = false,
+                topLeft = Offset(size.width * 0.52f + inset * 0.2f, size.height * 0.5f - inset),
+                size = Size(inset * 2f, inset * 2f),
+                style = Stroke(width = size.minDimension * 0.09f),
+            )
+        }
+    }
+}
+
+fun ondaTimeText(millis: Long): String {
+    if (millis <= 0L) return "0:00"
+    val totalSeconds = millis / 1000
+    val minutes = totalSeconds / 60
+    val seconds = totalSeconds % 60
+    return "$minutes:${if (seconds < 10) "0$seconds" else "$seconds"}"
+}
+
+@Composable
+private fun PlayerFooterLabel(
+    text: String,
+    highlighted: Boolean = false,
+    onClick: () -> Unit,
+) {
+    MokaPressTarget(onClick = onClick) {
+        Text(
+            text = text,
+            color = if (highlighted) MokaInk else MokaMuted,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = 0.4.sp,
+            modifier = Modifier.padding(vertical = 8.dp, horizontal = 6.dp),
+        )
+    }
+}
+
