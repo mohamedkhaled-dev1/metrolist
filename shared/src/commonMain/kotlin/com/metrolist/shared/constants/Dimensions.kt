@@ -25,7 +25,8 @@ fun modernMiniPlayerHeight(density: Density): Dp =
     }
 
 val ModernMiniPlayerHorizontalPadding = 12.dp
-val ModernMiniPlayerBottomSpacing = 6.dp
+/** The pill floats clear of the bar rather than sitting on it: two objects, not one stack. */
+val ModernMiniPlayerBottomSpacing = 12.dp
 val QueuePeekHeight = 64.dp
 
 val ListItemHeight = 64.dp
@@ -143,3 +144,4 @@ fun speedDialLayout(
         }
     return SpeedDialLayout(columns, rows)
 }
+
