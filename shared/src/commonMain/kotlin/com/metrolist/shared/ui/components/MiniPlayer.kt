@@ -138,46 +138,19 @@ fun MiniPlayer(
  val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
  val active = isActive && lifecycleState == Lifecycle.State.RESUMED
  val marqueeModifier = rememberTrackMarquee(song.id, active, 3_000L)
- if (Settings.shared.miniPlayerType == MiniPlayerType.EXPRESSIVE) {
- val pixelSensitivity = (173f - Settings.shared.swipeSensitivity.coerceIn(0f, 100f)) / 100f
- ExpressiveMiniPlayer(
- song = song,
- isPlaying = isPlaying,
- isLoading = isLoading,
- active = active,
- onTogglePlay = {
- haptics.toggle(!isPlaying)
- onTogglePlay()
- },
- onSkipNext = onSkipNext,
- onSkipPrevious = onSkipPrevious,
- onExpand = onExpand,
- canSkipNext = canSkipNext,
- canSkipPrevious = canSkipPrevious,
- playbackEnabled = playbackEnabled,
- swipeThresholdPx = with(LocalDensity.current) { 80.dp.toPx() } * pixelSensitivity,
- isVisible = true,
- modifier = modifier.padding(horizontal = 12.dp),
- progress = { if (durationMs > 0L) (positionMs().toFloat() / durationMs).coerceIn(0f, 1f) else 0f },
- progressAvailable = !song.isLive && durationMs > 0L,
- isLiked = isLiked,
- isArtistSubscribed = isArtistSubscribed,
- onLike = onLike,
- onSubscribeToggle = onSubscribeToggle.takeIf { !artistId.isNullOrBlank() },
- onAddToPlaylist = onAddToPlaylist,
- )
- return
- }
- val isModern = Settings.shared.miniPlayerType == MiniPlayerType.MODERN
+ // MOKA: the reference pill is the only pill. The stored mini player type no longer
+ // swaps in the Material expressive component, which is what drew the white surface
+ // with dark text on his phone.
+ val isModern = true
  val isVideoSong = song.isVideoSong
  val cornerRadius = if (isModern) modernMiniPlayerHeight(LocalDensity.current) / 2 else 24.dp
 
- val bgStyle = Settings.shared.miniPlayerBackgroundStyle
- val useSolidBlack = bgStyle == "SOLID_BLACK"
+ // MOKA: dark glass is the only background style now, whatever the stored value says.
+ val useSolidBlack = false
  // The tab bar tints itself with the same artwork, and it has no playback state of its own.
  LaunchedEffect(song.previewThumbnailUrl) { MokaNowPlayingArtwork.publish(song.previewThumbnailUrl) }
- val useBlur = bgStyle == "BLURRED_ARTWORK" && song.thumbnail != null
- val useGradient = bgStyle == "GRADIENT"
+ val useBlur = false
+ val useGradient = false
  val baseSeedColor = MaterialTheme.colorScheme.primary
  val artworkSeedColor = if (useGradient && active) rememberArtworkSeedColor(song.thumbnail) else null
  val effectiveSeedColor = artworkSeedColor ?: baseSeedColor
@@ -554,5 +527,6 @@ fun MiniPlayer(
  }
  }
 }
+
 
 
