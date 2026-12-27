@@ -58,184 +58,183 @@ private val FloatingItemHeight = 48.dp
 private val FloatingBarShadow = 6.dp
 
 @Composable
-internal fun FloatingNavigation(
- items: List<AdaptiveNavigationItem >,
- selectedKey: T?,
- onSelect: (T) -> Unit,
- navigationVisible: Boolean,
- separateKey: T?,
- itemModifier: @Composable (T) -> Modifier,
- onBarHeightChanged: (Dp) -> Unit,
- modifier: Modifier = Modifier,
+internal fun <T> FloatingNavigation(
+    items: List<AdaptiveNavigationItem<T>>,
+    selectedKey: T?,
+    onSelect: (T) -> Unit,
+    navigationVisible: Boolean,
+    separateKey: T?,
+    itemModifier: @Composable (T) -> Modifier,
+    onBarHeightChanged: (Dp) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
- val density = LocalDensity.current
- AnimatedVisibility(
- visible = navigationVisible,
- modifier = modifier,
- enter =
- expandVertically(
- animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
- expandFrom = Alignment.Bottom,
- ),
- exit =
- shrinkVertically(
- animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
- shrinkTowards = Alignment.Bottom,
- ),
- ) {
- FloatingNavigationBar(
- items = items,
- selectedKey = selectedKey,
- onSelect = onSelect,
- separateKey = separateKey,
- itemModifier = itemModifier,
- modifier =
- Modifier.onSizeChanged { size ->
- onBarHeightChanged(with(density) { size.height.toDp() })
- },
- )
- }
+    val density = LocalDensity.current
+    AnimatedVisibility(
+        visible = navigationVisible,
+        modifier = modifier,
+        enter =
+            expandVertically(
+            animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
+            expandFrom = Alignment.Bottom,
+        ),
+        exit =
+            shrinkVertically(
+            animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
+            shrinkTowards = Alignment.Bottom,
+        ),
+    ) {
+        FloatingNavigationBar(
+            items = items,
+            selectedKey = selectedKey,
+            onSelect = onSelect,
+            separateKey = separateKey,
+            itemModifier = itemModifier,
+            modifier =
+                Modifier.onSizeChanged { size ->
+                onBarHeightChanged(with(density) { size.height.toDp() })
+            },
+        )
+    }
 }
 
 @Composable
-private fun FloatingNavigationBar(
- items: List<AdaptiveNavigationItem >,
- selectedKey: T?,
- onSelect: (T) -> Unit,
- separateKey: T?,
- itemModifier: @Composable (T) -> Modifier,
- modifier: Modifier = Modifier,
+private fun <T> FloatingNavigationBar(
+    items: List<AdaptiveNavigationItem<T>>,
+    selectedKey: T?,
+    onSelect: (T) -> Unit,
+    separateKey: T?,
+    itemModifier: @Composable (T) -> Modifier,
+    modifier: Modifier = Modifier,
 ) {
- val pillItems = items.filter { it.key != separateKey }
- val separateItem = items.firstOrNull { it.key == separateKey }
+    val pillItems = items.filter { it.key != separateKey }
+    val separateItem = items.firstOrNull { it.key == separateKey }
 
- Row(
- modifier =
- modifier
- .wrapContentWidth()
- .windowInsetsPadding(ShortNavigationBarDefaults.windowInsets)
- .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
- horizontalArrangement = Arrangement.spacedBy(12.dp),
- verticalAlignment = Alignment.CenterVertically,
- ) {
- Surface(
- modifier = Modifier.wrapContentWidth().height(FloatingBarHeight),
- shape = CircleShape,
- color = Color.Transparent,
- contentColor = Color.Black,
- shadowElevation = FloatingBarShadow,
- ) {
- Box {
- // MOKA: the shared artwork blur under a white veil, so the capsule is the frosted
- // white pill from the reference instead of a flat grey one.
- MokaArtworkTint(
- modifier = Modifier.matchParentSize(),
- scrimAlpha = 0f,
- )
- Box(
- modifier =
- Modifier
- .matchParentSize()
- .background(Color.White.copy(alpha = 0.82f)),
- )
- Row(
- modifier = Modifier.wrapContentWidth().padding(horizontal = 8.dp),
- horizontalArrangement = Arrangement.spacedBy(4.dp),
- verticalAlignment = Alignment.CenterVertically,
- ) {
- pillItems.forEach { item ->
- FloatingNavigationItem(
- item = item,
- selected = item.key == selectedKey,
- onClick = { onSelect(item.key) },
- modifier = itemModifier(item.key),
- )
- }
- }
- }
- }
+    Row(
+        modifier =
+            modifier
+        .wrapContentWidth()
+        .windowInsetsPadding(ShortNavigationBarDefaults.windowInsets)
+        .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Surface(
+            modifier = Modifier.wrapContentWidth().height(FloatingBarHeight),
+            shape = CircleShape,
+            color = Color.Transparent,
+            contentColor = Color.Black,
+            shadowElevation = FloatingBarShadow,
+        ) {
+            Box {
+                // MOKA: the shared artwork blur under a white veil, so the capsule is the frosted
+                // white pill from the reference instead of a flat grey one.
+                MokaArtworkTint(
+                    modifier = Modifier.matchParentSize(),
+                    scrimAlpha = 0f,
+                )
+                Box(
+                    modifier =
+                        Modifier
+                    .matchParentSize()
+                    .background(Color.White.copy(alpha = 0.82f)),
+                )
+                Row(
+                    modifier = Modifier.wrapContentWidth().padding(horizontal = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    pillItems.forEach { item ->
+                        FloatingNavigationItem(
+                            item = item,
+                            selected = item.key == selectedKey,
+                            onClick = { onSelect(item.key) },
+                            modifier = itemModifier(item.key),
+                        )
+                    }
+                }
+            }
+        }
 
- if (separateItem != null) {
- val selected = separateItem.key == selectedKey
- val container by animateColorAsState(
- if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer,
- label = "floatingSearchContainer",
- )
- val content by animateColorAsState(
- if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
- label = "floatingSearchContent",
- )
- Surface(
- onClick = { onSelect(separateItem.key) },
- modifier = Modifier.size(FloatingBarHeight).then(itemModifier(separateItem.key)),
- shape = CircleShape,
- color = container,
- contentColor = content,
- shadowElevation = FloatingBarShadow,
- ) {
- Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
- Icon(
- imageVector = if (selected) separateItem.selectedIcon else separateItem.icon,
- contentDescription = separateItem.label,
- )
- }
- }
- }
- }
+        if (separateItem != null) {
+            val selected = separateItem.key == selectedKey
+            val container by animateColorAsState(
+                if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+                label = "floatingSearchContainer",
+            )
+            val content by animateColorAsState(
+                if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
+                label = "floatingSearchContent",
+            )
+            Surface(
+                onClick = { onSelect(separateItem.key) },
+                modifier = Modifier.size(FloatingBarHeight).then(itemModifier(separateItem.key)),
+                shape = CircleShape,
+                color = container,
+                contentColor = content,
+                shadowElevation = FloatingBarShadow,
+            ) {
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                    Icon(
+                        imageVector = if (selected) separateItem.selectedIcon else separateItem.icon,
+                        contentDescription = separateItem.label,
+                    )
+                }
+            }
+        }
+    }
 }
 
 @Composable
-private fun FloatingNavigationItem(
- item: AdaptiveNavigationItem,
- selected: Boolean,
- onClick: () -> Unit,
- modifier: Modifier = Modifier,
+private fun <T> FloatingNavigationItem(
+    item: AdaptiveNavigationItem<T>,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
- val indicator by animateColorAsState(
- if (selected) Color.Black.copy(alpha = 0.08f) else Color.Transparent,
- label = "floatingItemIndicator",
- )
- val contentColor by animateColorAsState(
- // The capsule is white now, so the items carry their own dark ink rather than the
- // theme's onSurface, which is white in the dark theme and would vanish.
- if (selected) Color.Black else Color.Black.copy(alpha = 0.55f),
- label = "floatingItemContent",
- )
- Row(
- modifier =
- modifier
- .height(FloatingItemHeight)
- .clip(CircleShape)
- .background(indicator)
- .focusOutline(CircleShape)
- .selectable(
- selected = selected,
- onClick = onClick,
- role = Role.Tab,
- interactionSource = remember { MutableInteractionSource() },
- indication = ripple(),
- ).padding(horizontal = 16.dp),
- verticalAlignment = Alignment.CenterVertically,
- horizontalArrangement = Arrangement.Center,
- ) {
- AnimatedVisibility(
- visible = selected,
- enter = fadeIn() + expandHorizontally(spring(dampingRatio = 0.9f, stiffness = 700f)),
- exit = fadeOut() + shrinkHorizontally(spring(dampingRatio = 0.9f, stiffness = 700f)),
- ) {
- Row(verticalAlignment = Alignment.CenterVertically) {
- Icon(imageVector = item.selectedIcon, contentDescription = null, tint = contentColor)
- Spacer(Modifier.width(8.dp))
- }
- }
- Text(
- text = item.label,
- color = contentColor,
- style = MaterialTheme.typography.labelLarge,
- fontWeight = FontWeight.Medium,
- maxLines = 1,
- overflow = TextOverflow.Ellipsis,
- )
- }
+    val indicator by animateColorAsState(
+        if (selected) Color.Black.copy(alpha = 0.08f) else Color.Transparent,
+        label = "floatingItemIndicator",
+    )
+    val contentColor by animateColorAsState(
+        // The capsule is white now, so the items carry their own dark ink rather than the
+        // theme's onSurface, which is white in the dark theme and would vanish.
+        if (selected) Color.Black else Color.Black.copy(alpha = 0.55f),
+        label = "floatingItemContent",
+    )
+    Row(
+        modifier =
+            modifier
+        .height(FloatingItemHeight)
+        .clip(CircleShape)
+        .background(indicator)
+        .focusOutline(CircleShape)
+        .selectable(
+            selected = selected,
+            onClick = onClick,
+            role = Role.Tab,
+            interactionSource = remember { MutableInteractionSource() },
+            indication = ripple(),
+        ).padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        AnimatedVisibility(
+            visible = selected,
+            enter = fadeIn() + expandHorizontally(spring(dampingRatio = 0.9f, stiffness = 700f)),
+            exit = fadeOut() + shrinkHorizontally(spring(dampingRatio = 0.9f, stiffness = 700f)),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(imageVector = item.selectedIcon, contentDescription = null, tint = contentColor)
+                Spacer(Modifier.width(8.dp))
+            }
+        }
+        Text(
+            text = item.label,
+            color = contentColor,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
 }
-
