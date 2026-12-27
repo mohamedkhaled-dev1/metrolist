@@ -348,7 +348,7 @@ internal fun ArtworkSwipeBox(
     val displayedOffsetPx = if (isDragging) dragOffsetPx else offset.value
     val scope = rememberCoroutineScope()
     val settleSpec =
-        remember { spring (dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium) }
+        remember { spring<Float>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium) }
 
     // Freeze neighboring artwork URLs until the track-change animation completes.
     var frozenLeftUrl by remember { mutableStateOf<String?>(null) }
@@ -720,9 +720,9 @@ internal fun SeekFeedbackOverlay(
     modifier: Modifier = Modifier,
 ) {
     val spatialSpec =
-        MaterialTheme.motionScheme.defaultSpatialSpec ()
+        MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
     val effectsSpec =
-        MaterialTheme.motionScheme.defaultEffectsSpec ()
+        MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
     val deltaMs = feedback?.deltaMs ?: 0L
     val forward = deltaMs >= 0L
     val label = stringResource(Res.string.seek_feedback_seconds, (abs(deltaMs) / 1000L).toInt())
@@ -1032,3 +1032,4 @@ private fun FullscreenBackgroundBounds(
 
 private val MinPortraitPlayerHeight = 420.dp
 private val ArtworkBesideTitleMaxHeight = 600.dp
+
