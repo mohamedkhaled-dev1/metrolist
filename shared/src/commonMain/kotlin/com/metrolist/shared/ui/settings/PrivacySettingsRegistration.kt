@@ -151,16 +151,14 @@ internal fun SettingsUiRegistryBuilder.registerPrivacySettings(host: SharedSetti
                     host.onSettingChanged(SettingsChangeEffect.SENTRY, it)
                 }
             }
-            if (host.platform != SettingsPlatform.ANDROID) {
-                switch(
-                    id = "diagnosticLogging",
-                    title = stringResource(Res.string.settings_diagnostic_logging),
-                    description = stringResource(Res.string.settings_diagnostic_logging_description),
-                    checked = settings.enableLogging,
-                ) {
-                    settings.enableLogging = it
-                    host.onSettingChanged(SettingsChangeEffect.LOGGING, it)
-                }
+            switch(
+                id = "diagnosticLogging",
+                title = stringResource(Res.string.settings_diagnostic_logging),
+                description = stringResource(Res.string.settings_diagnostic_logging_description),
+                checked = settings.enableLogging,
+            ) {
+                settings.enableLogging = it
+                host.onSettingChanged(SettingsChangeEffect.LOGGING, it)
             }
             host.privacyDiagnosticActions.forEach { item ->
                 action(item.id, item.title, item.description, enabled = item.enabled, onClick = item.onClick)
@@ -514,3 +512,4 @@ private fun RestoreRequestDialog(
         }
     }
 }
+
