@@ -20,6 +20,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -232,6 +235,10 @@ fun HomeScreen(
     val miniPlayerInset = LocalMiniPlayerBottomInset.current
     val enablePullToRefresh = !isTv
     val topPadding = tabContentTopPadding()
+    // MOKA: Home draws no top app bar, so the 64dp that tabContentTopPadding reserves for one
+    // is a dead band under the status bar. The MOKA screen needs the status bar and nothing more;
+    // its own header carries the 12dp below it.
+    val mokaTopPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
 
     val initialTvFocusRequester = remember { FocusRequester() }
     RequestTvFocus(initialTvFocusRequester, enabled = rootActive && !showTopRefreshIndicator)
@@ -401,7 +408,7 @@ fun HomeScreen(
                         Modifier
                             .fillMaxSize()
                             .verticalScroll(mokaScrollState)
-                            .padding(top = topPadding, bottom = miniPlayerInset + 16.dp),
+                            .padding(top = mokaTopPadding, bottom = miniPlayerInset + 75.dp),
                 ) {
                     var lastLoadMoreAt by remember { mutableStateOf(0) }
                     // Keying the effect on the scroll value restarted a coroutine on every pixel of
@@ -576,4 +583,5 @@ private fun HomeShelf.toMokaShelf(
             },
     )
 }
+
 
