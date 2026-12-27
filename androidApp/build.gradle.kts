@@ -350,8 +350,10 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             manifestPlaceholders["appLabel"] = "MOKA"
-            // ONDA_CHROME_PATCH: our builds never check for, prompt for, or install an update.
-            buildConfigField("Boolean", "UPDATER_ENABLED", "false")
+            // Named arguments on purpose, same reason as the moka block: the restyle patch rewrites
+            // the positional form of this call. The debug build is what ships to his phone for this
+            // cycle, so it carries the updater.
+            buildConfigField(type = "Boolean", name = "UPDATER_ENABLED", value = "true")
         }
     }
 
