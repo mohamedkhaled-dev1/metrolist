@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.haptics.MokaHapticIntent
 import com.metrolist.shared.ui.haptics.MokaMotion
 import com.metrolist.shared.ui.haptics.MokaPressable
@@ -213,7 +214,7 @@ fun MokaDownloadsScreen(
                             fontSize = 17.sp,
                             lineHeight = 21.sp,
                             fontWeight = FontWeight.Medium,
-                            maxLines = 1,
+                            maxLines = if (Settings.shared.multilineSongTitles) 3 else 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                         Spacer(Modifier.height(2.dp))
@@ -332,5 +333,6 @@ private fun MokaCheckMark() {
         )
     }
 }
+
 
 
