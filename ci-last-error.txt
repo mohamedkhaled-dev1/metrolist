@@ -1,10 +1,10 @@
 == matches ==
 12:To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
-184:    Unresolved reference 'SentryManager'.
-191:FAILURE: Build failed with an exception.
-193:* What went wrong:
-194:Execution failed for task ':androidApp:compileMokaKotlin' (registered by plugin 'com.android.internal.application').
-198:         Unresolved reference 'SentryManager'.
+185:    Unresolved reference 'Sentry'.
+192:FAILURE: Build failed with an exception.
+194:* What went wrong:
+195:Execution failed for task ':androidApp:compileMokaKotlin' (registered by plugin 'com.android.internal.application').
+199:         Unresolved reference 'Sentry'.
 == context around the first kotlin error ==
 == last 60 lines ==
     Unused return value of 'invoke'.
@@ -30,16 +30,16 @@ Problem found: Kotlin compiler: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS (id: TYP
 > Task :shared:exportAndroidMainConsumerProguardFiles
 > Task :shared:compressAndroidMainJavaRes
 > Task :shared:mergeAndroidMainJavaResource
-> Task :shared:bundleAndroidMainClassesToRuntimeJar
 > Task :shared:bundleAndroidMainClassesToCompileJar
+> Task :shared:bundleAndroidMainClassesToRuntimeJar
 > Task :shared:createFullJarAndroidMain
 > Task :shared:syncAndroidMainLibJars
 > Task :shared:bundleAndroidMainLocalLintAar
 > Task :androidApp:compileMokaKotlin
 Problem found: Kotlin compiler: UNRESOLVED_IMPORT (id: UNRESOLVED_IMPORT, in kotlin > compiler:error)
   Kotlin compiler error
-    Unresolved reference 'SentryManager'.
-    Location: /home/runner/work/metrolist/metrolist/androidApp/src/main/kotlin/com/metrolist/android/App.kt:54
+    Unresolved reference 'Sentry'.
+    Location: /home/runner/work/metrolist/metrolist/androidApp/src/release/kotlin/com/metrolist/android/utils/SentryManager.kt:18
 
 > Task :androidApp:compileMokaKotlin FAILED
 
@@ -52,18 +52,18 @@ Execution failed for task ':androidApp:compileMokaKotlin' (registered by plugin 
 > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
    > Kotlin compiler: UNRESOLVED_IMPORT
        Kotlin compiler error
-         Unresolved reference 'SentryManager'.
-         Location: /home/runner/work/metrolist/metrolist/androidApp/src/main/kotlin/com/metrolist/android/App.kt:54
+         Unresolved reference 'Sentry'.
+         Location: /home/runner/work/metrolist/metrolist/androidApp/src/release/kotlin/com/metrolist/android/utils/SentryManager.kt:18
 
 * Try:
 > Run with --stacktrace option to get the stack trace.
 > Run with --info or --debug option to get more log output.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 5m 53s
+BUILD FAILED in 5m 6s
 120 actionable tasks: 99 executed, 21 from cache
 
 Publishing Build Scan to Develocity...
-https://gradle.com/s/7en5fe52j33ty
+https://gradle.com/s/v7irsgsnusrrg
 
 Configuration cache entry stored.
