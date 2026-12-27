@@ -15,6 +15,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import com.metrolist.android.ui.theme.systemDynamicColorScheme
+import com.metrolist.shared.settings.MokaBlackOnly
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.ThemeMode
 import com.metrolist.shared.settings.ThemePaletteStyle
@@ -46,8 +47,9 @@ internal data class WidgetThemeConfig(
     companion object {
         fun fromSettings(): WidgetThemeConfig =
             WidgetThemeConfig(
-                themeMode = Settings.shared.themeMode,
-                autoPureBlack = Settings.shared.autoPureBlack,
+                // The widget follows the app: black only while the theme controls are hidden.
+                themeMode = if (MokaBlackOnly) ThemeMode.PURE_BLACK else Settings.shared.themeMode,
+                autoPureBlack = if (MokaBlackOnly) true else Settings.shared.autoPureBlack,
                 materialYouEnabled = Settings.shared.materialYouEnabled,
                 dynamicTheme = Settings.shared.dynamicTheme,
                 selectedThemeColor = Settings.shared.selectedThemeColor,
@@ -196,3 +198,4 @@ internal fun RemoteViews.setWidgetProgressTint(
 }
 
 internal fun widgetSurfaceRole(scheme: ColorScheme): Color = if (scheme.surface == Color.Black) Color.Black else scheme.surfaceContainer
+
