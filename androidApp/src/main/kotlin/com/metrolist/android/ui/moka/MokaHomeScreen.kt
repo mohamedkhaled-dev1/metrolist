@@ -73,7 +73,7 @@ fun MokaHomeScreen(
         // 29367 header: wordmark and the three chrome actions, then the page title with the round
         // search button. On Home this replaces the app-level top bar, so the title appears once.
         Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 20.dp, top = 15.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 20.dp, top = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             MokaWordmark()
@@ -213,8 +213,8 @@ private fun MokaCoverRow(
             Box(
                 modifier =
                     Modifier
-                        .width(108.dp)
-                        .height(135.dp)
+                        .width(120.dp)
+                        .height(150.dp)
                         .clip(RoundedCornerShape(8.dp)),
             ) {
                 MokaArtwork(model = item.artwork, modifier = Modifier.fillMaxSize())
@@ -250,8 +250,8 @@ private fun MokaCoverRow(
                     Text(
                         text = item.title,
                         color = MokaInk,
-                        fontSize = 13.sp,
-                        lineHeight = 16.sp,
+                        fontSize = 14.sp,
+                        lineHeight = 17.sp,
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = (-0.1).sp,
                         maxLines = 2,
@@ -261,8 +261,8 @@ private fun MokaCoverRow(
                     Text(
                         text = item.subtitle,
                         color = Color.White.copy(alpha = 0.66f),
-                        fontSize = 11.sp,
-                        lineHeight = 13.sp,
+                        fontSize = 12.sp,
+                        lineHeight = 15.sp,
                         fontWeight = FontWeight.Medium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
