@@ -543,6 +543,8 @@ dependencies {
     implementation(libs.splashscreen)
 
     releaseImplementation(libs.sentry.android.ndk)
+    // The moka variant compiles the release sources, so it needs the same Sentry artifact.
+    add("mokaImplementation", libs.sentry.android.ndk)
 
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.junit4)
@@ -574,5 +576,6 @@ tasks.withType<Test>().configureEach {
 tasks.withType<Test>().configureEach {
     systemProperty("roborazzi.test.record", "true")
 }
+
 
 
