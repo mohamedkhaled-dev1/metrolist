@@ -311,7 +311,10 @@ class App :
 
         if (onboardingManager.isComplete) SentryManager.initialize(this)
 
-        if (BuildConfig.DEBUG) {
+        // Diagnostic logging is a setting here too. A release build otherwise plants only the crash
+        // tree, so nothing the app logs ever reaches the log. Trees are planted once, so the switch
+        // takes effect on the next launch.
+        if (BuildConfig.DEBUG || Settings.shared.enableLogging) {
             Timber.plant(Timber.DebugTree())
         }
 
@@ -561,4 +564,5 @@ private fun currentProcessName(): String =
     } else {
         File("/proc/self/cmdline").readText().substringBefore('\u0000')
     }
+
 
