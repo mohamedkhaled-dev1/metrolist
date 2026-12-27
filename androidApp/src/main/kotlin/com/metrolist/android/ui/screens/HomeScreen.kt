@@ -82,6 +82,7 @@ import com.metrolist.android.ui.utils.playSong
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import com.metrolist.android.ui.OndaBottomBarOccupiedHeight
 import com.metrolist.android.ui.moka.MokaHomeScreen
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.PlaylistItem
@@ -426,6 +427,10 @@ fun HomeScreen(
                     }
                     MokaHomeScreen(
                         shelves = mokaShelfItems,
+                        // Measured, not guessed: the mini player's own reported height plus the bar's
+                        // occupied height, so the last row clears both instead of stopping behind them.
+                        contentPadding =
+                            PaddingValues(bottom = miniPlayerInset + OndaBottomBarOccupiedHeight),
                         onHistoryClick = onNavigateToHistory,
                         onSearchClick = onNavigateToSearch,
                         onListenTogetherClick = onListenTogether,
@@ -583,5 +588,6 @@ private fun HomeShelf.toMokaShelf(
             },
     )
 }
+
 
 
