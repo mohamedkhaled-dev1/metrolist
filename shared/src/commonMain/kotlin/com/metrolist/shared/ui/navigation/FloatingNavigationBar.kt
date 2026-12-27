@@ -11,11 +11,17 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -41,6 +47,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -48,13 +56,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.metrolist.shared.ui.components.MokaArtworkTint
 import com.metrolist.shared.ui.components.focusOutline
+import com.metrolist.shared.ui.haptics.HapticEvent
+import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 
 val LocalFloatingNavBar = compositionLocalOf { false }
 
-private val FloatingBarHeight = 64.dp
-private val FloatingItemHeight = 48.dp
+private val FloatingBarHeight = 45.dp
+private val FloatingItemHeight = 40.dp
 private val FloatingBarShadow = 6.dp
 
 @Composable
@@ -102,81 +113,55 @@ private fun <T> FloatingNavigationBar(
     items: List<AdaptiveNavigationItem<T>>,
     selectedKey: T?,
     onSelect: (T) -> Unit,
-    separateKey: T?,
+    // Kept so call sites do not change: the search tab is one of the four now, not a separate
+    // circle beside the capsule, so nothing is pulled out of the row any more.
+    @Suppress("UNUSED_PARAMETER") separateKey: T?,
     itemModifier: @Composable (T) -> Modifier,
     modifier: Modifier = Modifier,
 ) {
-    val pillItems = items.filter { it.key != separateKey }
-    val separateItem = items.firstOrNull { it.key == separateKey }
-
+    val haptics = rememberMetrolistHaptics()
     Row(
         modifier =
             modifier
-        .wrapContentWidth()
-        .windowInsetsPadding(ShortNavigationBarDefaults.windowInsets)
-        .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+                .fillMaxWidth()
+                .windowInsetsPadding(ShortNavigationBarDefaults.windowInsets)
+                .padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 8.dp),
     ) {
-        Surface(
-            modifier = Modifier.wrapContentWidth().height(FloatingBarHeight),
-            shape = CircleShape,
-            color = Color.Transparent,
-            contentColor = Color.Black,
-            shadowElevation = FloatingBarShadow,
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(FloatingBarHeight)
+                    .clip(CircleShape)
+                    .border(1.dp, Color.White.copy(alpha = 0.10f), CircleShape),
         ) {
-            Box {
-                // MOKA: the shared artwork blur under a white veil, so the capsule is the frosted
-                // white pill from the reference instead of a flat grey one.
-                MokaArtworkTint(
-                    modifier = Modifier.matchParentSize(),
-                    scrimAlpha = 0f,
-                )
-                Box(
-                    modifier =
-                        Modifier
-                    .matchParentSize()
-                    .background(Color.White.copy(alpha = 0.82f)),
-                )
-                Row(
-                    modifier = Modifier.wrapContentWidth().padding(horizontal = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    pillItems.forEach { item ->
-                        FloatingNavigationItem(
-                            item = item,
-                            selected = item.key == selectedKey,
-                            onClick = { onSelect(item.key) },
-                            modifier = itemModifier(item.key),
-                        )
-                    }
-                }
-            }
-        }
-
-        if (separateItem != null) {
-            val selected = separateItem.key == selectedKey
-            val container by animateColorAsState(
-                if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer,
-                label = "floatingSearchContainer",
+            // The artwork blur under a dark veil: the capsule reads as glass over whatever is
+            // playing, from the cached bitmap, never a live effect per frame.
+            MokaArtworkTint(modifier = Modifier.matchParentSize(), scrimAlpha = 0.62f)
+            Box(
+                modifier =
+                    Modifier
+                        .matchParentSize()
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(Color(0x992E2E34), Color(0xA81A1A1E)),
+                            ),
+                        ),
             )
-            val content by animateColorAsState(
-                if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
-                label = "floatingSearchContent",
-            )
-            Surface(
-                onClick = { onSelect(separateItem.key) },
-                modifier = Modifier.size(FloatingBarHeight).then(itemModifier(separateItem.key)),
-                shape = CircleShape,
-                color = container,
-                contentColor = content,
-                shadowElevation = FloatingBarShadow,
+            Row(
+                modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                    Icon(
-                        imageVector = if (selected) separateItem.selectedIcon else separateItem.icon,
-                        contentDescription = separateItem.label,
+                items.forEach { item ->
+                    FloatingNavigationItem(
+                        item = item,
+                        selected = item.key == selectedKey,
+                        onClick = {
+                            haptics.perform(HapticEvent.PRESS)
+                            onSelect(item.key)
+                        },
+                        modifier = itemModifier(item.key).weight(1f),
                     )
                 }
             }
@@ -191,47 +176,49 @@ private fun <T> FloatingNavigationItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val indicator by animateColorAsState(
-        if (selected) Color.Black.copy(alpha = 0.08f) else Color.Transparent,
-        label = "floatingItemIndicator",
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    // The press spring the earlier chrome commit dropped: it shrinks under the finger and springs
+    // back, which is most of what makes the bar feel like the iOS one.
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.94f else 1f,
+        animationSpec = spring(dampingRatio = 0.55f, stiffness = 900f),
+        label = "tabPressScale",
     )
     val contentColor by animateColorAsState(
-        // The capsule is white now, so the items carry their own dark ink rather than the
-        // theme's onSurface, which is white in the dark theme and would vanish.
-        if (selected) Color.Black else Color.Black.copy(alpha = 0.55f),
+        if (selected) Color.White else Color.White.copy(alpha = 0.55f),
         label = "floatingItemContent",
     )
-    Row(
+    Column(
         modifier =
             modifier
-        .height(FloatingItemHeight)
-        .clip(CircleShape)
-        .background(indicator)
-        .focusOutline(CircleShape)
-        .selectable(
-            selected = selected,
-            onClick = onClick,
-            role = Role.Tab,
-            interactionSource = remember { MutableInteractionSource() },
-            indication = ripple(),
-        ).padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
+                .height(FloatingItemHeight)
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                }
+                .clip(CircleShape)
+                .focusOutline(CircleShape)
+                .clickable(
+                    interactionSource = interaction,
+                    indication = null,
+                    role = Role.Tab,
+                    onClick = onClick,
+                ),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
     ) {
-        AnimatedVisibility(
-            visible = selected,
-            enter = fadeIn() + expandHorizontally(spring(dampingRatio = 0.9f, stiffness = 700f)),
-            exit = fadeOut() + shrinkHorizontally(spring(dampingRatio = 0.9f, stiffness = 700f)),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(imageVector = item.selectedIcon, contentDescription = null, tint = contentColor)
-                Spacer(Modifier.width(8.dp))
-            }
-        }
+        Icon(
+            imageVector = if (selected) item.selectedIcon else item.icon,
+            contentDescription = null,
+            tint = contentColor,
+            modifier = Modifier.size(19.dp),
+        )
+        Spacer(Modifier.height(2.dp))
         Text(
             text = item.label,
             color = contentColor,
-            style = MaterialTheme.typography.labelLarge,
+            fontSize = 10.sp,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
