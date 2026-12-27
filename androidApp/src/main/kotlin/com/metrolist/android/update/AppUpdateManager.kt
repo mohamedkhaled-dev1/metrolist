@@ -227,9 +227,14 @@ object AppUpdateManager {
         }
         val now = System.currentTimeMillis()
         val lastAttempt = Settings.shared.lastUpdateCheckAttemptTimestamp
-        val checkIsDue = lastAttempt !in 1..now || now - lastAttempt >= CHECK_INTERVAL_MILLIS
+        // A fresh install must check once regardless of the hourly throttle: the cached list was
+        // fetched for the previous build, so without this he sees nothing for up to an hour.
+        val newInstall = Settings.shared.cachedUpdateForVersionCode != BuildConfig.VERSION_CODE
+        val checkIsDue = newInstall || lastAttempt !in 1..now || now - lastAttempt >= CHECK_INTERVAL_MILLIS
         if (networkEnabled && checkIsDue) {
-            return check(context, notify = Settings.shared.updateNotifications, preserveInstallError = true)
+            val release = check(context, notify = Settings.shared.updateNotifications, preserveInstallError = true)
+            Settings.shared.cachedUpdateForVersionCode = BuildConfig.VERSION_CODE
+            return release
         }
 
         val cached = withContext(Dispatchers.IO) { cachedAvailableRelease() }
@@ -1063,3 +1068,4 @@ private val PREFERRED_APK_NAMES =
         "nightly-Metrolist-Android-release.apk",
     )
 private val BLOCKED_APK_MARKERS = listOf("debug", "unsigned", "unaligned", "test", "benchmark")
+
