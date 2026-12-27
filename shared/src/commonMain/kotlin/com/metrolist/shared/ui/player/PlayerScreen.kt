@@ -1011,7 +1011,7 @@ fun PlayerScreen(
         onVolumeChange = { level -> playerConnection?.setVolume(level) },
         // The sheet's own drag position drives the cover growing out of the mini player, so the
         // gesture reverses mid-drag instead of snapping at the end.
-        expandProgress = { bottomSheetState.value },
+        expandProgress = { bottomSheetState.progress },
     )
 
     if (showSleepTimerDialog) {
@@ -1037,6 +1037,7 @@ private fun FullscreenBackgroundBounds(
 
 private val MinPortraitPlayerHeight = 420.dp
 private val ArtworkBesideTitleMaxHeight = 600.dp
+
 
 
 
