@@ -919,15 +919,8 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 SettingsChoice(MiniPlayerType.MODERN.name, stringResource(Res.string.player_type_modern)),
                 SettingsChoice(MiniPlayerType.VINTAGE.name, stringResource(Res.string.player_type_vintage)),
             )
-        val miniPlayerBackgroundChoices =
-            listOf(
-                SettingsChoice("DEFAULT", stringResource(Res.string.themed)),
-                SettingsChoice("BLURRED_ARTWORK", stringResource(Res.string.blurred_artwork)),
-                SettingsChoice("GRADIENT", stringResource(Res.string.gradient)),
-                SettingsChoice("SOLID_BLACK", stringResource(Res.string.solid_black)),
-            )
-        val selectedMiniPlayerBackground =
-            settings.miniPlayerBackgroundStyle.takeIf { selected -> miniPlayerBackgroundChoices.any { it.id == selected } } ?: "DEFAULT"
+        // The mini player background row is hidden: the Moka pill draws one treatment only, and the
+        // stored value is kept for the day the pill grows the other options back.
         page(
             id = SettingsPageId.MINI_PLAYER_STYLE,
             title = stringResource(Res.string.appearance_mini_player),
@@ -944,15 +937,6 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     choices = miniPlayerTypeChoices,
                     selectedChoiceId = settings.miniPlayerType.name,
                 ) { settings.miniPlayerType = MiniPlayerType.valueOf(it) }
-                if (settings.miniPlayerType != MiniPlayerType.EXPRESSIVE) {
-                    choice(
-                        id = "miniPlayerBackground",
-                        title = stringResource(Res.string.player_background_style),
-                        valueLabel = miniPlayerBackgroundChoices.first { it.id == selectedMiniPlayerBackground }.label,
-                        choices = miniPlayerBackgroundChoices,
-                        selectedChoiceId = selectedMiniPlayerBackground,
-                    ) { settings.miniPlayerBackgroundStyle = it }
-                }
             }
             if (settings.miniPlayerType == MiniPlayerType.EXPRESSIVE) {
                 group("expressiveControls", stringResource(Res.string.menu_controls)) {
@@ -1080,3 +1064,4 @@ private fun SettingsGroupRegistryBuilder.videoPlaybackSettings(host: SharedSetti
         }
     }
 }
+
