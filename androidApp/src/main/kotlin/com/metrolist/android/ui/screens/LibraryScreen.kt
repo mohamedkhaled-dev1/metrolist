@@ -204,6 +204,12 @@ import org.koin.compose.koinInject
     ExperimentalMaterial3Api::class,
     ExperimentalMaterial3ExpressiveApi::class,
 )
+private fun mokaDuration(millis: Long?): String? {
+    if (millis == null || millis <= 0L) return null
+    val totalSeconds = millis / 1000
+    return "${totalSeconds / 60}:${(totalSeconds % 60).toString().padStart(2, '0')}"
+}
+
 @Composable
 fun LibraryScreen(
     onNavigateToAlbum: (String) -> Unit = {},
@@ -212,6 +218,9 @@ fun LibraryScreen(
     onNavigateToPodcast: (String) -> Unit = {},
     onNavigateToAutoPlaylist: ((String) -> Unit)? = null,
     onNavigateToPlaylistImport: () -> Unit = {},
+    onNavigateToHistory: () -> Unit = {},
+    onNavigateToSearch: () -> Unit = {},
+    onAccountClick: () -> Unit = {},
     floatingActionsBottomInset: State<Dp>,
     scrollToTopEvents: Flow<Long> = emptyFlow(),
     viewModel: LibraryViewModel = koinViewModel(),
@@ -557,6 +566,7 @@ fun LibraryScreen(
                                 albums = uiState.albums.size,
                                 songs = uiState.items.count { it is SongItem },
                                 artists = uiState.items.count { it is ArtistItem },
+                                downloaded = uiState.downloadedSongs.size,
                             ),
                         downloads =
                             uiState.downloadedSongs.take(3).map { song ->
@@ -587,7 +597,9 @@ fun LibraryScreen(
                                 },
                             )
                         },
-                        onSearchClick = { onFilterChange(LibraryFilter.TRACKS) },
+                        onSearchClick = onNavigateToSearch,
+                        onHistoryClick = onNavigateToHistory,
+                        onAccountClick = onAccountClick,
                         onSeeAll = { key ->
                             onFilterChange(if (key == "downloads") LibraryFilter.DOWNLOADED else LibraryFilter.ALBUMS)
                         },
@@ -626,7 +638,14 @@ fun LibraryScreen(
                                 MokaShelfItem(
                                     id = song.id,
                                     title = song.title,
-                                    subtitle = song.artists.joinToString(", ") { it.name },
+                                    subtitle =
+                                        buildString {
+                                            append(song.artists.joinToString(", ") { it.name })
+                                            mokaDuration(song.duration)?.let {
+                                                append(" \u00b7 ")
+                                                append(it)
+                                            }
+                                        },
                                     artwork = song.thumbnail,
                                 )
                             },
@@ -1274,3 +1293,4 @@ private fun MokaLibraryHeader(
         }
     }
 }
+
