@@ -45,6 +45,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.haptics.MokaHapticIntent
 import com.metrolist.shared.ui.haptics.MokaMotion
@@ -264,7 +265,8 @@ private fun MokaCoverRow(
                         lineHeight = 18.sp,
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = (-0.1).sp,
-                        maxLines = 1,
+                        // Multiline song titles: three lines when he asks for them, one otherwise.
+                        maxLines = if (Settings.shared.multilineSongTitles) 3 else 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Spacer(Modifier.height(1.dp))
@@ -361,7 +363,7 @@ private fun MokaListRows(
                         fontSize = 17.sp,
                         lineHeight = 21.sp,
                         fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
+                        maxLines = if (Settings.shared.multilineSongTitles) 3 else 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Spacer(Modifier.height(2.dp))
@@ -565,4 +567,5 @@ private fun titleWithoutArtist(title: String, artist: String): String {
     }
     return title
 }
+
 
