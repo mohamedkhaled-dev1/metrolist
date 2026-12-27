@@ -44,6 +44,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.haptics.MokaHapticIntent
+import com.metrolist.shared.ui.haptics.MokaMotion
+import com.metrolist.shared.ui.haptics.MokaPressable
 
 /**
  * MOKA home. Monochrome chrome, artwork carries the colour: square covers on a plain black page,
@@ -94,16 +97,18 @@ fun MokaHomeScreen(
                 letterSpacing = (-0.6).sp,
             )
             Spacer(Modifier.weight(1f))
-            Box(
-                modifier = Modifier.size(36.dp).clip(CircleShape).background(MokaChip).clickable { onSearchClick() },
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = MetrolistIcons.Outlined.Search,
-                    contentDescription = null,
-                    tint = MokaInk,
-                    modifier = Modifier.size(17.dp),
-                )
+            MokaPressable(onClick = onSearchClick) {
+                Box(
+                    modifier = Modifier.size(36.dp).clip(CircleShape).background(MokaChip),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = MetrolistIcons.Outlined.Search,
+                        contentDescription = null,
+                        tint = MokaInk,
+                        modifier = Modifier.size(17.dp),
+                    )
+                }
             }
         }
 
@@ -159,15 +164,16 @@ internal fun MokaSectionHeader(
         )
         Spacer(Modifier.width(7.dp))
         if (actionLabel.isNotEmpty()) {
-            Text(
-                text = actionLabel,
-                color = MokaMuted.copy(alpha = 0.55f),
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Medium,
-                maxLines = 1,
-                softWrap = false,
-                modifier = Modifier.clickable { onSeeAll() },
-            )
+            MokaPressable(onClick = onSeeAll, haptic = MokaHapticIntent.Selection) {
+                Text(
+                    text = actionLabel,
+                    color = MokaMuted.copy(alpha = 0.55f),
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    softWrap = false,
+                )
+            }
             Spacer(Modifier.width(3.dp))
             Canvas(modifier = Modifier.size(10.dp)) {
                 drawLine(
@@ -199,16 +205,17 @@ private fun MokaCoverRow(
         horizontalArrangement = Arrangement.spacedBy(8.5.dp),
     ) {
         items(items, key = { it.id }) { item ->
+            MokaPressable(
+                onClick = { onItemClick(item.id) },
+                onLongClick = { onItemLongClick(item.id) },
+                scale = MokaMotion.PRESS_SCALE_CARD,
+            ) {
             Box(
                 modifier =
                     Modifier
                         .width(98.dp)
                         .height(124.5.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .combinedClickable(
-                            onClick = { onItemClick(item.id) },
-                            onLongClick = { onItemLongClick(item.id) },
-                        ),
+                        .clip(RoundedCornerShape(8.dp)),
             ) {
                 MokaArtwork(model = item.artwork, modifier = Modifier.fillMaxSize())
                 // The artwork carries the type: a gradient under the caption instead of a panel.
@@ -267,6 +274,7 @@ private fun MokaCoverRow(
                     )
                 }
             }
+            }
         }
     }
 }
@@ -276,12 +284,14 @@ private fun MokaHeaderAction(
     onClick: () -> Unit,
     icon: () -> ImageVector,
 ) {
-    Icon(
-        imageVector = icon(),
-        contentDescription = null,
-        tint = MokaInk,
-        modifier = Modifier.size(16.dp).clickable { onClick() },
-    )
+    MokaPressable(onClick = onClick) {
+        Icon(
+            imageVector = icon(),
+            contentDescription = null,
+            tint = MokaInk,
+            modifier = Modifier.size(16.dp),
+        )
+    }
 }
 
 /** The MOKA wordmark: three rounded bars, then the name. */
