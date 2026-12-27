@@ -39,7 +39,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -268,7 +267,6 @@ internal fun OndaBottomBar(
                         letterSpacing = 0.2.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        textDirection = TextDirection.Content,
                     )
                 }
             }
@@ -349,6 +347,7 @@ private fun OndaMenuSheet(
         }
     }
 }
+
 
 
 
