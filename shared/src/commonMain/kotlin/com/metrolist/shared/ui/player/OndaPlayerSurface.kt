@@ -41,9 +41,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -387,12 +394,26 @@ fun OndaPlayerSurface(
                 }
                 Spacer(Modifier.width(24.dp))
                 MokaPressTarget(onClick = onPlayPause, modifier = Modifier.size(64.dp)) {
-                    Icon(
-                        imageVector = if (state.isPlaying) MetrolistIcons.Filled.Pause else MetrolistIcons.Filled.PlayArrow,
-                        contentDescription = if (state.isPlaying) "Pause" else "Play",
-                        tint = MokaInk,
-                        modifier = Modifier.size(46.dp),
-                    )
+                    // The glyph morphs between play and pause instead of swapping: the outgoing one
+                    // shrinks away while the incoming one grows into place.
+                    AnimatedContent(
+                        targetState = state.isPlaying,
+                        transitionSpec = {
+                            (
+                                fadeIn(tween(140)) +
+                                    scaleIn(initialScale = 0.72f, animationSpec = spring(stiffness = Spring.StiffnessMediumLow))
+                            ) togetherWith (fadeOut(tween(90)) + scaleOut(targetScale = 0.72f, animationSpec = tween(90)))
+                        },
+                        contentAlignment = Alignment.Center,
+                        label = "mokaPlayMorph",
+                    ) { playing ->
+                        Icon(
+                            imageVector = if (playing) MetrolistIcons.Filled.Pause else MetrolistIcons.Filled.PlayArrow,
+                            contentDescription = if (playing) "Pause" else "Play",
+                            tint = MokaInk,
+                            modifier = Modifier.size(46.dp),
+                        )
+                    }
                 }
                 Spacer(Modifier.width(24.dp))
                 OndaHoldSeekButton(
@@ -644,6 +665,7 @@ private fun PlayerFooterLabel(
         )
     }
 }
+
 
 
 
