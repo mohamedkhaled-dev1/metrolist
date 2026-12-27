@@ -301,7 +301,9 @@ fun OndaPlayerSurface(
             // The cover's space. With the lyrics open this holds a thumbnail and the words; with
             // them closed it stays empty and the cover behind it does the work.
             Box(Modifier.weight(1f).fillMaxWidth()) {
-                AnimatedVisibility(
+                // Qualified on purpose: inside a Box the ColumnScope overload is in scope and
+                // cannot be called here, so this names the plain one.
+                androidx.compose.animation.AnimatedVisibility(
                     visible = lyricsVisible,
                     enter =
                         fadeIn(animationSpec = tween(280)) +
