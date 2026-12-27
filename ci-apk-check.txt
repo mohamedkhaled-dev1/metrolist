@@ -1,5 +1,5 @@
 == badging ==
-package: name='com.moka.music.debug' versionCode='258' versionName='14.1.102' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+package: name='com.moka.music.debug' versionCode='2003' versionName='14.2.3' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
 application-label:'MOKA'
 application-label-af:'MOKA'
 application-label-am:'MOKA'
@@ -19,16 +19,6 @@ application-label-be:'MOKA'
 == strings in the shipped dex ==
 MokaHomeTitle: 0
 moka_title: 0
-MOKA: 3
-Onda: 799
+MOKA: 0
+Onda: 0
 == launcher icon entries ==
-     1072  1981-01-01 01:01   res/drawable/ic_launcher_foreground.xml
-     1072  1981-01-01 01:01   res/drawable/ic_launcher_monochrome.xml
-      640  1981-01-01 01:01   res/drawable/ic_moka_foreground.xml
-      776  1981-01-01 01:01   res/mipmap-anydpi-v21/ic_launcher.xml
-      424  1981-01-01 01:01   res/mipmap-anydpi-v21/ic_launcher_arctic_haze.xml
-      424  1981-01-01 01:01   res/mipmap-anydpi-v21/ic_launcher_aurum_dark.xml
-      424  1981-01-01 01:01   res/mipmap-anydpi-v21/ic_launcher_aurum_light.xml
-      424  1981-01-01 01:01   res/mipmap-anydpi-v21/ic_launcher_gradient.xml
-      424  1981-01-01 01:01   res/mipmap-anydpi-v21/ic_launcher_gradient_light.xml
-      424  1981-01-01 01:01   res/mipmap-anydpi-v21/ic_launcher_haze_dark.xml
