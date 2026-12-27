@@ -1,7 +1,8 @@
 == merged configuration ==
--rw-r--r-- 1 runner runner 103207 Dec 27 20:22 androidApp/build/outputs/mapping/moka/configuration.txt
+-rw-r--r-- 1 runner runner 103702 Dec 27 21:28 androidApp/build/outputs/mapping/moka/configuration.txt
 == io.insert.koin ==
-6
+7
+-keep class io.insert.koin.** { *; }
 # The proguard configuration file for the following section is io.insert-koin:koin-compose-viewmodel-android:4.3.0-Beta1 (extracted file: /home/runner/.gradle/caches/9.9.3/transforms/7ae1febe91e361d276fb14f5f44b721a/transformed/proguard.txt)
 # End of content from io.insert-koin:koin-compose-viewmodel-android:4.3.0-Beta1 (extracted file: /home/runner/.gradle/caches/9.9.3/transforms/7ae1febe91e361d276fb14f5f44b721a/transformed/proguard.txt)
 # The proguard configuration file for the following section is io.insert-koin:koin-android:4.3.0-Beta1 (extracted file: /home/runner/.gradle/caches/9.9.3/transforms/5c7c9848b391e61cf66d1ae81c4d0ed1/transformed/proguard.txt)
