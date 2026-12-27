@@ -1,46 +1,4 @@
 == matches ==
-101:    Unresolved reference 'WindowInsets'.
-106:FAILURE: Build failed with an exception.
-108:* What went wrong:
-113:         Unresolved reference 'WindowInsets'.
+grep: compile.log: No such file or directory
 == last 40 lines ==
-  Kotlin compiler warning
-    Java type mismatch: inferred type is 'String?', but 'String' was expected.
-    Location: /home/runner/work/metrolist/metrolist/shared/src/jvmSharedMain/kotlin/com/metrolist/shared/cast/JvmFcastSession.kt:11
-Problem found: Kotlin compiler: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS (id: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS, in kotlin > compiler:warning)
-  Kotlin compiler warning
-    Java type mismatch: inferred type is 'String?', but 'String' was expected.
-    Location: /home/runner/work/metrolist/metrolist/shared/src/jvmSharedMain/kotlin/com/metrolist/shared/cast/JvmGoogleCastSession.kt:10
-
-> Task :shared:bundleAndroidMainClassesToCompileJar
-
-> Task :androidApp:compileDebugKotlin FAILED
-Problem found: Kotlin compiler: UNRESOLVED_REFERENCE (id: UNRESOLVED_REFERENCE, in kotlin > compiler:error)
-  Kotlin compiler error
-    Unresolved reference 'WindowInsets'.
-    Location: /home/runner/work/metrolist/metrolist/androidApp/src/main/kotlin/com/metrolist/android/ui/screens/LibraryScreen.kt:334
-
-[Incubating] Problems report is available at: file:///home/runner/work/metrolist/metrolist/build/reports/problems/problems-report.html
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':androidApp:compileDebugKotlin' (registered by plugin 'com.android.internal.application').
-> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-   > Kotlin compiler: UNRESOLVED_REFERENCE
-       Kotlin compiler error
-         Unresolved reference 'WindowInsets'.
-         Location: /home/runner/work/metrolist/metrolist/androidApp/src/main/kotlin/com/metrolist/android/ui/screens/LibraryScreen.kt:334
-
-* Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
-> Get more help at https://help.gradle.org.
-
-BUILD FAILED in 3m 48s
-41 actionable tasks: 27 executed, 14 from cache
-
-Publishing Build Scan to Develocity...
-https://gradle.com/s/yehxiz2ukidkm
-
-Configuration cache entry stored.
+tail: cannot open 'compile.log' for reading: No such file or directory
