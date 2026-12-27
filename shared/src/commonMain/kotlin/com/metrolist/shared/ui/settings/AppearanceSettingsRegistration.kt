@@ -606,16 +606,6 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                         settings.monochromePlayerControls = true
                     }
                 }
-                // The desktop player has its own layout.
-                if (host.platform != SettingsPlatform.DESKTOP) {
-                    switch(
-                        id = "playerActionsAtBottom",
-                        title = stringResource(Res.string.player_actions_at_bottom),
-                        description = stringResource(Res.string.player_actions_at_bottom_description),
-                        checked = settings.playerActionsAtBottom,
-                        enabled = selectedPlayerType != PlayerType.CLASSIC,
-                    ) { settings.playerActionsAtBottom = it }
-                }
                 if (host.platform != SettingsPlatform.DESKTOP) {
                     switch(
                         id = "immersivePlayer",
@@ -978,5 +968,6 @@ private fun SettingsGroupRegistryBuilder.videoPlaybackSettings(host: SharedSetti
         }
     }
 }
+
 
 
