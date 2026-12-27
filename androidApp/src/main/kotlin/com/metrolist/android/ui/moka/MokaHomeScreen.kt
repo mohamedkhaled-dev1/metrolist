@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,6 +41,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -97,20 +99,7 @@ fun MokaHomeScreen(
                 fontWeight = FontWeight.Bold,
                 letterSpacing = (-0.6).sp,
             )
-            Spacer(Modifier.weight(1f))
-            MokaPressable(onClick = onSearchClick) {
-                Box(
-                    modifier = Modifier.size(36.dp).clip(CircleShape).background(MokaChip),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = MetrolistIcons.Outlined.Search,
-                        contentDescription = null,
-                        tint = MokaInk,
-                        modifier = Modifier.size(17.dp),
-                    )
-                }
-            }
+            // The search button left this header: search lives in the tab bar only.
         }
 
         shelves.forEachIndexed { index, shelf ->
@@ -168,23 +157,25 @@ internal fun MokaSectionHeader(
             MokaPressable(onClick = onSeeAll, haptic = MokaHapticIntent.Selection) {
                 Text(
                     text = actionLabel,
-                    color = MokaMuted.copy(alpha = 0.55f),
+                    // Was 55% of MokaMuted, about 2.9:1 on black. Full MokaMuted is 5.6:1.
+                    color = MokaMuted,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     softWrap = false,
+                    textDirection = TextDirection.Content,
                 )
             }
             Spacer(Modifier.width(3.dp))
             Canvas(modifier = Modifier.size(10.dp)) {
                 drawLine(
-                    color = MokaMuted.copy(alpha = 0.55f),
+                    color = MokaMuted,
                     start = Offset(size.width * 0.34f, size.height * 0.18f),
                     end = Offset(size.width * 0.68f, size.height * 0.5f),
                     strokeWidth = size.minDimension * 0.22f,
                 )
                 drawLine(
-                    color = MokaMuted.copy(alpha = 0.55f),
+                    color = MokaMuted,
                     start = Offset(size.width * 0.68f, size.height * 0.5f),
                     end = Offset(size.width * 0.34f, size.height * 0.82f),
                     strokeWidth = size.minDimension * 0.22f,
@@ -206,6 +197,7 @@ private fun MokaCoverRow(
         horizontalArrangement = Arrangement.spacedBy(8.5.dp),
     ) {
         items(items, key = { it.id }) { item ->
+            val displayTitle = remember(item.title, item.subtitle) { titleWithoutArtist(item.title, item.subtitle) }
             MokaPressable(
                 onClick = { onItemClick(item.id) },
                 onLongClick = { onItemLongClick(item.id) },
@@ -223,11 +215,18 @@ private fun MokaCoverRow(
                 Box(
                     modifier =
                         Modifier.fillMaxSize().background(
+                            // Multi-stop ramp: the floor is reached where the caption starts (49% of
+                            // the card) and the ramp is long enough that no step reads as a line.
                             Brush.verticalGradient(
                                 0f to Color.Transparent,
-                                0.34f to Color.Transparent,
-                                0.45f to Color.Black.copy(alpha = 0.95f),
-                                0.70f to Color.Black.copy(alpha = 0.98f),
+                                0.22f to Color.Transparent,
+                                0.28f to Color.Black.copy(alpha = 0.10f),
+                                0.34f to Color.Black.copy(alpha = 0.32f),
+                                0.40f to Color.Black.copy(alpha = 0.58f),
+                                0.45f to Color.Black.copy(alpha = 0.82f),
+                                0.50f to Color.Black.copy(alpha = 0.93f),
+                                0.60f to Color.Black.copy(alpha = 0.96f),
+                                0.75f to Color.Black.copy(alpha = 0.985f),
                                 1f to Color.Black,
                             ),
                         ),
@@ -260,24 +259,27 @@ private fun MokaCoverRow(
                     }
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = item.title,
+                        text = displayTitle,
                         color = MokaInk,
                         fontSize = 14.sp,
-                        lineHeight = 17.sp,
+                        // Explicit lineHeight keeps Arabic diacritics and descenders inside the line.
+                        lineHeight = 18.sp,
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = (-0.1).sp,
-                        maxLines = 2,
+                        maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        textDirection = TextDirection.Content,
                     )
                     Spacer(Modifier.height(1.dp))
                     Text(
                         text = item.subtitle,
-                        color = Color.White.copy(alpha = 0.66f),
+                        color = Color.White.copy(alpha = 0.72f),
                         fontSize = 12.sp,
-                        lineHeight = 15.sp,
+                        lineHeight = 16.sp,
                         fontWeight = FontWeight.Medium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        textDirection = TextDirection.Content,
                     )
                 }
                 if (item.isPlaying) {
@@ -550,5 +552,20 @@ val MokaMuted = Color(0xFF8C8C8E)
 val MokaChip = Color(0xFF1C1C1E)
 val MokaHairline = Color(0xFF232325)
 
-
-
+/**
+ * Covers often carry "<title> - <artist>" while the artist is already shown on its own line under
+ * the title. Strip the repeated tail for display only: the item's own title is never modified.
+ */
+private fun titleWithoutArtist(title: String, artist: String): String {
+    if (artist.isBlank()) return title
+    val artists = artist.split(',').map { it.trim().lowercase() }.filter { it.isNotEmpty() }
+    for (separator in listOf(" - ", " – ", " — ", " | ")) {
+        val index = title.lastIndexOf(separator)
+        if (index <= 0) continue
+        val head = title.substring(0, index).trim()
+        val tail = title.substring(index + separator.length).trim()
+        if (head.isEmpty() || tail.isEmpty()) continue
+        if (tail.lowercase() == artist.trim().lowercase() || tail.lowercase() in artists) return head
+    }
+    return title
+}
