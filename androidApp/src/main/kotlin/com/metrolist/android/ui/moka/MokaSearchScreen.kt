@@ -14,8 +14,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -27,6 +29,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.voice_search
+import com.metrolist.shared.ui.icons.MetrolistIcons
+import org.jetbrains.compose.resources.stringResource
 
 /** MOKA search landing: the field, the genres to browse, and what was searched before. */
 @Composable
@@ -37,6 +43,8 @@ fun MokaSearchScreen(
     onRecentClick: (String) -> Unit,
     onSearchClick: () -> Unit,
     modifier: Modifier = Modifier,
+    voiceSearchEnabled: Boolean = false,
+    onVoiceSearchClick: () -> Unit = {},
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         Box(
@@ -54,7 +62,26 @@ fun MokaSearchScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 MokaMagnifier()
                 Spacer(Modifier.width(12.dp))
-                Text(text = "Artists, Songs, Albums", color = MokaMuted, fontSize = 17.sp)
+                Text(
+                    text = "Artists, Songs, Albums",
+                    color = MokaMuted,
+                    fontSize = 17.sp,
+                    modifier = Modifier.weight(1f),
+                )
+                // Voice search sits in the field itself, where the reference puts it, and only when
+                // the setting is on.
+                if (voiceSearchEnabled) {
+                    Icon(
+                        imageVector = MetrolistIcons.Rounded.Mic,
+                        contentDescription = stringResource(Res.string.voice_search),
+                        tint = MokaMuted,
+                        modifier =
+                            Modifier
+                                .size(22.dp)
+                                .clip(CircleShape)
+                                .clickable { onVoiceSearchClick() },
+                    )
+                }
             }
         }
 
@@ -158,3 +185,4 @@ private fun MokaClockGlyph() {
         )
     }
 }
+
