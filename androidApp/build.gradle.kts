@@ -327,6 +327,18 @@ android {
             isProfileable = true
             matchingFallbacks += "release"
         }
+        // MOKA: the build we ship. Release-quality (R8 and resource shrinking) but signed with the
+        // debug key and carrying the .debug application id, because that is what is installed on his
+        // phone. A different key would force an uninstall, and an uninstall takes the library and
+        // the downloads with it.
+        create("moka") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            applicationIdSuffix = ".debug"
+            manifestPlaceholders["appLabel"] = "MOKA"
+            buildConfigField("Boolean", "UPDATER_ENABLED", "true")
+            matchingFallbacks += "release"
+        }
         // IzzyOnDroid ships updates itself and must not carry Sentry or Lyprio credentials.
         create("izzy") {
             initWith(getByName("release"))
