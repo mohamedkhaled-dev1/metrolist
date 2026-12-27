@@ -565,6 +565,11 @@ fun LibraryScreen(
                             .padding(top = mokaTopPadding, bottom = miniPlayerInset + 75.dp),
                 ) {
                     MokaLibraryScreen(
+                        autoPlaylists = autoPlaylists,
+                        onAutoPlaylistClick = { type ->
+                            if (type == "uploaded") UploadNotificationState.markSeen()
+                            onNavigateToAutoPlaylist?.invoke(type)
+                        },
                         counts =
                             MokaLibraryCounts(
                                 playlists = uiState.items.count { it is PlaylistItem },
@@ -1300,6 +1305,7 @@ private fun MokaLibraryHeader(
         }
     }
 }
+
 
 
 
