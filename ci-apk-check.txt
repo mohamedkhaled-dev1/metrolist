@@ -1,5 +1,5 @@
 == badging ==
-package: name='com.moka.music.debug' versionCode='244' versionName='14.1.0-restyle.88' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+package: name='com.moka.music.debug' versionCode='245' versionName='14.1.0-restyle.89' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
 application-label:'MOKA'
 application-label-af:'MOKA'
 application-label-am:'MOKA'
@@ -19,8 +19,8 @@ application-label-be:'MOKA'
 == strings in the shipped dex ==
 MokaHomeTitle: 0
 moka_title: 0
-MOKA: 1
-Onda: 455
+MOKA: 2
+Onda: 636
 == launcher icon entries ==
      1072  1981-01-01 01:01   res/drawable/ic_launcher_foreground.xml
      1072  1981-01-01 01:01   res/drawable/ic_launcher_monochrome.xml
