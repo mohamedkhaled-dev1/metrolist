@@ -704,6 +704,8 @@ class Settings(
     var lastRunAppVersion by preference("")
     var cachedAvailableUpdateJson by preference("")
     var cachedUpdateReleasesJson by preference("")
+    /** Installed versionCode the cached release list was fetched for; a different install forces a check. */
+    var cachedUpdateForVersionCode by preference(-1)
     var updateCacheSource by preference("")
     var updatePromptVersion by preference("")
     var launchesSinceUpdatePrompt by preference(0)
@@ -1635,3 +1637,4 @@ private fun legacyValue(
     }
 
 private fun legacyBoolean(value: Any): Boolean? = value as? Boolean ?: (value as? String)?.toBooleanStrictOrNull()
+
