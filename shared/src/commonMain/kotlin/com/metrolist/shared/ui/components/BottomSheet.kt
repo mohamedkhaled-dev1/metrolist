@@ -312,12 +312,15 @@ fun BottomSheet(
             modifier
                 .graphicsLayer {
                     compositingStrategy = fadeStrategy
-                    alpha =
+                    val baseAlpha =
                         if (morphCollapsedContainer) {
                             state.progress.coerceIn(0f, 1f)
                         } else {
                             (1.4f * (state.progress.coerceAtLeast(0.1f) - 0.1f).pow(0.5f)).coerceIn(0f, 1f)
                         }
+                    // Collapsed, this layer is transparent by design, which is why the fade band never
+                    // drew. It is forced opaque only when a band was asked for and the sheet is down.
+                    alpha = if (collapsedBottomFade > 0.dp && state.isCollapsed) 1f else baseAlpha
                 }.fillMaxSize()
                 .onGloballyPositioned { backgroundTopInRoot = it.boundsInRoot().top }
                 .drawWithContent {
@@ -846,4 +849,5 @@ fun rememberBottomSheetState(
     }
     return state
 }
+
 
