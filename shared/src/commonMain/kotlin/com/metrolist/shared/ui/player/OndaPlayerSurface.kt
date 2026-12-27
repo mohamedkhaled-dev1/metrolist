@@ -62,6 +62,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.input.pointer.pointerInput
@@ -137,6 +138,7 @@ fun OndaPlayerSurface(
     onSeekHaptic: () -> Unit = {},
     volume: Float = 1f,
     onVolumeChange: (Float) -> Unit = {},
+    expandProgress: () -> Float = { 1f },
 ) {
     val wash = rememberArtworkSeedColor(state.artworkUrl)
     val pageTint = mokaPageTint(wash)
@@ -164,7 +166,19 @@ fun OndaPlayerSurface(
                 url = state.artworkUrl,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        // The cover grows out of the mini player instead of arriving with the sheet.
+                        // The drag value is read inside graphicsLayer, so the finger moves the draw
+                        // and nothing recomposes per frame.
+                        .graphicsLayer {
+                            val p = expandProgress().coerceIn(0f, 1f)
+                            val grow = 0.62f + 0.38f * p
+                            scaleX = grow
+                            scaleY = grow
+                            alpha = 0.18f + 0.82f * p
+                        },
             )
         }
 
@@ -665,6 +679,7 @@ private fun PlayerFooterLabel(
         )
     }
 }
+
 
 
 
