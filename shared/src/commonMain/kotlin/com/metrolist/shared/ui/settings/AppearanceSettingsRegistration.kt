@@ -326,61 +326,25 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 ) { settings.swipeSensitivity = it }
             }
             group("tabs", stringResource(Res.string.appearance_navigation_tabs)) {
-                switch(
-                    id = "showHomeTab",
-                    title = stringResource(Res.string.appearance_show_home_tab),
-                    checked = settings.showBottomNavHome,
-                ) {
-                    settings.showBottomNavHome = it
-                    settings.defaultOpenTab =
-                        normalizeDefaultOpenTab(settings.defaultOpenTab, it, settings.showBottomNavSearch, settings.showBottomNavLibrary)
-                }
-                switch(
-                    id = "showSearchTab",
-                    title = stringResource(Res.string.appearance_show_search_tab),
-                    checked = settings.showBottomNavSearch,
-                ) {
-                    settings.showBottomNavSearch = it
-                    settings.defaultOpenTab =
-                        normalizeDefaultOpenTab(settings.defaultOpenTab, settings.showBottomNavHome, it, settings.showBottomNavLibrary)
-                }
-                switch(
-                    id = "showLibraryTab",
-                    title = stringResource(Res.string.appearance_show_library_tab),
-                    checked = settings.showBottomNavLibrary,
-                ) {
-                    settings.showBottomNavLibrary = it
-                    settings.defaultOpenTab =
-                        normalizeDefaultOpenTab(settings.defaultOpenTab, settings.showBottomNavHome, settings.showBottomNavSearch, it)
-                }
+                // MOKA: the bar is four fixed tabs and always the floating capsule, so the show/hide
+                // tab switches and the bar geometry switches are gone. Default open tab still picks
+                // the tab the app starts on.
                 val tabChoices =
                     buildList {
-                        if (settings.showBottomNavHome) add(SettingsChoice("HOME", stringResource(Res.string.home)))
-                        if (settings.showBottomNavSearch) add(SettingsChoice("SEARCH", stringResource(Res.string.search)))
-                        if (settings.showBottomNavLibrary) {
-                            add(SettingsChoice("LIBRARY", stringResource(Res.string.library)))
-                            if (host.platform == SettingsPlatform.ANDROID) {
-                                add(SettingsChoice("TRACKS", stringResource(Res.string.tracks)))
-                                add(SettingsChoice("FAVORITES", stringResource(Res.string.favorites)))
-                            }
-                            add(SettingsChoice("DOWNLOADS", stringResource(Res.string.downloads)))
-                            add(SettingsChoice("ARTISTS", stringResource(Res.string.artists)))
-                            add(SettingsChoice("ALBUMS", stringResource(Res.string.albums)))
-                            add(SettingsChoice("PLAYLISTS", stringResource(Res.string.playlists)))
-                            if (!settings.hidePodcasts) {
-                                add(SettingsChoice("PODCASTS", stringResource(Res.string.podcasts)))
-                            }
+                        add(SettingsChoice("HOME", stringResource(Res.string.home)))
+                        add(SettingsChoice("SEARCH", stringResource(Res.string.search)))
+                        add(SettingsChoice("LIBRARY", stringResource(Res.string.library)))
+                        if (host.platform == SettingsPlatform.ANDROID) {
+                            add(SettingsChoice("TRACKS", stringResource(Res.string.tracks)))
+                            add(SettingsChoice("FAVORITES", stringResource(Res.string.favorites)))
                         }
-                        if (isEmpty()) add(SettingsChoice("MYSTERIOUS", stringResource(Res.string.mysterious_fourth_tab)))
+                        add(SettingsChoice("DOWNLOADS", stringResource(Res.string.downloads)))
+                        add(SettingsChoice("ARTISTS", stringResource(Res.string.artists)))
+                        add(SettingsChoice("ALBUMS", stringResource(Res.string.albums)))
+                        add(SettingsChoice("PLAYLISTS", stringResource(Res.string.playlists)))
+                        if (!settings.hidePodcasts) add(SettingsChoice("PODCASTS", stringResource(Res.string.podcasts)))
                     }
-                val normalized =
-                    normalizeDefaultOpenTab(
-                        settings.defaultOpenTab,
-                        settings.showBottomNavHome,
-                        settings.showBottomNavSearch,
-                        settings.showBottomNavLibrary,
-                        settings.hidePodcasts,
-                    )
+                val normalized = settings.defaultOpenTab.takeIf { id -> tabChoices.any { it.id == id } } ?: "HOME"
                 choice(
                     id = "defaultOpenTab",
                     title = stringResource(Res.string.appearance_default_open_tab),
@@ -389,34 +353,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     selectedChoiceId = normalized,
                     description = stringResource(Res.string.settings_initial_tab_summary),
                 ) { settings.updateDefaultOpenTab(it) }
-                switch(
-                    id = "slimNavigation",
-                    title = stringResource(Res.string.appearance_slim_bottom_nav),
-                    description = stringResource(Res.string.appearance_slim_bottom_nav_description),
-                    checked = settings.slimNavBar,
-                    enabled = !settings.floatingNavBar,
-                ) { settings.slimNavBar = it }
-                switch(
-                    id = "floatingNavigation",
-                    title = stringResource(Res.string.appearance_floating_bottom_nav),
-                    description = stringResource(Res.string.appearance_floating_bottom_nav_description),
-                    checked = settings.floatingNavBar,
-                ) { settings.floatingNavBar = it }
                 if (host.platform == SettingsPlatform.ANDROID) {
-                    switch(
-                        id = "floatingTopBar",
-                        title = stringResource(Res.string.appearance_floating_top_bar),
-                        description = stringResource(Res.string.appearance_floating_top_bar_description),
-                        checked = settings.floatingTopBar,
-                    ) { settings.floatingTopBar = it }
-                }
-                if (host.platform == SettingsPlatform.ANDROID) {
-                    switch(
-                        id = "forceBottomNavBar",
-                        title = stringResource(Res.string.force_bottom_navbar),
-                        checked = settings.forceBottomNavBar,
-                        description = stringResource(Res.string.settings_bottom_navigation_summary),
-                    ) { settings.forceBottomNavBar = it }
                     switch(
                         id = "voiceSearch",
                         title = stringResource(Res.string.voice_search),
@@ -974,6 +911,7 @@ private fun SettingsGroupRegistryBuilder.videoPlaybackSettings(host: SharedSetti
         }
     }
 }
+
 
 
 
