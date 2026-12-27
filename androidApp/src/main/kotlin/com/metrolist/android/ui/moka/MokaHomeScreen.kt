@@ -555,7 +555,7 @@ val MokaHairline = Color(0xFF232325)
 private fun titleWithoutArtist(title: String, artist: String): String {
     if (artist.isBlank()) return title
     val artists = artist.split(',').map { it.trim().lowercase() }.filter { it.isNotEmpty() }
-    for (separator in listOf(" - ", " â ", " â ", " | ")) {
+    for (separator in listOf(" - ", " – ", " — ", " | ")) {
         val index = title.lastIndexOf(separator)
         if (index <= 0) continue
         val head = title.substring(0, index).trim()
