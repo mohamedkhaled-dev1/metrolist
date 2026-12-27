@@ -153,6 +153,10 @@ fun HomeScreen(
     onNavigateToVideoBrowse: (String, String?, String) -> Unit = onNavigateToBrowse,
     onNavigateToHomeSection: (HomeShelf) -> Unit = {},
     onNavigateToLibrary: (LibraryFilterType?) -> Unit = {},
+    onNavigateToHistory: () -> Unit = {},
+    onNavigateToSearch: () -> Unit = {},
+    onListenTogether: () -> Unit = {},
+    onAccountClick: () -> Unit = {},
     floatingActionsBottomInset: State<Dp>,
     scrollToTopEvents: Flow<Long> = emptyFlow(),
     viewModel: HomeViewModel = koinViewModel<HomeViewModel>(),
@@ -415,6 +419,10 @@ fun HomeScreen(
                     }
                     MokaHomeScreen(
                         shelves = mokaShelfItems,
+                        onHistoryClick = onNavigateToHistory,
+                        onSearchClick = onNavigateToSearch,
+                        onListenTogetherClick = onListenTogether,
+                        onAccountClick = onAccountClick,
                         onItemClick = { id ->
                             itemsById[id]?.let { item ->
                                 if (isHomeItemEnabled(item)) onHomeItemClick(item)
@@ -568,3 +576,4 @@ private fun HomeShelf.toMokaShelf(
             },
     )
 }
+
