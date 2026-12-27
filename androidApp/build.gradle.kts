@@ -355,6 +355,14 @@ android {
         }
     }
 
+    // SentryManager lives in per-build-type source sets. initWith copies properties, not source
+    // sets, so the moka variant has to be pointed at the release sources explicitly.
+    sourceSets {
+        getByName("moka") {
+            kotlin.srcDir("src/release/kotlin")
+        }
+    }
+
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_21
@@ -566,4 +574,5 @@ tasks.withType<Test>().configureEach {
 tasks.withType<Test>().configureEach {
     systemProperty("roborazzi.test.record", "true")
 }
+
 
