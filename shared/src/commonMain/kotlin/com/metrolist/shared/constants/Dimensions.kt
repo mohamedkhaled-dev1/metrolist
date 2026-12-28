@@ -24,7 +24,8 @@ fun modernMiniPlayerHeight(density: Density): Dp =
         maxOf(ModernMiniPlayerHeight, 16.sp.toDp() + 14.sp.toDp() + 2.dp + 16.dp)
     }
 
-val ModernMiniPlayerHorizontalPadding = 12.dp
+// Matched to the floating tab capsule's side air so the pill and the bar read as one stack.
+val ModernMiniPlayerHorizontalPadding = 16.dp
 /** The pill floats clear of the bar rather than sitting on it: two objects, not one stack. */
 val ModernMiniPlayerBottomSpacing = 12.dp
 val QueuePeekHeight = 64.dp
@@ -144,4 +145,5 @@ fun speedDialLayout(
         }
     return SpeedDialLayout(columns, rows)
 }
+
 
