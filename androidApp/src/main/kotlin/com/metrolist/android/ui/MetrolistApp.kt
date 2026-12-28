@@ -493,7 +493,7 @@ fun MetrolistApp(
             onRejectPairing = AndroidDeviceConnect.manager::rejectPairing,
         )
         val initialStartRoute = remember { resolveAndPersistStartupScreen() }
-        val topLevelRoutes = remember { setOf(Screen.Home, Screen.Search, Screen.Library, Screen.EasterEgg) }
+        val topLevelRoutes = remember { setOf(Screen.Home, Screen.Search, Screen.Library, Screen.Explore, Screen.EasterEgg) }
         val navigationState =
             key(navigationSaveKey) {
                 rememberNavigationState(
@@ -2691,6 +2691,23 @@ fun getEntryProvider(
                 section = section.section,
                 title = section.title,
                 onBackClick = { navigator.goBack() },
+                onNavigateToAlbum = { albumId -> navigator.navigate(Screen.Album(albumId)) },
+                onNavigateToArtist = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
+                onNavigateToPlaylist = { id, thumbnail -> navigator.navigate(Screen.Playlist(id, thumbnailHint = thumbnail)) },
+                onNavigateToPodcast = { podcastId -> navigator.navigate(Screen.Podcast(podcastId)) },
+                onNavigateToBrowse = { browseId, params, title ->
+                    navigator.navigate(Screen.Browse(browseId, params, title))
+                },
+            )
+        }
+
+        // Explore is its own top-level destination: same browse content, its own back stack, no back
+        // arrow at the root and no shell teardown when it opens.
+        entry<Screen.Explore>(metadata = navTabMetadata) {
+            BrowseScreen(
+                browseId = "FEmusic_explore",
+                title = "Discover",
+                onBackClick = null,
                 onNavigateToAlbum = { albumId -> navigator.navigate(Screen.Album(albumId)) },
                 onNavigateToArtist = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
                 onNavigateToPlaylist = { id, thumbnail -> navigator.navigate(Screen.Playlist(id, thumbnailHint = thumbnail)) },
