@@ -1,46 +1,46 @@
 == matches ==
-77:    Unresolved reference 'clickable' on receiver of type 'Modifier'.
-84:FAILURE: Build failed with an exception.
-86:* What went wrong:
-91:         Unresolved reference 'clickable' on receiver of type 'Modifier'.
+101:    Unresolved reference 'calculateBottomPadding'.
+106:FAILURE: Build failed with an exception.
+108:* What went wrong:
+113:         Unresolved reference 'calculateBottomPadding'.
 == last 40 lines ==
-> Task :opusDecoder:generateDebugRFile FROM-CACHE
-> Task :androidApp:processDebugNavigationResources FROM-CACHE
-> Task :opusDecoder:compileDebugKotlin NO-SOURCE
-> Task :androidApp:parseDebugLocalResources FROM-CACHE
-> Task :androidApp:generateDebugRFile FROM-CACHE
-> Task :opusDecoder:compileDebugJavaWithJavac FROM-CACHE
-> Task :opusDecoder:bundleLibCompileToJarDebug
-> Task :shared:kspAndroidMain
-> Task :shared:compileAndroidMain
-Problem found: Kotlin compiler: UNRESOLVED_REFERENCE (id: UNRESOLVED_REFERENCE, in kotlin > compiler:error)
-  Kotlin compiler error
-    Unresolved reference 'clickable' on receiver of type 'Modifier'.
-    Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/player/QueueScreen.kt:587
+  Kotlin compiler warning
+    Java type mismatch: inferred type is 'String?', but 'String' was expected.
+    Location: /home/runner/work/metrolist/metrolist/shared/src/jvmSharedMain/kotlin/com/metrolist/shared/cast/JvmFcastSession.kt:11
+Problem found: Kotlin compiler: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS (id: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS, in kotlin > compiler:warning)
+  Kotlin compiler warning
+    Java type mismatch: inferred type is 'String?', but 'String' was expected.
+    Location: /home/runner/work/metrolist/metrolist/shared/src/jvmSharedMain/kotlin/com/metrolist/shared/cast/JvmGoogleCastSession.kt:10
 
-> Task :shared:compileAndroidMain FAILED
+> Task :shared:bundleAndroidMainClassesToCompileJar
+
+> Task :androidApp:compileDebugKotlin FAILED
+Problem found: Kotlin compiler: UNRESOLVED_IMPORT (id: UNRESOLVED_IMPORT, in kotlin > compiler:error)
+  Kotlin compiler error
+    Unresolved reference 'calculateBottomPadding'.
+    Location: /home/runner/work/metrolist/metrolist/androidApp/src/main/kotlin/com/metrolist/android/ui/Navigation.kt:12
 
 [Incubating] Problems report is available at: file:///home/runner/work/metrolist/metrolist/build/reports/problems/problems-report.html
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':shared:compileAndroidMain' (registered by plugin 'com.android.internal.kotlin.multiplatform.library').
+Execution failed for task ':androidApp:compileDebugKotlin' (registered by plugin 'com.android.internal.application').
 > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-   > Kotlin compiler: UNRESOLVED_REFERENCE
+   > Kotlin compiler: UNRESOLVED_IMPORT
        Kotlin compiler error
-         Unresolved reference 'clickable' on receiver of type 'Modifier'.
-         Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/player/QueueScreen.kt:587
+         Unresolved reference 'calculateBottomPadding'.
+         Location: /home/runner/work/metrolist/metrolist/androidApp/src/main/kotlin/com/metrolist/android/ui/Navigation.kt:12
 
 * Try:
 > Run with --stacktrace option to get the stack trace.
 > Run with --info or --debug option to get more log output.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 1m 53s
-39 actionable tasks: 20 executed, 19 from cache
+BUILD FAILED in 5m 7s
+41 actionable tasks: 22 executed, 19 from cache
 
 Publishing Build Scan to Develocity...
-https://gradle.com/s/bpomcno4jwgfg
+https://gradle.com/s/yhndhfnazbkpy
 
 Configuration cache entry stored.
