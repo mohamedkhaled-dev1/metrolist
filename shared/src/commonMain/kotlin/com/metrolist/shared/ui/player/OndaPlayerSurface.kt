@@ -141,6 +141,7 @@ fun OndaPlayerSurface(
     modifier: Modifier = Modifier,
     onShowQueue: () -> Unit = {},
     onShowLyrics: () -> Unit = {},
+    onHideLyrics: () -> Unit = {},
     onShowSleepTimer: () -> Unit = {},
     onSeekHaptic: () -> Unit = {},
     volume: Float = 1f,
@@ -619,11 +620,13 @@ fun OndaPlayerSurface(
                     )
                 }
                 Spacer(Modifier.width(44.dp))
-                MokaPressTarget(onClick = onShowLyrics, modifier = Modifier.size(44.dp)) {
+                // A toggle, not a one-way door: the same button closes the lyrics it opened, and
+                // the tint says which state it is in.
+                MokaPressTarget(onClick = { if (lyricsVisible) onHideLyrics() else onShowLyrics() }, modifier = Modifier.size(44.dp)) {
                     Icon(
                         imageVector = MetrolistIcons.Outlined.Lyrics,
-                        contentDescription = "Lyrics",
-                        tint = MokaMuted,
+                        contentDescription = if (lyricsVisible) "Hide lyrics" else "Lyrics",
+                        tint = if (lyricsVisible) MokaInk else MokaMuted,
                         modifier = Modifier.size(24.dp),
                     )
                 }
@@ -794,6 +797,7 @@ private fun PlayerFooterLabel(
         )
     }
 }
+
 
 
 
