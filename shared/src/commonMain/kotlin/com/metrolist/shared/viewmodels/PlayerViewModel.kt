@@ -1327,6 +1327,21 @@ class PlayerViewModel(
 
     fun removeQueueEntries(entryKeys: Set<Long>) = playerConnection.removeQueueEntries(entryKeys)
 
+    /**
+     * Empty the queue after the current track. The entries go in one batch call, so the list never
+     * flickers through intermediate states, and the song that is playing keeps playing.
+     */
+    fun clearQueueAfterCurrent(): QueueRemoval? {
+        val state = _uiState.value
+        val keys =
+            state.queueEntryKeys
+                .drop(state.currentQueueIndex + 1)
+                .filter { it >= 0 }
+                .toSet()
+        if (keys.isEmpty()) return null
+        return playerConnection.removeQueueEntries(keys)
+    }
+
     fun pendingQueueRemovals(): List<QueueRemoval> = playerConnection.pendingQueueRemovals()
 
     fun discardQueueUndo(removals: List<QueueRemoval>) {
@@ -2258,3 +2273,4 @@ internal fun updateQueueFlags(
     }
     return updated ?: items
 }
+
