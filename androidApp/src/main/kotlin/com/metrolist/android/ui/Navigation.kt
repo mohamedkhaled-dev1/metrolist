@@ -8,6 +8,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateBottomPadding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,6 +31,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -159,25 +162,39 @@ fun MetrolistNavigationScaffold(
         ondaTabFor(navigationState.currentRoute)
             ?: ondaTabFor(navigationState.topLevelRoute)
 
-    Column(modifier = modifier.fillMaxSize().background(Onda.Background)) {
-        Box(Modifier.weight(1f).fillMaxWidth()) {
-            content()
-        }
-        if (!useDesktopUi && !isTv) {
-            if (navigationVisible) {
-                OndaBottomBar(
-                    selected = selected,
-                    onSelect = { tab ->
-                        when (tab) {
-                            OndaTab.Home -> navigator.navigate(Screen.Home)
-                            OndaTab.Explore -> navigator.navigate(exploreScreen)
-                            OndaTab.Library -> navigator.navigate(Screen.Library)
-                            OndaTab.Search -> navigator.navigate(Screen.Search)
-                        }
-                    },
-                    onLongPressLibrary = { showMenu = true },
-                )
+    val bar: @Composable (Modifier) -> Unit = { barModifier ->
+        OndaBottomBar(
+            selected = selected,
+            onSelect = { tab ->
+                when (tab) {
+                    OndaTab.Home -> navigator.navigate(Screen.Home)
+                    OndaTab.Explore -> navigator.navigate(exploreScreen)
+                    OndaTab.Library -> navigator.navigate(Screen.Library)
+                    OndaTab.Search -> navigator.navigate(Screen.Search)
+                }
+            },
+            onLongPressLibrary = { showMenu = true },
+            modifier = barModifier,
+            floating = floatingNavigation,
+            onOccupiedHeightChanged = onFloatingNavigationOccupiedHeightChanged,
+        )
+    }
+    val showBar = !useDesktopUi && !isTv && navigationVisible
+    if (floatingNavigation) {
+        // Floating: the page runs to the bottom edge and scrolls under the capsule, so the bar is
+        // drawn over the content rather than taking a slot beneath it.
+        Box(modifier.fillMaxSize().background(Onda.Background)) {
+            Box(Modifier.fillMaxSize()) {
+                content()
             }
+            if (showBar) bar(Modifier.align(Alignment.BottomCenter))
+        }
+    } else {
+        Column(modifier.fillMaxSize().background(Onda.Background)) {
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                content()
+            }
+            if (showBar) bar(Modifier)
         }
     }
 
@@ -210,15 +227,30 @@ internal fun OndaBottomBar(
     selected: OndaTab?,
     onSelect: (OndaTab) -> Unit,
     onLongPressLibrary: () -> Unit = {},
+    modifier: Modifier = Modifier,
+    floating: Boolean = false,
+    onOccupiedHeightChanged: (Dp) -> Unit = {},
 ) {
+    // Floating: 16dp of air at each side so the page shows beside the capsule, 10dp under it, and
+    // the strip itself paints nothing, so the page also shows under it.
+    val horizontalAir = if (floating) 16.dp else 12.dp
+    val bottomAir = if (floating) 10.dp else OndaBottomBarBottomPadding
+    val systemBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    LaunchedEffect(floating, systemBottom) {
+        if (floating) {
+            onOccupiedHeightChanged(
+                OndaBottomBarTopPadding + OndaBottomBarCapsuleHeight + OndaBottomBarInnerPadding * 2 + bottomAir + systemBottom,
+            )
+        }
+    }
     Column(
         modifier =
-            Modifier
+            modifier
                 .fillMaxWidth()
-                .background(Onda.Background)
+                .then(if (floating) Modifier else Modifier.background(Onda.Background))
                 .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
-                .padding(horizontal = 12.dp)
-                .padding(top = OndaBottomBarTopPadding, bottom = OndaBottomBarBottomPadding),
+                .padding(horizontal = horizontalAir)
+                .padding(top = OndaBottomBarTopPadding, bottom = bottomAir),
     ) {
         // Dark glass capsule: the mini player's own treatment, one hairline, no bar line.
         Row(
@@ -230,10 +262,19 @@ internal fun OndaBottomBar(
                     .clip(RoundedCornerShape(22.5.dp))
                     .background(
                         Brush.verticalGradient(
-                            listOf(Color(0x992E2E34), Color(0xA81A1A1E)),
+                            if (floating) {
+                                // Thinner glass: the page has to read through the capsule.
+                                listOf(Color(0x732E2E34), Color(0x991A1A1E))
+                            } else {
+                                listOf(Color(0x992E2E34), Color(0xA81A1A1E))
+                            },
                         ),
                     )
-                    .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(22.5.dp))
+                    .border(
+                        1.dp,
+                        Color.White.copy(alpha = if (floating) 0.14f else 0.10f),
+                        RoundedCornerShape(22.5.dp),
+                    )
                     .padding(vertical = OndaBottomBarInnerPadding),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -347,6 +388,7 @@ private fun OndaMenuSheet(
         }
     }
 }
+
 
 
 
