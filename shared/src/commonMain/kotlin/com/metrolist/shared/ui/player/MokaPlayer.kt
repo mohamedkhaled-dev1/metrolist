@@ -22,6 +22,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
@@ -30,6 +31,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
@@ -56,6 +58,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -389,6 +392,9 @@ private fun MokaQueueSheet(
     onNavigateToArtist: (String) -> Unit,
     onClose: () -> Unit,
 ) {
+    // How far the sheet has been dragged down from its resting place. The grabber owns this, the
+    // sheet only reads it, so the drag moves the draw and not a recomposition of the list.
+    var sheetDrag by remember { mutableStateOf(0f) }
     AnimatedVisibility(
         visible = visible || pull > 0f,
         enter =
@@ -418,27 +424,85 @@ private fun MokaQueueSheet(
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
                         .fillMaxHeight(0.86f)
-                        // While the finger is still pulling, the sheet rides with it.
-                        .graphicsLayer { if (!visible) translationY = size.height * (1f - pull) }
+                        // While the finger is still pulling, the sheet rides with it; once it is
+                        // open, the grabber's drag takes over.
+                        .graphicsLayer {
+                            if (!visible) translationY = size.height * (1f - pull) else translationY = sheetDrag
+                        }
                         .blockInput(!visible),
                 shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                 contentColor = MaterialTheme.colorScheme.onSurface,
             ) {
-                QueueScreen(
-                    onClose = onClose,
-                    onShowSleepTimer = onShowSleepTimer,
-                    onNavigateToArtist = onNavigateToArtist,
-                    modifier = Modifier.fillMaxSize(),
-                    viewModel = viewModel,
-                    backHandlerEnabled = visible,
-                    handleDismissalBack = false,
-                )
+                Column(Modifier.fillMaxSize()) {
+                    // The queue is a sheet, so it has to be dismissible the way a sheet is: a handle
+                    // that drags it down, and a back gesture that closes it before the player.
+                    MokaQueueGrabber(
+                        visible = visible,
+                        onDrag = { sheetDrag = it },
+                        onDismiss = onClose,
+                    )
+                    QueueScreen(
+                        onClose = onClose,
+                        onShowSleepTimer = onShowSleepTimer,
+                        onNavigateToArtist = onNavigateToArtist,
+                        modifier = Modifier.fillMaxSize(),
+                        viewModel = viewModel,
+                        backHandlerEnabled = visible,
+                        // The queue is the innermost surface, so it consumes back first: queue, then
+                        // lyrics, then the player, which is the order the reference has.
+                        handleDismissalBack = true,
+                    )
+                }
             }
         }
     }
 }
 
-
-
-
+/**
+ * The queue's handle. It is the only place the sheet listens for a vertical drag, so dragging the
+ * list still scrolls it and dragging the handle moves the sheet: one gesture, one owner.
+ */
+@Composable
+private fun MokaQueueGrabber(
+    visible: Boolean,
+    onDrag: (Float) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var total by remember { mutableStateOf(0f) }
+    Box(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(28.dp)
+                .pointerInput(visible) {
+                    if (!visible) return@pointerInput
+                    val dismissAt = 96.dp.toPx()
+                    detectVerticalDragGestures(
+                        onDragStart = { total = 0f },
+                        onDragEnd = {
+                            val shouldClose = total > dismissAt
+                            total = 0f
+                            onDrag(0f)
+                            if (shouldClose) onDismiss()
+                        },
+                        onDragCancel = {
+                            total = 0f
+                            onDrag(0f)
+                        },
+                    ) { change, dragAmount ->
+                        total = (total + dragAmount).coerceAtLeast(0f)
+                        onDrag(total)
+                        change.consume()
+                    }
+                },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            Modifier
+                .size(width = 36.dp, height = 4.dp)
+                .clip(RoundedCornerShape(2.dp))
+                .background(Color.White.copy(alpha = 0.30f)),
+        )
+    }
+}
