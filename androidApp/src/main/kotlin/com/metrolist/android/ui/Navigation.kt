@@ -123,14 +123,14 @@ internal enum class OndaTab(
     Search("Search", MetrolistIcons.Outlined.Search, MetrolistIcons.Filled.Search),
 }
 
-private val exploreScreen = Screen.Browse(browseId = "FEmusic_explore", title = "Discover")
-
 private fun ondaTabFor(route: Screen?): OndaTab? =
     when (route) {
         Screen.Home -> OndaTab.Home
         Screen.Search -> OndaTab.Search
         Screen.Library -> OndaTab.Library
-        is Screen.Browse -> OndaTab.Explore
+        // Only the Explore tab highlights Explore; a browse page opened from anywhere else is a
+        // detail screen and must not claim the tab.
+        Screen.Explore -> OndaTab.Explore
         else -> null
     }
 
@@ -167,7 +167,7 @@ fun MetrolistNavigationScaffold(
             onSelect = { tab ->
                 when (tab) {
                     OndaTab.Home -> navigator.navigate(Screen.Home)
-                    OndaTab.Explore -> navigator.navigate(exploreScreen)
+                    OndaTab.Explore -> navigator.navigate(Screen.Explore)
                     OndaTab.Library -> navigator.navigate(Screen.Library)
                     OndaTab.Search -> navigator.navigate(Screen.Search)
                 }
@@ -346,7 +346,7 @@ private fun OndaMenuSheet(
                 OndaMenuTile(
                     icon = MetrolistIcons.Outlined.GridView,
                     label = "Browse",
-                    onClick = { onNavigate(exploreScreen) },
+                    onClick = { onNavigate(Screen.Explore) },
                     modifier = Modifier.weight(1f),
                 )
                 OndaMenuTile(
