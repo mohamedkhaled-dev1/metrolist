@@ -49,6 +49,8 @@ fun BrowseScreen(
     startVideo: Boolean = false,
     artistId: String? = null,
     onBackClick: (() -> Unit)? = {},
+    showTopBar: Boolean = true,
+    headerContent: (@Composable () -> Unit)? = null,
     onNavigateToAlbum: (String) -> Unit = {},
     onNavigateToArtist: (String) -> Unit = {},
     onNavigateToPlaylist: (String, String?) -> Unit = { _, _ -> },
@@ -87,6 +89,8 @@ fun BrowseScreen(
         error = stringResource(Res.string.error).takeIf { viewModel.shared.loadFailed },
         onRetry = viewModel.shared::load,
         onBackClick = onBackClick,
+        showTopBar = showTopBar,
+        headerContent = headerContent,
         onItemClick = { item, songs ->
             handleItemClick(
                 item,
