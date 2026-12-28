@@ -1,5 +1,5 @@
 == badging ==
-package: name='com.moka.music.debug' versionCode='2003' versionName='14.2.3' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+package: name='com.moka.music.debug' versionCode='2004' versionName='14.2.4' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
 sdkVersion:'24'
 targetSdkVersion:'37'
 uses-permission: name='android.permission.INTERNET'
@@ -19,6 +19,10 @@ uses-permission: name='android.permission.POST_PROMOTED_NOTIFICATIONS'
 uses-permission: name='android.permission.WAKE_LOCK'
 uses-permission: name='android.permission.BLUETOOTH' maxSdkVersion='30'
 uses-permission: name='android.permission.BLUETOOTH_CONNECT'
+== sentry auto-init in the merged manifest ==
+        A: android:name(0x01010003)="io.sentry.auto-init" (Raw: "io.sentry.auto-init")
+        A: android:value(0x01010024)=(type 0x12)0x0
+      E: activity (line=156)
 == sizes ==
--rw-r--r-- 1 runner runner 16481938 Dec 27 21:29 androidApp/build/outputs/apk/moka/androidApp-moka.apk
-ed5e69a4186dfc7e18fa8bdb86581dcf24f9a0b76648f7173d7bfca76c9cec23  androidApp/build/outputs/apk/moka/androidApp-moka.apk
+-rw-r--r-- 1 runner runner 16481938 Dec 28 02:19 androidApp/build/outputs/apk/moka/androidApp-moka.apk
+46e295e3be834920eff572fdbcb474796b18753483be1a84a6fdc2ea417e57a7  androidApp/build/outputs/apk/moka/androidApp-moka.apk
