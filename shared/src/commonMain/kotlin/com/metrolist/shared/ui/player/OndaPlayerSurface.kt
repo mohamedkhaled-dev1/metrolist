@@ -243,17 +243,21 @@ fun OndaPlayerSurface(
             )
         }
 
-        // The dissolve: sharp cover at the top, then its own colour, then the page.
+        // The dissolve. The cover keeps its own colours: a thin scrim at the very top for the status
+        // bar, nothing at all through the middle, then one ramp into the page that is complete where
+        // the words begin. Before this, 60% black covered the top half and the tint started at 40%.
         Box(
             Modifier
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
-                        0.00f to Color.Black.copy(alpha = 0.55f),
-                        0.26f to Color.Black.copy(alpha = 0.60f),
-                        0.40f to Color.Black.copy(alpha = 0.34f),
-                        0.50f to pageTint.copy(alpha = 0.86f),
-                        0.60f to pageTint,
+                        0.00f to Color.Black.copy(alpha = 0.22f),
+                        0.10f to Color.Black.copy(alpha = 0.12f),
+                        0.26f to Color.Black.copy(alpha = 0.03f),
+                        0.40f to Color.Transparent,
+                        0.48f to pageTint.copy(alpha = 0.55f),
+                        0.56f to pageTint.copy(alpha = 0.95f),
+                        0.62f to pageTint,
                         1.00f to pageTint,
                     ),
                 ),
@@ -297,7 +301,7 @@ fun OndaPlayerSurface(
                 )
             }
 
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(if (lyricsVisible) 4.dp else 20.dp))
 
             // The cover's space. With the lyrics open this holds a thumbnail and the words; with
             // them closed it stays empty and the cover behind it does the work.
@@ -315,24 +319,9 @@ fun OndaPlayerSurface(
                         fadeOut(animationSpec = tween(180)) +
                             shrinkVertically(animationSpec = tween(240)),
                 ) {
+                    // The words get the whole area. The small cover used to sit above them and cost
+                    // 62dp of the top; it now sits with the song's name, where it belongs.
                     Column(Modifier.fillMaxSize()) {
-                        Box(
-                            modifier =
-                                Modifier
-                                    .size(52.dp)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(Color.White.copy(alpha = 0.08f)),
-                        ) {
-                            if (state.artworkUrl != null) {
-                                AsyncImage(
-                                    url = state.artworkUrl,
-                                    contentDescription = null,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.fillMaxSize(),
-                                )
-                            }
-                        }
-                        Spacer(Modifier.height(10.dp))
                         // Clipped to its own area: no lyric line can ever paint outside it.
                         Box(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
                             lyrics(Modifier.fillMaxSize())
@@ -342,12 +331,16 @@ fun OndaPlayerSurface(
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
+                // The title gets the width, the two actions get the corners: 10dp of air before the
+                // star and a 40dp hit target instead of 44dp, and a long name drops a size so it
+                // shows more of itself in the same two lines.
+                val isLongTitle = state.title.length > 24
+                Column(Modifier.weight(1f).padding(end = 10.dp)) {
                     Text(
                         text = state.title,
                         color = MokaInk,
-                        fontSize = 31.sp,
-                        lineHeight = 36.sp,
+                        fontSize = if (isLongTitle) 26.sp else 31.sp,
+                        lineHeight = if (isLongTitle) 31.sp else 36.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = (-1).sp,
                         maxLines = 2,
@@ -357,25 +350,43 @@ fun OndaPlayerSurface(
                     // The artist line opens the artist page, but only when the track actually names
                     // one: a dead tap that lands on an empty page is worse than no tap at all.
                     val artistId = state.artistId
-                    Text(
-                        text = state.artist,
-                        color = MokaMuted,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Medium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier =
-                            if (artistId.isNullOrBlank()) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (state.artworkUrl != null) {
+                            Box(
                                 Modifier
-                            } else {
-                                Modifier
+                                    .size(30.dp)
                                     .clip(RoundedCornerShape(6.dp))
-                                    .clickable { onArtistClick(artistId) }
-                                    .padding(vertical = 2.dp, horizontal = 2.dp)
-                            },
-                    )
+                                    .background(Color.White.copy(alpha = 0.08f)),
+                            ) {
+                                AsyncImage(
+                                    url = state.artworkUrl,
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            }
+                            Spacer(Modifier.width(8.dp))
+                        }
+                        Text(
+                            text = state.artist,
+                            color = MokaMuted,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier =
+                                if (artistId.isNullOrBlank()) {
+                                    Modifier
+                                } else {
+                                    Modifier
+                                        .clip(RoundedCornerShape(6.dp))
+                                        .clickable { onArtistClick(artistId) }
+                                        .padding(vertical = 2.dp, horizontal = 2.dp)
+                                },
+                        )
+                    }
                 }
-                MokaPressTarget(onClick = onFavorite, modifier = Modifier.size(44.dp)) {
+                MokaPressTarget(onClick = onFavorite, modifier = Modifier.size(40.dp)) {
                     Icon(
                         imageVector = if (state.isFavorite) MetrolistIcons.Filled.Star else MetrolistIcons.Outlined.Star,
                         contentDescription = "Favourite",
@@ -387,7 +398,7 @@ fun OndaPlayerSurface(
                 // artist page and the queue are here while the footer carries only glyphs.
                 Box {
                     var showOverflow by remember { mutableStateOf(false) }
-                    MokaPressTarget(onClick = { showOverflow = true }, modifier = Modifier.size(44.dp)) {
+                    MokaPressTarget(onClick = { showOverflow = true }, modifier = Modifier.size(40.dp)) {
                         Icon(
                             imageVector = MetrolistIcons.Filled.MoreVert,
                             contentDescription = "More",
@@ -548,7 +559,7 @@ fun OndaPlayerSurface(
                 }
             }
 
-            Spacer(Modifier.height(30.dp))
+            Spacer(Modifier.height(20.dp))
 
             // Volume: both speaker glyphs, same track as the seek bar.
             Row(
@@ -609,8 +620,8 @@ fun OndaPlayerSurface(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                // Three bare glyphs. Queue moved to the swipe and the overflow; shuffle moved to the
-                // artist page, which is where the reference puts it.
+                // Four bare glyphs. The queue has its own button now, not only the swipe and the
+                // overflow: it is the most used of the four and it was the hardest to reach.
                 MokaPressTarget(onClick = onShowSleepTimer, modifier = Modifier.size(44.dp)) {
                     Icon(
                         imageVector = MetrolistIcons.Outlined.Bedtime,
@@ -619,18 +630,27 @@ fun OndaPlayerSurface(
                         modifier = Modifier.size(24.dp),
                     )
                 }
-                Spacer(Modifier.width(44.dp))
+                Spacer(Modifier.width(26.dp))
+                MokaPressTarget(onClick = onShowQueue, modifier = Modifier.size(44.dp)) {
+                    Icon(
+                        imageVector = MetrolistIcons.Outlined.QueueMusic,
+                        contentDescription = "Queue",
+                        tint = MokaMuted,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+                Spacer(Modifier.width(26.dp))
                 // A toggle, not a one-way door: the same button closes the lyrics it opened, and
                 // the tint says which state it is in.
                 MokaPressTarget(onClick = { if (lyricsVisible) onHideLyrics() else onShowLyrics() }, modifier = Modifier.size(44.dp)) {
                     Icon(
                         imageVector = MetrolistIcons.Outlined.Lyrics,
-                        contentDescription = if (lyricsVisible) "Hide lyrics" else "Lyrics",
+                        contentDescription = if (lyricsVisible) "Lyrics on, tap to hide" else "Lyrics off, tap to show",
                         tint = if (lyricsVisible) MokaInk else MokaMuted,
                         modifier = Modifier.size(24.dp),
                     )
                 }
-                Spacer(Modifier.width(44.dp))
+                Spacer(Modifier.width(26.dp))
                 MokaPressTarget(onClick = onRepeat, modifier = Modifier.size(44.dp)) {
                     Icon(
                         imageVector = when (state.repeatMode) {
@@ -638,7 +658,12 @@ fun OndaPlayerSurface(
                             RepeatMode.ALL -> MetrolistIcons.Filled.Repeat
                             else -> MetrolistIcons.Outlined.Repeat
                         },
-                        contentDescription = "Repeat",
+                        contentDescription =
+                            when (state.repeatMode) {
+                                RepeatMode.ONE -> "Repeat one, tap to turn repeat off"
+                                RepeatMode.ALL -> "Repeat all, tap to repeat one"
+                                else -> "Repeat off, tap to repeat all"
+                            },
                         tint = if (state.repeatMode == RepeatMode.OFF) MokaMuted else MokaInk,
                         modifier = Modifier.size(24.dp),
                     )
@@ -797,6 +822,7 @@ private fun PlayerFooterLabel(
         )
     }
 }
+
 
 
 
