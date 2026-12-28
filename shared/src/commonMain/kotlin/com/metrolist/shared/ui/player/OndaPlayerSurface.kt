@@ -633,7 +633,7 @@ fun OndaPlayerSurface(
                 Spacer(Modifier.width(26.dp))
                 MokaPressTarget(onClick = onShowQueue, modifier = Modifier.size(44.dp)) {
                     Icon(
-                        imageVector = MetrolistIcons.Outlined.QueueMusic,
+                        imageVector = MetrolistIcons.AutoMirrored.Outlined.QueueMusic,
                         contentDescription = "Queue",
                         tint = MokaMuted,
                         modifier = Modifier.size(24.dp),
