@@ -48,7 +48,7 @@ fun BrowseScreen(
     title: String? = null,
     startVideo: Boolean = false,
     artistId: String? = null,
-    onBackClick: () -> Unit = {},
+    onBackClick: (() -> Unit)? = {},
     onNavigateToAlbum: (String) -> Unit = {},
     onNavigateToArtist: (String) -> Unit = {},
     onNavigateToPlaylist: (String, String?) -> Unit = { _, _ -> },
@@ -223,3 +223,4 @@ fun BrowseScreen(
         )
     }
 }
+
