@@ -265,6 +265,8 @@ sealed class QueueEvent {
 
     data object CommitReorder : QueueEvent()
 
+    data object ClearQueue : QueueEvent()
+
     data object CollapseToolbar : QueueEvent()
 
     data object Dismiss : QueueEvent()
@@ -461,6 +463,12 @@ fun QueueScreen(
         }
     var hasScrolledToCurrent by remember { mutableStateOf(false) }
     val queueHeadingCount = if (!isDesktopPanel && state.tracks.isNotEmpty()) 1 else 0
+    // How many rows a Clear would actually remove: everything after the current track.
+    val clearableAfterCurrent =
+        remember(state.tracks, state.currentEntryKey) {
+            val index = state.tracks.indexOfFirst { it.entryKey == state.currentEntryKey }
+            state.tracks.drop(if (index >= 0) index + 1 else 0).count { it.canRemove }
+        }
     var tvScrollTarget by remember { mutableStateOf<TvReorderScrollTarget?>(null) }
     val trackKeys = remember(state.tracks) { state.tracks.map(QueueTrack::uniqueKey) }
     LaunchedEffect(tvScrollTarget, trackKeys, queueHeadingCount) {
@@ -562,6 +570,25 @@ fun QueueScreen(
                     },
                     actions = {
                         headerActions()
+                        // One tap, one call: everything after the current track goes, the song that
+                        // is playing stays. The snackbar offers the same undo a single removal does.
+                        if (!isTv && clearableAfterCurrent > 0) {
+                            Text(
+                                text = "Clear",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style =
+                                    MaterialTheme.typography.labelLarge.copy(
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                    ),
+                                modifier =
+                                    Modifier
+                                        .clip(RoundedCornerShape(100.dp))
+                                        .clickable { onEvent(QueueEvent.ClearQueue) }
+                                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                                        .semantics { contentDescription = "Clear queue, keeps the current song playing" },
+                            )
+                        }
                         if (isTv) {
                             IconButton(
                                 onClick = {
@@ -1915,6 +1942,10 @@ fun QueueScreen(
 
                 is QueueEvent.RemoveTrack -> {
                     showRemovalUndo(viewModel.removeQueueEntry(event.entryKey))
+                }
+
+                QueueEvent.ClearQueue -> {
+                    showRemovalUndo(viewModel.clearQueueAfterCurrent())
                 }
 
                 QueueEvent.SelectAll -> {
