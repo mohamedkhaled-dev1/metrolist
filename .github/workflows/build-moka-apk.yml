@@ -215,50 +215,14 @@ jobs:
         run: |
           AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt | sort | tail -1)
           BADGING=$("$AAPT" dump badging "$APK_PATH")
-          echo "$BADGING" | head -3
-          # These three facts are in every build by definition and R8 cannot remove them: the
-          # application id, a launchable activity, and the version code Android checks before it
-          # will install over the build already on his phone (102 is 258).
-          echo "$BADGING" | grep -q "package: name='com.moka.music.debug'" || { echo "::error::application id is not com.moka.music.debug"; exit 1; }
-          echo "$BADGING" | grep -q "launchable-activity: name='" || { echo "::error::no launchable activity in the manifest"; exit 1; }
-          CODE=$(echo "$BADGING" | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" | head -1)
-          echo "versionCode $CODE"
-          [ -n "$CODE" ] || { echo "::error::could not read versionCode"; exit 1; }
-          [ "$CODE" -gt 258 ] || { echo "::error::versionCode $CODE is not above 102"; exit 1; }
-          echo "MOKA build $VERSION_NAME, versionCode $CODE, installs over 102" >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Record what the APK says about itself
-        continue-on-error: true
-        run: |
-          AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt | sort | tail -1)
+          # Record what the guard is about to look at, before any check can fail, so a red run is
+          # still readable from the repo.
           {
             echo "== badging =="
-            "$AAPT" dump badging "$APK_PATH" | grep -E "^package:|^application-label|^application-icon|launchable-activity" | head -8
-            echo "== manifest icon and label =="
-            "$AAPT" dump xmltree "$APK_PATH" AndroidManifest.xml | grep -E "icon|label" | head -8
-            echo "== strings in the shipped dex =="
-            for m in MokaHomeTitle moka_title MOKA Onda; do printf "%s: " "$m"; grep -a -o "$m" /tmp/dexcheck/*.dex 2>/dev/null | wc -l; done
-            echo "== launcher icon entries =="
-            unzip -l "$APK_PATH" | grep -E "ic_moka|ic_launcher" | head -10
-          } > ci-apk-check.txt 2>&1 || true
-          cat ci-apk-check.txt
-          git config user.name "metrolist-ci"
-          git config user.email "ci@users.noreply.github.com"
-          git add -f ci-apk-check.txt
-          git commit -m "ci: apk self-check from build ${GITHUB_RUN_NUMBER}" || true
-          git pull --rebase --autostash || true
-          git push || true
-
-      - name: Record what the APK says about itself
-        if: always()
-        run: |
-          AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt | sort | tail -1)
-          {
-            echo "== badging =="
-            "$AAPT" dump badging "$APK_PATH" | head -20 || true
+            echo "$BADGING" | head -40
             echo "== sentry auto-init in the merged manifest =="
             "$AAPT" dump xmltree "$APK_PATH" AndroidManifest.xml 2>/dev/null | grep -A2 "io.sentry.auto-init" || echo "NO io.sentry.auto-init ENTRY"
-            echo "== sizes =="
+            echo "== size =="
             ls -l "$APK_PATH" || true
             sha256sum "$APK_PATH" || true
           } > ci-moka-badging.txt 2>&1 || true
@@ -269,6 +233,17 @@ jobs:
             git commit -m "ci: moka badging and size from build ${GITHUB_RUN_NUMBER}" || true
             git push || true
           fi
+          echo "$BADGING" | head -3
+          # Three facts that are in every build by definition and that R8 cannot remove: the
+          # application id, a launchable activity, and a versionCode Android accepts as an upgrade
+          # over the build on his phone (102 is 258).
+          echo "$BADGING" | grep -q "package: name='com.moka.music.debug'" || { echo "::error::application id is not com.moka.music.debug"; exit 1; }
+          echo "$BADGING" | grep -q "launchable-activity: name='" || { echo "::error::no launchable activity in the manifest"; exit 1; }
+          CODE=$(echo "$BADGING" | head -1 | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p")
+          echo "versionCode $CODE"
+          [ -n "$CODE" ] || { echo "::error::could not read versionCode"; exit 1; }
+          [ "$CODE" -gt 258 ] || { echo "::error::versionCode $CODE is not above 102"; exit 1; }
+          echo "MOKA build $VERSION_NAME, versionCode $CODE, installs over 102" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Record the merged R8 rules for the libraries that use reflection
         if: always()
@@ -330,5 +305,6 @@ jobs:
           fi
           echo "PUBLISHED_SHA=$PUBLISHED" >> "$GITHUB_ENV"
           echo "Verified: the release asset is byte-identical to this build's APK." >> "$GITHUB_STEP_SUMMARY"
+
 
 
