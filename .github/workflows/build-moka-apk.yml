@@ -212,9 +212,6 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Prove the build is MOKA and installs over 102
-        # Non-fatal for the size experiment: the checks still run and their output is recorded in
-        # ci-moka-badging.txt, but a failed check must not stop the size measurement.
-        continue-on-error: true
         run: |
           AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt | sort | tail -1)
           BADGING=$("$AAPT" dump badging "$APK_PATH")
@@ -259,6 +256,8 @@ jobs:
           {
             echo "== badging =="
             "$AAPT" dump badging "$APK_PATH" | head -20 || true
+            echo "== sentry auto-init in the merged manifest =="
+            "$AAPT" dump xmltree "$APK_PATH" AndroidManifest.xml 2>/dev/null | grep -A2 "io.sentry.auto-init" || echo "NO io.sentry.auto-init ENTRY"
             echo "== sizes =="
             ls -l "$APK_PATH" || true
             sha256sum "$APK_PATH" || true
