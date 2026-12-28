@@ -122,6 +122,12 @@
         <meta-data
             android:name="com.android.automotive"
             android:resource="@xml/automotive_app_desc" />
+        <!-- Sentry's auto-init provider runs before any of our code and throws when no DSN is set.
+             The moka variant sets this to false so the app decides for itself, gated on the
+             sentryEnabled setting; every other build type leaves it true. -->
+        <meta-data
+            android:name="io.sentry.auto-init"
+            android:value="${sentryAutoInit}" />
 
         <activity
             android:name="com.metrolist.android.MainActivity"
@@ -803,3 +809,4 @@
         </receiver>
     </application>
 </manifest>
+
