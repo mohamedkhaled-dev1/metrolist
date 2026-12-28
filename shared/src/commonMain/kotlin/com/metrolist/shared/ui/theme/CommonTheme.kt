@@ -109,9 +109,11 @@ fun MetrolistTheme(
             }
         }
 
+    // MOKA has one theme: the fixed restyle scheme in both modes, so a light Material scheme can
+    // never leak a seeded accent into a black MOKA surface.
     val restyledColorScheme =
         remember(colorScheme, darkTheme, MetrolistRestyleMarker) {
-            if (darkTheme) RestyleColorScheme else colorScheme
+            RestyleColorScheme
         }
 
     val motionScheme = remember { MotionScheme.expressive() }
@@ -411,3 +413,4 @@ fun rememberArtworkSeedColor(url: String?): Color? {
     }
     return color
 }
+
