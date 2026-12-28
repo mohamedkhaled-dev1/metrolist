@@ -597,6 +597,10 @@ fun QueueScreen(
 
                 Spacer(modifier = Modifier.height(queueItemGap))
 
+                val activeTrackIndex =
+                    remember(state.tracks, state.currentEntryKey) {
+                        state.tracks.indexOfFirst { it.entryKey == state.currentEntryKey }
+                    }
                 val reorderableState =
                     rememberReorderableLazyListState(lazyListState) { from, to ->
                         val fromTrack = allTracks.firstOrNull { it.uniqueKey == from.key }
@@ -687,6 +691,7 @@ fun QueueScreen(
                             val queueIndex = track.queueIndex
                             val isSelected = track.entryKey in state.selectedEntryKeys
                             val isActive = track.entryKey == state.currentEntryKey
+                            val isNext = activeTrackIndex >= 0 && index == activeTrackIndex + 1
                             val rowFocusRequester = remember(track.entryKey) { FocusRequester() }
                             val grabbed = isTv && tvMovement.grabbedEntryKey == track.entryKey
                             LaunchedEffect(grabbed, index, restoreFocusKey, tvMenuOpen) {
@@ -731,6 +736,7 @@ fun QueueScreen(
                                     TrackItem(
                                         track = track,
                                         isActive = isActive,
+                                        isNext = isNext,
                                         isPlaying = isActive && state.isPlaying,
                                         currentDuration = state.currentDuration.takeIf { isActive },
                                         trackIndex = queueIndex,
@@ -1328,6 +1334,7 @@ private fun TrackItem(
     track: QueueTrack,
     isActive: Boolean,
     isPlaying: Boolean,
+    isNext: Boolean = false,
     currentDuration: Long?,
     trackIndex: Int,
     isSelected: Boolean,
@@ -1505,6 +1512,20 @@ private fun TrackItem(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.Center,
             ) {
+                // The queue names its two ends: the row that is playing, and the one that follows it.
+                if (isActive || isNext) {
+                    Text(
+                        text = if (isActive) "Now playing" else "Up next",
+                        style =
+                            MaterialTheme.typography.labelSmall.copy(
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                letterSpacing = 0.8.sp,
+                            ),
+                        color = secondaryContentColor,
+                        maxLines = 1,
+                    )
+                }
                 Text(
                     text = track.title,
                     style =
@@ -2014,3 +2035,4 @@ fun QueueScreen(
         }
     }
 }
+
