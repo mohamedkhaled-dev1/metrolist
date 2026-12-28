@@ -195,6 +195,7 @@ import com.metrolist.android.ui.components.DesktopCaptionBar
 import com.metrolist.android.ui.components.DesktopMiniPlayerHeight
 import com.metrolist.android.ui.components.MiniPlayer
 import com.metrolist.android.ui.components.calculateMiniPlayerInsets
+import com.metrolist.android.ui.moka.MokaPageHeader
 import com.metrolist.android.ui.components.calculateNavigationContentInset
 import com.metrolist.android.ui.components.shouldUseDesktopCaption
 import com.metrolist.android.ui.components.shouldUseDesktopMiniPlayer
@@ -2708,6 +2709,16 @@ fun getEntryProvider(
                 browseId = "FEmusic_explore",
                 title = "Discover",
                 onBackClick = null,
+                // Explore is a tab, so it draws the MOKA header itself instead of a Material bar.
+                showTopBar = false,
+                headerContent = {
+                    MokaPageHeader(
+                        title = "Discover",
+                        onHistoryClick = { navigator.navigate(Screen.History) },
+                        onListenTogetherClick = { navigator.navigate(Screen.ListenTogether) },
+                        onAccountClick = onAccountClick,
+                    )
+                },
                 onNavigateToAlbum = { albumId -> navigator.navigate(Screen.Album(albumId)) },
                 onNavigateToArtist = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
                 onNavigateToPlaylist = { id, thumbnail -> navigator.navigate(Screen.Playlist(id, thumbnailHint = thumbnail)) },
