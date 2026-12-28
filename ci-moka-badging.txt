@@ -1,5 +1,5 @@
 == badging ==
-package: name='com.moka.music.debug' versionCode='2005' versionName='14.2.5' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+package: name='com.moka.music.debug' versionCode='2006' versionName='14.2.6' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
 sdkVersion:'24'
 targetSdkVersion:'37'
 uses-permission: name='android.permission.INTERNET'
@@ -44,5 +44,5 @@ application-label-bn:'MOKA'
         A: android:value(0x01010024)=(type 0x12)0x0
       E: activity (line=156)
 == size ==
--rw-r--r-- 1 runner runner 16481938 Dec 28 02:30 androidApp/build/outputs/apk/moka/androidApp-moka.apk
-20d9a5ec552524c9a49d3bef7c232d1264c190638673d17235c3a5c9438794f9  androidApp/build/outputs/apk/moka/androidApp-moka.apk
+-rw-r--r-- 1 runner runner 16481938 Dec 28 02:46 androidApp/build/outputs/apk/moka/androidApp-moka.apk
+669ba2f87d9b5cf759c2c226e689f5f2d0d2e0cb70aa37b5539fd4c2b18380fa  androidApp/build/outputs/apk/moka/androidApp-moka.apk
