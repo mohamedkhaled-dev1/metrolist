@@ -224,6 +224,8 @@ jobs:
           {
             echo "== badging =="
             echo "$BADGING" | head -40
+            echo "== every io.sentry entry in the merged manifest =="
+            "$AAPT" dump xmltree "$APK_PATH" AndroidManifest.xml 2>/dev/null | grep -i "io.sentry" || echo "NO io.sentry ENTRIES AT ALL"
             echo "== sentry auto-init in the merged manifest =="
             "$AAPT" dump xmltree "$APK_PATH" AndroidManifest.xml 2>/dev/null | grep -A2 "io.sentry.auto-init" || echo "NO io.sentry.auto-init ENTRY"
             echo "== size =="
