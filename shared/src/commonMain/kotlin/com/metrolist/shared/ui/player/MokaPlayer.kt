@@ -167,7 +167,11 @@ internal fun MokaPlayer(
             },
             onShowLyrics = {
                 haptics.toggle(true)
-                viewModel.setLyricsVisible(true)
+                viewModel.setLyricsVisible(!uiState.isLyricsVisible)
+            },
+            onHideLyrics = {
+                haptics.toggle(false)
+                viewModel.setLyricsVisible(false)
             },
             onShowQueue = {
                 haptics.toggle(true)
@@ -434,6 +438,7 @@ private fun MokaQueueSheet(
         }
     }
 }
+
 
 
 
