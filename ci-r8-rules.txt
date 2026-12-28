@@ -1,5 +1,5 @@
 == merged configuration ==
--rw-r--r-- 1 runner runner 103702 Dec 28 02:45 androidApp/build/outputs/mapping/moka/configuration.txt
+-rw-r--r-- 1 runner runner 95970 Dec 28 16:35 androidApp/build/outputs/mapping/moka/configuration.txt
 == io.insert.koin ==
 7
 -keep class io.insert.koin.** { *; }
@@ -53,15 +53,7 @@
 -if @kotlinx.serialization.Serializable class **
 -if @kotlinx.serialization.internal.NamedCompanion class *
 == io.sentry ==
-38
-# The proguard configuration file for the following section is io.sentry:sentry-android-ndk:8.67.0 (extracted file: /home/runner/.gradle/caches/9.9.3/transforms/d80fd4e5c84ab773fda173724eb90fa2/transformed/proguard.txt)
--keep class io.sentry.android.ndk.SentryNdk { *; }
--keepclasseswithmembernames,includedescriptorclasses class io.sentry.** {
-# End of content from io.sentry:sentry-android-ndk:8.67.0 (extracted file: /home/runner/.gradle/caches/9.9.3/transforms/d80fd4e5c84ab773fda173724eb90fa2/transformed/proguard.txt)
-# The proguard configuration file for the following section is io.sentry:sentry-android-core:8.67.0 (extracted file: /home/runner/.gradle/caches/9.9.3/transforms/06a45075fbd4f167be676dc0135c9612/transformed/proguard.txt)
--keepclassmembers enum io.sentry.** { *; }
-# To filter out io.sentry frames from stacktraces
--keeppackagenames io.sentry.**
+0
 == okhttp3 ==
 3
 # The proguard configuration file for the following section is com.squareup.okhttp3:okhttp-android:5.5.1 (extracted file: /home/runner/.gradle/caches/9.9.3/transforms/53941db34ce2966b451d00735ae4abd6/transformed/proguard.txt)
