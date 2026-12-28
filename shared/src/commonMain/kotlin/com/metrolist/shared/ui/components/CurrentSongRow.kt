@@ -37,11 +37,15 @@ fun animateCurrentSongColors(
         animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
         label = "currentSongColors",
     )
+    // Text only moves to onPrimaryContainer when the caller actually paints that container. Most
+    // rows draw their own faint highlight instead, and on the Moka black theme onPrimaryContainer is
+    // a dark colour: blending to it there produced black text on a near-black pill.
+    val paintsContainer = container != Color.Transparent
     return CurrentSongColors(
         container = lerp(container, colorScheme.primaryContainer, progress),
-        content = lerp(content, colorScheme.onPrimaryContainer, progress),
-        subtitle = lerp(subtitle, colorScheme.onPrimaryContainer, progress),
-        link = lerp(colorScheme.primary, colorScheme.onPrimaryContainer, progress),
+        content = if (paintsContainer) lerp(content, colorScheme.onPrimaryContainer, progress) else content,
+        subtitle = if (paintsContainer) lerp(subtitle, colorScheme.onPrimaryContainer, progress) else subtitle,
+        link = if (paintsContainer) lerp(colorScheme.primary, colorScheme.onPrimaryContainer, progress) else colorScheme.primary,
     )
 }
 
@@ -54,3 +58,4 @@ fun Modifier.currentSongSemantics(
     val description = stringResource(if (isPlaying) Res.string.queue_current_playing else Res.string.queue_current_paused)
     return semantics { stateDescription = description }
 }
+
