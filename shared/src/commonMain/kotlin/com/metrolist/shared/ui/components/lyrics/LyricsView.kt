@@ -152,7 +152,9 @@ import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
 
-private const val LYRICS_ANCHOR_RATIO = 0.5f
+// The current line sits above the middle: at 0.5 the words started halfway down the screen and the
+// top of the page was empty. 0.42 lifts them without crowding the context lines above.
+private const val LYRICS_ANCHOR_RATIO = 0.42f
 private const val MAX_PRE_CENTER_STAGGER_LINES = 4
 private const val LYRICS_TEXT_MEASURER_CACHE_SIZE = 384
 private const val PENDING_SEEK_TIMEOUT_MS = 650L
@@ -1830,3 +1832,4 @@ private fun rememberLyricsBlurBoundary(targetValue: Float): () -> Float {
     }
     return { boundary.value }
 }
+
