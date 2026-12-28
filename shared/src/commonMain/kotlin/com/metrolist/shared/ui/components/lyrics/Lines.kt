@@ -8,6 +8,7 @@
 package com.metrolist.shared.ui.components.lyrics
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -333,7 +334,15 @@ fun ActiveLyricsLineContent(
     val secondaryWords = prep.secondaryWords
     val animationStyle = prep.animationStyle
     val isWordAnimationEnabled = prep.isWordAnimationEnabled
-    val color = if (isActive) textColor else textColor.copy(alpha = 0.55f)
+    // Inactive lines sat at 55% white on black, which read as too dark. 72% keeps the hierarchy
+    // between the sung line and its neighbours without turning the words into a grey blur, and the
+    // change is animated so the eye follows the line as it becomes current.
+    val lineAlpha by animateFloatAsState(
+        targetValue = if (isActive) 1f else 0.72f,
+        animationSpec = tween(durationMillis = 240),
+        label = "lyricsLineAlpha",
+    )
+    val color = textColor.copy(alpha = lineAlpha)
     val secondaryText = prep.secondaryText
     val translation = prep.translation
     val displayText = prep.displayText
@@ -518,7 +527,7 @@ fun ActiveLyricsLineContent(
         if (!mainLineOnly) {
             translation?.let { translation ->
                 val transStyle = prep.translationStyle ?: secondaryStyle
-                val transColor = textColor.copy(alpha = if (isActive) 0.7f else 0.5f)
+                val transColor = textColor.copy(alpha = if (isActive) 0.8f else 0.66f)
                 if (remember(translation) { isJoiningScript(translation) }) {
                     AlphaSafeText(
                         text = translation,
@@ -1387,3 +1396,4 @@ internal fun InlineLyricsLine(
         }
     }
 }
+
