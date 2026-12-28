@@ -64,6 +64,8 @@ import com.metrolist.android.ui.component.SwipeGestureHandler
 import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.ui.menu.AlbumMenu
 import com.metrolist.android.ui.menu.SongMenu
+import com.metrolist.android.ui.moka.MokaAlbumScreen
+import com.metrolist.android.ui.moka.MokaTrack
 import com.metrolist.android.viewmodels.AlbumViewModel
 import com.metrolist.shared.api.playlistPageForPlayback
 import com.metrolist.shared.db.MusicDatabase
@@ -85,7 +87,6 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.CollectionLoadingPlaceholder
 import com.metrolist.shared.ui.components.CollectionPreviews
-import com.metrolist.shared.ui.components.CollectionSongsLoadingPlaceholder
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
@@ -93,11 +94,10 @@ import com.metrolist.shared.ui.components.SongSelectionControls
 import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
-import com.metrolist.shared.ui.screens.AlbumContent
-import com.metrolist.shared.ui.screens.albumContentText
 import com.metrolist.shared.ui.selection.rememberSelectionState
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.utils.ShareUrls
+import com.metrolist.shared.utils.formatDuration
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -367,100 +367,42 @@ fun AlbumScreen(
 
                 else -> {
                     (albumInfo ?: preview)?.let { info ->
-                        AlbumContent(
-                            album = info,
-                            songs = songs,
-                            text = albumContentText(),
-                            paginationContent = {
-                                if (albumInfo == null) {
-                                    CollectionSongsLoadingPlaceholder()
-                                } else {
-                                    Box(Modifier.padding(16.dp), contentAlignment = Alignment.Center) {
-                                        if (isLoadingMore) {
-                                            ContainedLoadingIndicator()
-                                        } else if (error != null) {
-                                            TextButton(
-                                                onClick = {
-                                                    if (albumPage?.playlistPage?.hasMore == true) {
-                                                        viewModel.shared.loadMore(Int.MAX_VALUE)
-                                                    } else {
-                                                        viewModel.shared.refresh()
-                                                    }
-                                                },
-                                                shapes = ButtonDefaults.shapes(),
-                                            ) {
-                                                Text(stringResource(Res.string.retry))
-                                            }
-                                        }
-                                    }
+                        MokaAlbumScreen(
+                            kind = "Album",
+                            title = info.title,
+                            artist = info.artists.joinToString { it.name },
+                            meta =
+                                listOfNotNull(
+                                    info.year?.takeIf(String::isNotBlank),
+                                    songs.size.takeIf { count -> count > 0 }?.let { count -> "$count songs" },
+                                ).joinToString(" · "),
+                            artwork = info.thumbnail,
+                            tracks =
+                                songs.map { song ->
+                                    MokaTrack(
+                                        id = song.id,
+                                        title = song.title,
+                                        artist = song.artists.joinToString { it.name },
+                                        duration = song.duration?.takeIf { it > 0 }?.let { formatDuration(it * 1000) }.orEmpty(),
+                                    )
+                                },
+                            onBack = onBackClick,
+                            onPlay = { if (songs.isNotEmpty()) playQueue(songs, 0) },
+                            onShuffle = {
+                                if (songs.isNotEmpty()) {
+                                    playerConnection?.shuffleQueue(songs, info.title, finite = true, playlistPage = albumPage?.playlistPage)
                                 }
                             },
-                            listState = listState,
-                            searchAvailable = true,
-                            sortAvailable = true,
-                            onPlayAll = { queue ->
-                                if (queue.isNotEmpty()) {
-                                    playQueue(queue, 0)
-                                }
+                            onTrackClick = { id ->
+                                val index = songs.indexOfFirst { song -> song.id == id }
+                                if (index >= 0) playQueue(songs, index)
                             },
-                            onShuffle = { queue ->
-                                if (queue.isNotEmpty()) {
-                                    playerConnection?.shuffleQueue(queue, info.title, finite = true, playlistPage = albumPage?.playlistPage)
-                                }
-                            },
-                            onMoreOptions = { showMenu = true },
-                            isFavorite = isFavorite,
-                            onFavorite = { viewModel.toggleFavorite(info, songs) }.takeIf { albumInfo != null },
-                            onArtistClick = onArtistClick,
-                            onTrackLongClick = { song, displayedSongs ->
-                                selection.selectRange(occurrenceKey(song), displayedSongs.map(::occurrenceKey))
-                            },
-                            trackTrailingContent = { song, _ ->
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    if (selection.active) {
-                                        val key = occurrenceKey(song)
-                                        Checkbox(checked = selection.isSelected(key), onCheckedChange = { selection.toggle(key) })
-                                    } else {
-                                        IconButton(
-                                            modifier = Modifier.navigationPopupSource(),
-                                            onClick = { selectedMenuSong = song },
-                                            shapes = IconButtonDefaults.shapes(),
-                                        ) {
-                                            Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.more_options))
-                                        }
-                                    }
-                                }
-                            },
-                            onTrackClick = { song, queue, index ->
-                                if (selection.active) {
-                                    selection.toggle(occurrenceKey(song))
-                                } else if (song.id == currentSong?.id) {
-                                    playerConnection?.togglePlayPause()
-                                } else {
-                                    playQueue(queue, index)
-                                }
-                            },
-                            onTrackMenuClick = { selectedMenuSong = it },
-                            currentSongId = currentSong?.id,
-                            isPlaying = isPlaying,
-                            downloadedSongIds = downloadedSongIds,
+                            onMore = { showMenu = true },
+                            onDownload = { if (songs.isNotEmpty()) downloadSongs(songs) },
+                            onTrackMore = { id -> selectedMenuSong = songs.firstOrNull { song -> song.id == id } },
                             description = albumPage?.description,
-                            otherVersions = albumPage?.otherVersions.orEmpty(),
-                            onAlbumClick = onAlbumClick,
-                            onAlbumArtworkClick = onAlbumArtworkClick,
-                            contentPadding =
-                                PaddingValues(
-                                    top = paddingValues.calculateTopPadding() + 16.dp,
-                                    bottom = miniPlayerInset,
-                                ),
-                            trackContainer = { song, content ->
-                                SwipeGestureHandler(
-                                    onSwipeLeft = { playerConnection?.addToQueue(song) },
-                                    onSwipeRight = { playerConnection?.addToQueue(song, playNext = true) },
-                                    enabled = playerConnection != null && Settings.shared.swipeToSong,
-                                    content = content,
-                                )
-                            },
+                            bottomContentPadding = miniPlayerInset,
+                            modifier = Modifier.fillMaxSize(),
                         )
                     }
                 }
@@ -533,3 +475,4 @@ fun AlbumScreen(
         )
     }
 }
+
