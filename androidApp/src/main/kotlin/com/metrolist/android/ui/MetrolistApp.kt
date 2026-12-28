@@ -824,12 +824,10 @@ fun MetrolistApp(
                 Configuration.UI_MODE_TYPE_DESK
         val useDesktopLayout = hasMouseDevice || isDeskMode
         val adaptiveLayout =
-            // MOKA: the bar geometry switches are gone from Settings, so these are pinned to the
-            // values the app shipped with instead of reading a stored value nobody can change.
             currentAdaptiveLayout(
                 adaptiveFormFactor,
-                forceBottomNavBar = false,
-                slimNavBar = false,
+                forceBottomNavBar = Settings.shared.forceBottomNavBar,
+                slimNavBar = Settings.shared.slimNavBar,
             ).withPointerInput(useDesktopLayout)
         val useDesktopUi = adaptiveLayout.formFactor == AdaptiveFormFactor.DESKTOP
         val useDesktopMiniPlayer =
@@ -844,8 +842,10 @@ fun MetrolistApp(
         val navigationSuiteType = adaptiveLayout.navigationSuiteType
         val useNavigationRail = !navigationSuiteType.isNavigationBar
         // Hiding navigation must not move the retained lookahead tree between scaffolds.
-        // MOKA: pinned with the rest of the bar geometry; the capsule is drawn by the scaffold.
-        val useFloatingNavBar = false
+        // The bar is a floating capsule now. The setting that used to switch between the docked and
+        // the floating bar is gone from the settings screen, so this is the design, not an option.
+        val useFloatingNavBar =
+            !useDesktopUi && !usesDirectionalNavigation && navigationSuiteType.isNavigationBar
         val isImeVisible = WindowInsets.ime.asPaddingValues().calculateBottomPadding() > 0.dp
         val shouldHideMiniPlayerForIme = adaptiveLayout.heightBreakpoint == AdaptiveHeightBreakpoint.COMPACT && isImeVisible
         val shouldShowMiniPlayer = hasMedia
@@ -860,7 +860,7 @@ fun MetrolistApp(
                 navigationState.topLevelRoute != Screen.Home &&
                 navigationState.topLevelRoute != Screen.Library
 
-        val useFloatingTopBar = false
+        val useFloatingTopBar = Settings.shared.floatingTopBar && !hasDesktopCaption
         val topAppBarScrollBehavior = appBarScrollBehavior()
         val selectedRailFocusRequester = remember { FocusRequester() }
         val contentFocusRequester = remember { FocusRequester() }
@@ -948,13 +948,16 @@ fun MetrolistApp(
                 miniPlayerHeight + miniPlayerInsets.bottomOffset
             }
 
+        val floatingContentInset = if (useFloatingNavBar && shouldShowNavigationBar) floatingNavBarHeight else 0.dp
+        // The bar floats over the page, so the inset every screen pads by has to carry its height
+        // too; the system inset is already inside floatingContentInset, so it is counted once.
+        val floatingAir = (floatingContentInset - safeBottomPadding).coerceAtLeast(0.dp)
         val hiddenMiniPlayerContentInset =
             if (shouldRenderMiniPlayer) {
-                miniPlayerHeight + hiddenMiniPlayerBottomOffset
+                miniPlayerHeight + hiddenMiniPlayerBottomOffset + floatingAir
             } else {
-                navigationBarBottomPadding
+                maxOf(navigationBarBottomPadding, floatingContentInset)
             }
-        val floatingContentInset = if (useFloatingNavBar && shouldShowNavigationBar) floatingNavBarHeight else 0.dp
         val visibleMiniPlayerContentInset =
             (if (shouldRenderMiniPlayer) miniPlayerHeight + miniPlayerBottomSpacing else 0.dp) + floatingContentInset
         val miniPlayerContentInset = {
