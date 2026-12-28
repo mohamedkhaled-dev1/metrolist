@@ -562,7 +562,7 @@ fun LibraryScreen(
                         Modifier
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState())
-                            .padding(top = mokaTopPadding, bottom = miniPlayerInset + 75.dp),
+                            .padding(top = mokaTopPadding, bottom = miniPlayerInset + 16.dp),
                 ) {
                     MokaLibraryScreen(
                         autoPlaylists = autoPlaylists,
@@ -1305,6 +1305,7 @@ private fun MokaLibraryHeader(
         }
     }
 }
+
 
 
 
