@@ -100,7 +100,10 @@ import com.metrolist.shared.ui.tv.tvFocusHighlight
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
-val ExpressiveMiniPlayerHeight = 64.dp
+// 60dp: the pill sits lighter on the page and still holds two lines at font scale 1.3 with the
+// 8dp inner padding (19sp + 17sp line boxes). The sheet slot and the Home bottom inset both derive
+// from this value, so lowering it here moves them together.
+val ExpressiveMiniPlayerHeight = 60.dp
 private val ExpressiveMiniPlayerCornerRadius = 32.dp
 private val ExpressiveMiniPlayerRingedArtworkSize = 38.dp
 private val ExpressiveMiniPlayerProgressRingSize = 54.dp
@@ -464,6 +467,7 @@ private fun ExpressiveMiniButton(
         )
     }
 }
+
 
 
 
