@@ -3,6 +3,8 @@ package com.metrolist.android.ui.moka
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,6 +33,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -59,8 +62,17 @@ fun MokaAlbumScreen(
     onShare: () -> Unit = {},
     onDownload: () -> Unit = {},
     onTrackMore: (String) -> Unit = {},
+    description: String? = null,
+    bottomContentPadding: Dp = 0.dp,
 ) {
-    Column(modifier = modifier.fillMaxWidth().background(Color.Black)) {
+    Column(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .background(Color.Black)
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = bottomContentPadding),
+    ) {
         Box(modifier = Modifier.fillMaxWidth().height(430.dp)) {
             MokaArtwork(model = artwork, modifier = Modifier.fillMaxSize())
             Box(
@@ -109,6 +121,19 @@ fun MokaAlbumScreen(
                 Spacer(Modifier.height(4.dp))
                 Text(text = meta, color = Color.White.copy(alpha = 0.55f), fontSize = 14.sp)
             }
+        }
+
+        if (!description.isNullOrBlank()) {
+            // The album's own blurb, when the source has one. No header, no empty space when it does not.
+            Text(
+                text = description,
+                color = MokaMuted,
+                fontSize = 14.sp,
+                lineHeight = 19.sp,
+                maxLines = 4,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
+            )
         }
 
         Row(
@@ -332,3 +357,4 @@ private fun MokaDownloadGlyph() {
         )
     }
 }
+
