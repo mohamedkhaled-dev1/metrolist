@@ -106,60 +106,10 @@ fun MetrolistTheme(
             }
         }
 
-    val baseColorScheme =
-        if (useSystemDynamicColor) {
-            val configuration = LocalConfiguration.current
-            val wallpaperSeed = colorResource(android.R.color.system_accent1_500)
-            remember(context, configuration, darkTheme, contrast, paletteStyle, wallpaperSeed) {
-                val generated = { themeColorScheme(wallpaperSeed, darkTheme, paletteStyle, contrast.toDouble()) }
-                if (shouldUseSystemDynamicColors(paletteStyle, wallpaperSeed)) {
-                    systemDynamicColorScheme(context, darkTheme).orIfIllegible(darkTheme) {
-                        Timber.w("System dynamic colors are illegible on %s; generating from the wallpaper seed", Build.MANUFACTURER)
-                        generated()
-                    }
-                } else {
-                    generated()
-                }
-            }
-        } else {
-            val generateScheme = {
-                themeColorScheme(
-                    themeColor,
-                    darkTheme,
-                    paletteStyle,
-                    contrast.toDouble(),
-                    seedFromArtwork = themeColorFromArtwork,
-                )
-            }
-            key(darkTheme, contrast) {
-                val initial =
-                    remember(themeColorFromArtwork) { (themeColor to themeColorFromArtwork to paletteStyle) to generateScheme() }
-                val scheme by produceState(
-                    initialValue = initial.second,
-                    key1 = themeColor,
-                    key2 = paletteStyle,
-                    key3 = themeColorFromArtwork,
-                ) {
-                    value =
-                        if (initial.first == (themeColor to themeColorFromArtwork to paletteStyle)) {
-                            initial.second
-                        } else {
-                            withContext(Dispatchers.Default) { generateScheme() }
-                        }
-                }
-                scheme
-            }
-        }
-
-    // Dark mode uses the fixed restyle scheme: no artwork or wallpaper seed reaches the UI.
-    val colorScheme =
-        remember(baseColorScheme, pureBlack, darkTheme) {
-            if (darkTheme) {
-                RestyleColorScheme
-            } else {
-                baseColorScheme
-            }
-        }
+    // MOKA has one theme. Every MOKA surface paints itself black, so a light Material scheme leaked
+    // its seeded accent into those surfaces: pink pills on the queue, dark-on-dark text on rows.
+    // The fixed restyle scheme is therefore the scheme in both modes.
+    val colorScheme = RestyleColorScheme
 
     val motionScheme = remember { MotionScheme.expressive() }
     val animatedColorScheme = animateColorScheme(colorScheme, motionScheme)
@@ -205,3 +155,4 @@ internal object SystemBarAppearance {
     var imageOwners by mutableIntStateOf(0)
     var playerLightStatusBars by mutableStateOf<Boolean?>(null)
 }
+
