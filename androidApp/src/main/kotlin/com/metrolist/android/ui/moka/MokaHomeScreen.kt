@@ -23,10 +23,15 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -73,22 +78,10 @@ fun MokaHomeScreen(
     onMiniPlayerClick: () -> Unit = {},
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
-        // 29367 header: wordmark and the three chrome actions, then the page title with the round
-        // search button. On Home this replaces the app-level top bar, so the title appears once.
+        // The page title is the top line: no wordmark above it. One avatar on the right carries the
+        // chrome actions that used to sit beside the wordmark, so nothing that was reachable is lost.
         Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 20.dp, top = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            MokaWordmark()
-            Spacer(Modifier.weight(1f))
-            Row(horizontalArrangement = Arrangement.spacedBy(29.dp)) {
-                MokaHeaderAction(onClick = onHistoryClick) { MetrolistIcons.Outlined.MusicHistory }
-                MokaHeaderAction(onClick = onListenTogetherClick) { MetrolistIcons.Outlined.Group }
-                MokaHeaderAction(onClick = onAccountClick) { MetrolistIcons.Outlined.AccountCircle }
-            }
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 11.dp, top = 15.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 16.dp, top = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -98,8 +91,42 @@ fun MokaHomeScreen(
                 lineHeight = 43.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = (-0.6).sp,
+                modifier = Modifier.weight(1f),
             )
-            // The search button left this header: search lives in the tab bar only.
+            Box {
+                var accountMenuOpen by remember { mutableStateOf(false) }
+                MokaPressable(onClick = { accountMenuOpen = true }) {
+                    Icon(
+                        imageVector = MetrolistIcons.Outlined.AccountCircle,
+                        contentDescription = "Account, history and listen together",
+                        tint = MokaInk,
+                        modifier = Modifier.size(28.dp),
+                    )
+                }
+                DropdownMenu(expanded = accountMenuOpen, onDismissRequest = { accountMenuOpen = false }) {
+                    DropdownMenuItem(
+                        text = { Text("History") },
+                        onClick = {
+                            accountMenuOpen = false
+                            onHistoryClick()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Listen together") },
+                        onClick = {
+                            accountMenuOpen = false
+                            onListenTogetherClick()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Account") },
+                        onClick = {
+                            accountMenuOpen = false
+                            onAccountClick()
+                        },
+                    )
+                }
+            }
         }
 
         shelves.forEachIndexed { index, shelf ->
@@ -575,6 +602,7 @@ private fun titleWithoutArtist(title: String, artist: String): String {
     }
     return title
 }
+
 
 
 
