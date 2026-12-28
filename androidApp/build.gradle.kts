@@ -283,6 +283,9 @@ android {
         // ONDA_CHROME_PATCH: no update check in any build type we ship.
         buildConfigField("Boolean", "UPDATER_ENABLED", "false")
         buildConfigField("String", "BUNDLED_LANGUAGE_TAGS", "\"${bundledLanguageTags.joinToString(",")}\"")
+        // Sentry auto-init runs before any of our code; the moka variant turns it off below so a
+        // missing DSN cannot throw in the provider and take the app down at launch.
+        manifestPlaceholders["sentryAutoInit"] = "true"
     }
 
     val keystorePath = System.getenv("KEYSTORE_PATH") ?: ""
@@ -336,6 +339,9 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             applicationIdSuffix = ".debug"
             manifestPlaceholders["appLabel"] = "MOKA"
+            // No Sentry project sits behind this fork, so the SDK must not auto-initialise here:
+            // the provider would throw for a missing DSN before the app's first line runs.
+            manifestPlaceholders["sentryAutoInit"] = "false"
             // Named arguments on purpose: the restyle patch rewrites the positional form of this
             // exact call, and the build guard fails if the patch can still change the tree.
             buildConfigField(type = "Boolean", name = "UPDATER_ENABLED", value = "true")
@@ -578,6 +584,7 @@ tasks.withType<Test>().configureEach {
 tasks.withType<Test>().configureEach {
     systemProperty("roborazzi.test.record", "true")
 }
+
 
 
 
