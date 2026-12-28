@@ -103,13 +103,14 @@ fun MokaHomeScreen(
         }
 
         shelves.forEachIndexed { index, shelf ->
-            Spacer(Modifier.height(if (index == 0) 10.dp else 28.dp))
+            // One rhythm for every shelf: 8dp after the header, 24dp between sections.
+            Spacer(Modifier.height(if (index == 0) 8.dp else 24.dp))
             MokaSectionHeader(
                 title = shelf.title,
                 actionLabel = shelf.actionLabel,
                 onSeeAll = { onSeeAll(shelf.key) },
             )
-            Spacer(Modifier.height(9.dp))
+            Spacer(Modifier.height(10.dp))
             when (shelf.style) {
                 MokaShelfStyle.COVERS -> MokaCoverRow(shelf.items, onItemClick, onItemLongClick)
                 MokaShelfStyle.ROWS -> MokaListRows(shelf.items, onItemClick, onItemLongClick)
@@ -166,7 +167,7 @@ internal fun MokaSectionHeader(
                 )
             }
             Spacer(Modifier.width(3.dp))
-            Canvas(modifier = Modifier.size(10.dp)) {
+            Canvas(modifier = Modifier.size(12.dp)) {
                 drawLine(
                     color = MokaMuted,
                     start = Offset(size.width * 0.34f, size.height * 0.18f),
@@ -210,6 +211,9 @@ private fun MokaCoverRow(
                         .clip(RoundedCornerShape(8.dp)),
             ) {
                 MokaArtwork(model = item.artwork, modifier = Modifier.fillMaxSize())
+                // A 3% white wash: the image is untouched, but a cover that is black to the edge now
+                // reads as a surface with an edge instead of a hole in the page.
+                Box(modifier = Modifier.matchParentSize().background(Color.White.copy(alpha = 0.03f)))
                 // The artwork carries the type: a gradient under the caption instead of a panel.
                 Box(
                     modifier =
@@ -217,15 +221,17 @@ private fun MokaCoverRow(
                             // Multi-stop ramp: the floor is reached where the caption starts (49% of
                             // the card) and the ramp is long enough that no step reads as a line.
                             Brush.verticalGradient(
+                                // Nothing over the artwork until 30%, then a long ramp that reaches
+                                // 0.94 exactly where the caption block begins at 48% of the card.
                                 0f to Color.Transparent,
-                                0.22f to Color.Transparent,
-                                0.28f to Color.Black.copy(alpha = 0.10f),
-                                0.34f to Color.Black.copy(alpha = 0.32f),
-                                0.40f to Color.Black.copy(alpha = 0.58f),
-                                0.45f to Color.Black.copy(alpha = 0.82f),
-                                0.50f to Color.Black.copy(alpha = 0.93f),
-                                0.60f to Color.Black.copy(alpha = 0.96f),
-                                0.75f to Color.Black.copy(alpha = 0.985f),
+                                0.30f to Color.Transparent,
+                                0.36f to Color.Black.copy(alpha = 0.18f),
+                                0.41f to Color.Black.copy(alpha = 0.48f),
+                                0.44f to Color.Black.copy(alpha = 0.78f),
+                                0.48f to Color.Black.copy(alpha = 0.94f),
+                                0.55f to Color.Black.copy(alpha = 0.96f),
+                                0.70f to Color.Black.copy(alpha = 0.98f),
+                                0.85f to Color.Black.copy(alpha = 0.99f),
                                 1f to Color.Black,
                             ),
                         ),
@@ -236,7 +242,7 @@ private fun MokaCoverRow(
                     modifier =
                         Modifier.matchParentSize().border(
                             0.5.dp,
-                            Color.White.copy(alpha = 0.08f),
+                            Color.White.copy(alpha = 0.12f),
                             RoundedCornerShape(8.dp),
                         ),
                 )
@@ -271,12 +277,13 @@ private fun MokaCoverRow(
                     )
                     Spacer(Modifier.height(1.dp))
                     Text(
-                        text = item.subtitle,
+                        text = item.subtitle.trim(),
                         color = Color.White.copy(alpha = 0.72f),
                         fontSize = 12.sp,
                         lineHeight = 16.sp,
                         fontWeight = FontWeight.Medium,
                         maxLines = 1,
+                        softWrap = false,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -301,7 +308,8 @@ private fun MokaHeaderAction(
             imageVector = icon(),
             contentDescription = null,
             tint = MokaInk,
-            modifier = Modifier.size(16.dp),
+            // One size for header actions, the same 20dp the row play glyph uses.
+            modifier = Modifier.size(20.dp),
         )
     }
 }
@@ -567,5 +575,6 @@ private fun titleWithoutArtist(title: String, artist: String): String {
     }
     return title
 }
+
 
 
