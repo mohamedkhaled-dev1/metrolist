@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
@@ -34,14 +35,26 @@ val LocalMokaHaze = compositionLocalOf<HazeState?> { null }
  */
 private val MokaGlassFallback = Color(0xF50A0A0C)
 
+// DIAGNOSTIC BUILD: an extreme radius and almost no tint, so a working blur cannot be mistaken
+// for a flat surface. Tuned values come back after this has been seen on the device.
 private val MokaGlassStyle =
     HazeBlurStyle {
         blurEnabled(true)
-        blurRadius(32.dp)
-        // 65% black over the blur: text behind stays a smudge, never a word.
-        backgroundColor(Color(0xA6000000))
+        blurRadius(120.dp)
+        backgroundColor(Color(0x0A000000))
         noiseFactor(0f)
     }
+
+/**
+ * Temporary: what the diagnostic overlay reads. Removed once the blur is confirmed on the device.
+ */
+object MokaGlassDiagnostics {
+    var sourceSize by mutableStateOf("-")
+    var path by mutableStateOf("-")
+    var native by mutableStateOf("-")
+    var pillBounds by mutableStateOf(Rect.Zero)
+    var barBounds by mutableStateOf(Rect.Zero)
+}
 
 @Composable
 fun Modifier.mokaGlass(
@@ -56,6 +69,8 @@ fun Modifier.mokaGlass(
     val logged = remember { mutableStateOf(false) }
     if (!logged.value) {
         logged.value = true
+        MokaGlassDiagnostics.path = if (glass) "blur" else "fallback"
+        MokaGlassDiagnostics.native = supportsNativeBlur().toString()
         println("MokaGlass path=${if (glass) "blur" else "fallback"} state=${state != null} native=${supportsNativeBlur()}")
     }
     val base = this.clip(shape)
