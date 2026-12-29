@@ -93,39 +93,12 @@ fun MokaHomeScreen(
                 letterSpacing = (-0.6).sp,
                 modifier = Modifier.weight(1f),
             )
-            Box {
-                var accountMenuOpen by remember { mutableStateOf(false) }
-                MokaPressable(onClick = { accountMenuOpen = true }) {
-                    Icon(
-                        imageVector = MetrolistIcons.Outlined.AccountCircle,
-                        contentDescription = "Account, history and listen together",
-                        tint = MokaInk,
-                        modifier = Modifier.size(28.dp),
-                    )
-                }
-                DropdownMenu(expanded = accountMenuOpen, onDismissRequest = { accountMenuOpen = false }) {
-                    DropdownMenuItem(
-                        text = { Text("History") },
-                        onClick = {
-                            accountMenuOpen = false
-                            onHistoryClick()
-                        },
-                    )
-                    DropdownMenuItem(
-                        text = { Text("Listen together") },
-                        onClick = {
-                            accountMenuOpen = false
-                            onListenTogetherClick()
-                        },
-                    )
-                    DropdownMenuItem(
-                        text = { Text("Account") },
-                        onClick = {
-                            accountMenuOpen = false
-                            onAccountClick()
-                        },
-                    )
-                }
+            // The three actions stay out in the open, as they were before the wordmark went: the
+            // title is the top line, the actions are the right edge.
+            Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                MokaHeaderAction(onClick = onHistoryClick, label = "History") { MetrolistIcons.Outlined.MusicHistory }
+                MokaHeaderAction(onClick = onListenTogetherClick, label = "Listen together") { MetrolistIcons.Outlined.Group }
+                MokaHeaderAction(onClick = onAccountClick, label = "Account") { MetrolistIcons.Outlined.AccountCircle }
             }
         }
 
@@ -248,18 +221,17 @@ private fun MokaCoverRow(
                             // Multi-stop ramp: the floor is reached where the caption starts (49% of
                             // the card) and the ramp is long enough that no step reads as a line.
                             Brush.verticalGradient(
-                                // Nothing over the artwork until 30%, then a long ramp that reaches
-                                // 0.94 exactly where the caption block begins at 48% of the card.
+                                // The picture is the point. Nothing over it until two thirds down,
+                                // then a short ramp that is solid only in the last strip behind the
+                                // caption. Legibility comes from the local scrim below, not from
+                                // darkening the whole cover.
                                 0f to Color.Transparent,
-                                0.30f to Color.Transparent,
-                                0.36f to Color.Black.copy(alpha = 0.18f),
-                                0.41f to Color.Black.copy(alpha = 0.48f),
-                                0.44f to Color.Black.copy(alpha = 0.78f),
-                                0.48f to Color.Black.copy(alpha = 0.94f),
-                                0.55f to Color.Black.copy(alpha = 0.96f),
-                                0.70f to Color.Black.copy(alpha = 0.98f),
-                                0.85f to Color.Black.copy(alpha = 0.99f),
-                                1f to Color.Black,
+                                0.55f to Color.Transparent,
+                                0.66f to Color.Black.copy(alpha = 0.10f),
+                                0.76f to Color.Black.copy(alpha = 0.30f),
+                                0.86f to Color.Black.copy(alpha = 0.58f),
+                                0.94f to Color.Black.copy(alpha = 0.82f),
+                                1f to Color.Black.copy(alpha = 0.92f),
                             ),
                         ),
                 )
@@ -272,6 +244,22 @@ private fun MokaCoverRow(
                             Color.White.copy(alpha = 0.12f),
                             RoundedCornerShape(8.dp),
                         ),
+                )
+                // A tight scrim right behind the words: the cover keeps its picture, the caption keeps
+                // its contrast. This is where the legibility comes from now.
+                Box(
+                    modifier =
+                        Modifier
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .height(58.dp)
+                            .background(
+                                Brush.verticalGradient(
+                                    0f to Color.Transparent,
+                                    0.45f to Color.Black.copy(alpha = 0.42f),
+                                    1f to Color.Black.copy(alpha = 0.72f),
+                                ),
+                            ),
                 )
                 Column(
                     modifier = Modifier.align(Alignment.BottomStart).padding(start = 6.dp, end = 6.dp, bottom = 5.dp),
@@ -325,21 +313,6 @@ private fun MokaCoverRow(
     }
 }
 
-@Composable
-private fun MokaHeaderAction(
-    onClick: () -> Unit,
-    icon: () -> ImageVector,
-) {
-    MokaPressable(onClick = onClick) {
-        Icon(
-            imageVector = icon(),
-            contentDescription = null,
-            tint = MokaInk,
-            // One size for header actions, the same 20dp the row play glyph uses.
-            modifier = Modifier.size(20.dp),
-        )
-    }
-}
 
 /** The MOKA wordmark: three rounded bars, then the name. */
 @Composable
