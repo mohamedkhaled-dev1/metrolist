@@ -51,6 +51,9 @@ object Onda {
     val Background = Color(0xFF000000)
     val Card = Color(0xFF0C0C0D)
     val Raised = Color(0xFF141416)
+
+    /** The one glass for floating chrome: the tab capsule and the mini player both use it. */
+    val Glass = Color(0xD91A1A1E)
     val Border = Color(0xFF1E1E20)
     val Accent = Color(0xFFFFFFFF)
     val Text = Color(0xFFFFFFFF)
@@ -479,3 +482,4 @@ fun formatOndaDuration(millis: Long): String {
     val seconds = totalSeconds % 60
     return "$minutes:${seconds.toString().padStart(2, '0')}"
 }
+
