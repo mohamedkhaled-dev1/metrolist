@@ -123,14 +123,14 @@ internal enum class OndaTab(
     Search("Search", MetrolistIcons.Outlined.Search, MetrolistIcons.Filled.Search),
 }
 
+private val exploreScreen = Screen.Browse(browseId = "FEmusic_explore", title = "Discover")
+
 private fun ondaTabFor(route: Screen?): OndaTab? =
     when (route) {
         Screen.Home -> OndaTab.Home
         Screen.Search -> OndaTab.Search
         Screen.Library -> OndaTab.Library
-        // Only the Explore tab highlights Explore; a browse page opened from anywhere else is a
-        // detail screen and must not claim the tab.
-        Screen.Explore -> OndaTab.Explore
+        is Screen.Browse -> OndaTab.Explore
         else -> null
     }
 
@@ -167,7 +167,7 @@ fun MetrolistNavigationScaffold(
             onSelect = { tab ->
                 when (tab) {
                     OndaTab.Home -> navigator.navigate(Screen.Home)
-                    OndaTab.Explore -> navigator.navigate(Screen.Explore)
+                    OndaTab.Explore -> navigator.navigate(exploreScreen)
                     OndaTab.Library -> navigator.navigate(Screen.Library)
                     OndaTab.Search -> navigator.navigate(Screen.Search)
                 }
@@ -262,8 +262,6 @@ internal fun OndaBottomBar(
                     .background(
                         Brush.verticalGradient(
                             if (floating) {
-                                // One material with the mini player: same 85% alpha, so the two read
-                                // as one piece of glass rather than two different opacities.
                                 listOf(Color(0xD92E2E34), Color(0xD91A1A1E))
                             } else {
                                 listOf(Color(0x992E2E34), Color(0xA81A1A1E))
@@ -347,7 +345,7 @@ private fun OndaMenuSheet(
                 OndaMenuTile(
                     icon = MetrolistIcons.Outlined.GridView,
                     label = "Browse",
-                    onClick = { onNavigate(Screen.Explore) },
+                    onClick = { onNavigate(exploreScreen) },
                     modifier = Modifier.weight(1f),
                 )
                 OndaMenuTile(
@@ -388,6 +386,7 @@ private fun OndaMenuSheet(
         }
     }
 }
+
 
 
 
