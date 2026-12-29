@@ -93,12 +93,10 @@ fun MokaHomeScreen(
                 letterSpacing = (-0.6).sp,
                 modifier = Modifier.weight(1f),
             )
-            // The three actions stay out in the open, as they were before the wordmark went: the
-            // title is the top line, the actions are the right edge.
             Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                MokaHeaderAction(onClick = onHistoryClick, label = "History") { MetrolistIcons.Outlined.MusicHistory }
-                MokaHeaderAction(onClick = onListenTogetherClick, label = "Listen together") { MetrolistIcons.Outlined.Group }
-                MokaHeaderAction(onClick = onAccountClick, label = "Account") { MetrolistIcons.Outlined.AccountCircle }
+                MokaHeaderAction(onClick = onHistoryClick) { MetrolistIcons.Outlined.MusicHistory }
+                MokaHeaderAction(onClick = onListenTogetherClick) { MetrolistIcons.Outlined.Group }
+                MokaHeaderAction(onClick = onAccountClick) { MetrolistIcons.Outlined.AccountCircle }
             }
         }
 
@@ -221,10 +219,6 @@ private fun MokaCoverRow(
                             // Multi-stop ramp: the floor is reached where the caption starts (49% of
                             // the card) and the ramp is long enough that no step reads as a line.
                             Brush.verticalGradient(
-                                // The picture is the point. Nothing over it until two thirds down,
-                                // then a short ramp that is solid only in the last strip behind the
-                                // caption. Legibility comes from the local scrim below, not from
-                                // darkening the whole cover.
                                 0f to Color.Transparent,
                                 0.55f to Color.Transparent,
                                 0.66f to Color.Black.copy(alpha = 0.10f),
@@ -245,8 +239,6 @@ private fun MokaCoverRow(
                             RoundedCornerShape(8.dp),
                         ),
                 )
-                // A tight scrim right behind the words: the cover keeps its picture, the caption keeps
-                // its contrast. This is where the legibility comes from now.
                 Box(
                     modifier =
                         Modifier
@@ -313,6 +305,21 @@ private fun MokaCoverRow(
     }
 }
 
+@Composable
+private fun MokaHeaderAction(
+    onClick: () -> Unit,
+    icon: () -> ImageVector,
+) {
+    MokaPressable(onClick = onClick) {
+        Icon(
+            imageVector = icon(),
+            contentDescription = null,
+            tint = MokaInk,
+            // One size for header actions, the same 20dp the row play glyph uses.
+            modifier = Modifier.size(20.dp),
+        )
+    }
+}
 
 /** The MOKA wordmark: three rounded bars, then the name. */
 @Composable
@@ -575,6 +582,7 @@ private fun titleWithoutArtist(title: String, artist: String): String {
     }
     return title
 }
+
 
 
 
