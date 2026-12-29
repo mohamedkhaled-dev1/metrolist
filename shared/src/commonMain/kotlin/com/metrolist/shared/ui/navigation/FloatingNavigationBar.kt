@@ -57,7 +57,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.metrolist.shared.ui.components.MokaArtworkTint
+import com.metrolist.shared.ui.components.mokaGlass
 import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
@@ -124,6 +124,13 @@ private fun <T> FloatingNavigationBar(
         modifier =
             modifier
                 .fillMaxWidth()
+                // The scrim: the page dissolves into the bar and the gesture area instead of
+                // running into it.
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color.Transparent, Color.Black.copy(alpha = 0.62f)),
+                    ),
+                )
                 .windowInsetsPadding(ShortNavigationBarDefaults.windowInsets)
                 .padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 8.dp),
     ) {
@@ -132,22 +139,10 @@ private fun <T> FloatingNavigationBar(
                 Modifier
                     .fillMaxWidth()
                     .height(FloatingBarHeight)
-                    .clip(CircleShape)
-                    .border(1.dp, Color.White.copy(alpha = 0.10f), CircleShape),
+                    // Real backdrop blur, dark tint and a hairline border; an almost opaque dark
+                    // surface on anything that cannot blur.
+                    .mokaGlass(CircleShape),
         ) {
-            // The artwork blur under a dark veil: the capsule reads as glass over whatever is
-            // playing, from the cached bitmap, never a live effect per frame.
-            MokaArtworkTint(modifier = Modifier.matchParentSize(), scrimAlpha = 0.62f)
-            Box(
-                modifier =
-                    Modifier
-                        .matchParentSize()
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(Color(0x992E2E34), Color(0xA81A1A1E)),
-                            ),
-                        ),
-            )
             Row(
                 modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
