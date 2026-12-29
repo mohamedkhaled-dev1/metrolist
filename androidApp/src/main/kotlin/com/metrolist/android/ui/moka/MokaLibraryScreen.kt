@@ -35,12 +35,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.haptics.MokaHapticIntent
 import com.metrolist.shared.ui.haptics.MokaMotion
 import com.metrolist.shared.ui.haptics.MokaPressable
-import com.metrolist.shared.ui.screens.LibraryAutoPlaylist
 
 /**
  * MOKA library, to the 29376 layout: wordmark and chrome actions, the title, a search field, the
@@ -52,8 +50,6 @@ fun MokaLibraryScreen(
     @Suppress("UNUSED_PARAMETER") downloads: List<MokaShelfItem>,
     recentlyAdded: List<MokaShelfItem>,
     onOpenFilter: (MokaLibraryFilter) -> Unit,
-    autoPlaylists: List<LibraryAutoPlaylist> = emptyList(),
-    onAutoPlaylistClick: (String) -> Unit = {},
     onSearchClick: () -> Unit,
     onSeeAll: (String) -> Unit,
     onItemClick: (String) -> Unit,
@@ -64,29 +60,27 @@ fun MokaLibraryScreen(
     onListenTogetherClick: () -> Unit = {},
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
+        // The page title is the top line here too: no wordmark, and the three chrome actions are the
+        // same 20dp Material glyphs Home and Explore use, not the hand-drawn 16dp set this page had.
         Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 18.dp, top = 12.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 16.dp, top = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            MokaLibraryWordmark()
-            Spacer(Modifier.weight(1f))
-            Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                // One set, one order, on every page: history, people, account. Search is the field
-                // under the title on this page, so it does not need a header slot as well.
-                MokaLibraryHeaderAction(onClick = onHistoryClick) { MetrolistIcons.Outlined.MusicHistory }
-                MokaLibraryHeaderAction(onClick = onListenTogetherClick) { MetrolistIcons.Outlined.Group }
-                MokaLibraryHeaderAction(onClick = onAccountClick) { MetrolistIcons.Outlined.AccountCircle }
+            Text(
+                text = "Library",
+                color = MokaInk,
+                fontSize = 36.sp,
+                lineHeight = 43.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = (-0.6).sp,
+                modifier = Modifier.weight(1f),
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                MokaHeaderAction(onClick = onHistoryClick, label = "History") { MetrolistIcons.Outlined.MusicHistory }
+                MokaHeaderAction(onClick = onListenTogetherClick, label = "Listen together") { MetrolistIcons.Outlined.Group }
+                MokaHeaderAction(onClick = onAccountClick, label = "Account") { MetrolistIcons.Outlined.AccountCircle }
             }
         }
-        Text(
-            text = "Library",
-            color = MokaInk,
-            fontSize = 35.sp,
-            lineHeight = 42.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = (-0.8).sp,
-            modifier = Modifier.padding(start = 14.dp, top = 18.dp),
-        )
         Row(
             modifier =
                 Modifier
@@ -115,70 +109,6 @@ fun MokaLibraryScreen(
         MokaCountCard(glyphIndex = 1, label = "Albums", count = counts.albums) { onOpenFilter(MokaLibraryFilter.ALBUMS) }
         MokaCountCard(glyphIndex = 2, label = "Songs", count = counts.songs) { onOpenFilter(MokaLibraryFilter.SONGS) }
         MokaCountCard(glyphIndex = 4, label = "Downloaded", count = counts.downloaded) { onOpenFilter(MokaLibraryFilter.DOWNLOADED) }
-
-        if (autoPlaylists.isNotEmpty()) {
-            Spacer(Modifier.height(14.dp))
-            Text(
-                text = "Playlists",
-                color = MokaInk,
-                fontSize = 22.sp,
-                lineHeight = 26.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = (-0.4).sp,
-                modifier = Modifier.padding(start = 14.dp),
-            )
-            Spacer(Modifier.height(6.dp))
-            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp)) {
-                autoPlaylists.forEach { playlist ->
-                    Row(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .clickable { onAutoPlaylistClick(playlist.type) }
-                                .padding(vertical = 7.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Box(
-                            modifier =
-                                Modifier
-                                    .size(52.dp)
-                                    .clip(RoundedCornerShape(6.dp))
-                                    .background(MokaChip),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                imageVector = playlist.icon,
-                                contentDescription = null,
-                                tint = MokaInk,
-                                modifier = Modifier.size(22.dp),
-                            )
-                        }
-                        Spacer(Modifier.width(14.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                text = playlist.title,
-                                color = MokaInk,
-                                fontSize = 17.sp,
-                                lineHeight = 21.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Spacer(Modifier.height(2.dp))
-                            Text(
-                                text = playlist.subtitle,
-                                color = MokaMuted,
-                                fontSize = 14.sp,
-                                lineHeight = 18.sp,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                        MokaChevron()
-                    }
-                }
-            }
-        }
 
         Spacer(Modifier.height(14.dp))
         Row(
@@ -245,7 +175,7 @@ fun MokaLibraryScreen(
                         fontSize = 13.5.sp,
                         lineHeight = 16.sp,
                         fontWeight = FontWeight.Medium,
-                        maxLines = if (Settings.shared.multilineSongTitles) 3 else 1,
+                        maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Spacer(Modifier.height(1.dp))
@@ -437,7 +367,5 @@ private fun MokaLibraryGlyph(glyphIndex: Int) {
         }
     }
 }
-
-
 
 
