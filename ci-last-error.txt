@@ -1,12 +1,11 @@
 == matches ==
 12:To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
-185:    Unresolved reference 'Sentry'.
-192:FAILURE: Build failed with an exception.
-194:* What went wrong:
-195:Execution failed for task ':androidApp:compileMokaKotlin' (registered by plugin 'com.android.internal.application').
-199:         Unresolved reference 'Sentry'.
+187:FAILURE: Build failed with an exception.
+189:* What went wrong:
+190:Execution failed for task ':androidApp:compileMokaKotlin' (registered by plugin 'com.android.internal.application').
 == context around the first kotlin error ==
 == last 60 lines ==
+  Kotlin compiler warning
     Unused return value of 'invoke'.
     Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/deviceconnect/DeviceConnectRemote.kt:513
 Problem found: Kotlin compiler: DEPRECATION (id: DEPRECATION, in kotlin > compiler:warning)
@@ -28,20 +27,19 @@ Problem found: Kotlin compiler: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS (id: TYP
 
 > Task :shared:mergeAndroidMainGeneratedProguardFiles
 > Task :shared:exportAndroidMainConsumerProguardFiles
-> Task :shared:compressAndroidMainJavaRes
+> Task :shared:compressAndroidMainJavaRes FROM-CACHE
 > Task :shared:mergeAndroidMainJavaResource
 > Task :shared:bundleAndroidMainClassesToCompileJar
 > Task :shared:bundleAndroidMainClassesToRuntimeJar
 > Task :shared:createFullJarAndroidMain
 > Task :shared:syncAndroidMainLibJars
 > Task :shared:bundleAndroidMainLocalLintAar
-> Task :androidApp:compileMokaKotlin
-Problem found: Kotlin compiler: UNRESOLVED_IMPORT (id: UNRESOLVED_IMPORT, in kotlin > compiler:error)
-  Kotlin compiler error
-    Unresolved reference 'Sentry'.
-    Location: /home/runner/work/metrolist/metrolist/androidApp/src/release/kotlin/com/metrolist/android/utils/SentryManager.kt:18
 
 > Task :androidApp:compileMokaKotlin FAILED
+Problem found: Kotlin compiler: NAMED_PARAMETER_NOT_FOUND (id: NAMED_PARAMETER_NOT_FOUND, in kotlin > compiler:error)
+  Kotlin compiler error
+    No parameter with name 'autoPlaylists' found.
+    Location: /home/runner/work/metrolist/metrolist/androidApp/src/main/kotlin/com/metrolist/android/ui/screens/LibraryScreen.kt:570
 
 [Incubating] Problems report is available at: file:///home/runner/work/metrolist/metrolist/build/reports/problems/problems-report.html
 
@@ -50,20 +48,20 @@ FAILURE: Build failed with an exception.
 * What went wrong:
 Execution failed for task ':androidApp:compileMokaKotlin' (registered by plugin 'com.android.internal.application').
 > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-   > Kotlin compiler: UNRESOLVED_IMPORT
+   > Kotlin compiler: NAMED_PARAMETER_NOT_FOUND
        Kotlin compiler error
-         Unresolved reference 'Sentry'.
-         Location: /home/runner/work/metrolist/metrolist/androidApp/src/release/kotlin/com/metrolist/android/utils/SentryManager.kt:18
+         No parameter with name 'autoPlaylists' found.
+         Location: /home/runner/work/metrolist/metrolist/androidApp/src/main/kotlin/com/metrolist/android/ui/screens/LibraryScreen.kt:570
 
 * Try:
 > Run with --stacktrace option to get the stack trace.
 > Run with --info or --debug option to get more log output.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 5m 6s
-120 actionable tasks: 99 executed, 21 from cache
+BUILD FAILED in 3m 52s
+117 actionable tasks: 79 executed, 38 from cache
 
 Publishing Build Scan to Develocity...
-https://gradle.com/s/v7irsgsnusrrg
+https://gradle.com/s/juwh2jke3w2ke
 
 Configuration cache entry stored.
