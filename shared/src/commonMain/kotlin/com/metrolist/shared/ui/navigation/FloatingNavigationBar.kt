@@ -49,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -57,6 +58,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.metrolist.shared.ui.components.MokaGlassDiagnostics
 import com.metrolist.shared.ui.components.mokaGlass
 import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.haptics.HapticEvent
@@ -136,7 +138,8 @@ private fun <T> FloatingNavigationBar(
                     .height(FloatingBarHeight)
                     // Real backdrop blur, dark tint and a hairline border; an almost opaque dark
                     // surface on anything that cannot blur.
-                    .mokaGlass(CircleShape),
+                    .mokaGlass(CircleShape)
+                    .onGloballyPositioned { MokaGlassDiagnostics.barBounds = it.boundsInRoot() },
         ) {
             Row(
                 modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp),
