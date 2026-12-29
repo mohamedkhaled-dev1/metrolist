@@ -955,6 +955,10 @@ fun PlayerScreen(
         else -> RepeatMode.OFF
     }
     var showSleepTimerDialog by remember { mutableStateOf(false) }
+    // The player's overflow opens the same menu the platform builds for the song, so the two lists
+    // cannot drift apart. Queue is the one player-only entry the song menu does not carry.
+    var showPlayerMenu by remember { mutableStateOf(false) }
+    var showSongDetails by remember { mutableStateOf(false) }
 
     NavigationBackHandler(enabled = uiState.isLyricsVisible && !uiState.isQueueVisible) {
         viewModel.setLyricsVisible(false)
@@ -1006,6 +1010,7 @@ fun PlayerScreen(
         onRepeat = { viewModel.toggleRepeat() },
         onArtistClick = onNavigateToArtist,
         onShowSleepTimer = { showSleepTimerDialog = true },
+        onShowMenu = { showPlayerMenu = true },
         modifier = modifier,
         volume = volume,
         onVolumeChange = { level -> playerConnection?.setVolume(level) },
@@ -1013,6 +1018,35 @@ fun PlayerScreen(
         // gesture reverses mid-drag instead of snapping at the end.
         expandProgress = { bottomSheetState.progress },
     )
+
+    if (showPlayerMenu) {
+        platform.PlayerMenu(
+            viewModel = viewModel,
+            onDismiss = { showPlayerMenu = false },
+            onNavigateToAlbum = onNavigateToAlbum,
+            onNavigateToArtist = onNavigateToArtist,
+            onNavigateToListenTogether = onNavigateToListenTogether,
+            onShowSongDetails = {
+                showPlayerMenu = false
+                showSongDetails = true
+            },
+            extraActions =
+                listOf(
+                    PlayerMenuAction(
+                        icon = MetrolistIcons.AutoMirrored.Outlined.QueueMusic,
+                        title = "Queue",
+                        onClick = {
+                            showPlayerMenu = false
+                            viewModel.setQueueVisible(true)
+                        },
+                    ),
+                ),
+        )
+    }
+
+    if (showSongDetails) {
+        platform.SongDetailsSheet(viewModel = viewModel, onDismiss = { showSongDetails = false })
+    }
 
     if (showSleepTimerDialog) {
         SleepTimerDialog(
