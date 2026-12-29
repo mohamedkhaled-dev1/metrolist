@@ -196,6 +196,7 @@ import com.metrolist.android.ui.components.DesktopMiniPlayerHeight
 import com.metrolist.android.ui.components.MiniPlayer
 import com.metrolist.android.ui.components.calculateMiniPlayerInsets
 import com.metrolist.android.ui.moka.MokaPageHeader
+import com.metrolist.android.ui.moka.MokaSearchEntry
 import com.metrolist.android.ui.components.calculateNavigationContentInset
 import com.metrolist.android.ui.components.shouldUseDesktopCaption
 import com.metrolist.android.ui.components.shouldUseDesktopMiniPlayer
@@ -2712,12 +2713,15 @@ fun getEntryProvider(
                 // Explore is a tab, so it draws the MOKA header itself instead of a Material bar.
                 showTopBar = false,
                 pageHeader = {
-                    MokaPageHeader(
-                        title = "Discover",
-                        onHistoryClick = { navigator.navigate(Screen.History) },
-                        onListenTogetherClick = { navigator.navigate(Screen.ListenTogether) },
-                        onAccountClick = onAccountClick,
-                    )
+                    Column {
+                        MokaPageHeader(
+                            title = "Discover",
+                            onHistoryClick = { navigator.navigate(Screen.History) },
+                            onListenTogetherClick = { navigator.navigate(Screen.ListenTogether) },
+                            onAccountClick = onAccountClick,
+                        )
+                        MokaSearchEntry(onClick = { navigator.navigate(Screen.Search) })
+                    }
                 },
                 onNavigateToAlbum = { albumId -> navigator.navigate(Screen.Album(albumId)) },
                 onNavigateToArtist = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
