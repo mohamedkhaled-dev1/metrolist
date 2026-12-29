@@ -562,7 +562,9 @@ fun LibraryScreen(
                         Modifier
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState())
-                            .padding(top = mokaTopPadding, bottom = miniPlayerInset + 16.dp),
+                            // The pill inset alone left the last rows under the floating "New playlist"
+                            // button, which sits above the pill: reserve its height too.
+                            .padding(top = mokaTopPadding, bottom = miniPlayerInset + 104.dp),
                 ) {
                     MokaLibraryScreen(
                         autoPlaylists = autoPlaylists,
