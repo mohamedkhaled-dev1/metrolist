@@ -15,6 +15,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -47,6 +51,28 @@ data class PlayerMenuAction(
     val onClick: () -> Unit,
 )
 
+/**
+ * Optional presentation for the menu rows. Left null, the rows keep the app's Material look; the
+ * player provides it so its menu wears the same material as the page it opens from.
+ */
+data class PlayerMenuStyle(
+    val containerColor: Color? = null,
+    val contentColor: Color? = null,
+    val descriptionColor: Color? = null,
+    val titleStyle: TextStyle? = null,
+    val descriptionStyle: TextStyle? = null,
+    val tileColor: Color? = null,
+    val tileContentColor: Color? = null,
+    val tileTitleStyle: TextStyle? = null,
+    val iconSize: Dp? = null,
+    val tileIconSize: Dp? = null,
+    val rowGap: Dp? = null,
+    val tileGap: Dp? = null,
+    val cornerRadius: Dp? = null,
+)
+
+val LocalPlayerMenuStyle = staticCompositionLocalOf<PlayerMenuStyle?> { null }
+
 @Composable
 fun PlayerMenuActionGroup(
     actions: List<PlayerMenuAction>,
@@ -54,18 +80,20 @@ fun PlayerMenuActionGroup(
 ) {
     if (actions.isEmpty()) return
 
+    val style = LocalPlayerMenuStyle.current
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        verticalArrangement = Arrangement.spacedBy(style?.rowGap ?: 2.dp),
     ) {
         actions.forEachIndexed { index, action ->
             val shape =
-                when {
-                    actions.size == 1 -> RoundedCornerShape(28.dp)
-                    index == 0 -> RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 6.dp, bottomEnd = 6.dp)
-                    index == actions.lastIndex -> RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 28.dp, bottomEnd = 28.dp)
-                    else -> RoundedCornerShape(6.dp)
-                }
+                style?.cornerRadius?.let { RoundedCornerShape(it) }
+                    ?: when {
+                        actions.size == 1 -> RoundedCornerShape(28.dp)
+                        index == 0 -> RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 6.dp, bottomEnd = 6.dp)
+                        index == actions.lastIndex -> RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 28.dp, bottomEnd = 28.dp)
+                        else -> RoundedCornerShape(6.dp)
+                    }
             Card(
                 onClick = action.onClick,
                 enabled = action.enabled,
@@ -79,7 +107,8 @@ fun PlayerMenuActionGroup(
                 shape = shape,
                 colors =
                     CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        containerColor = style?.containerColor ?: MaterialTheme.colorScheme.surfaceContainerHigh,
+                        contentColor = style?.contentColor ?: Color.Unspecified,
                     ),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
             ) {
@@ -90,12 +119,12 @@ fun PlayerMenuActionGroup(
                             .padding(horizontal = 20.dp, vertical = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    PlayerMenuActionIcon(action, Modifier.size(24.dp))
+                    PlayerMenuActionIcon(action, Modifier.size(style?.iconSize ?: 24.dp), tint = style?.contentColor)
                     Spacer(Modifier.width(16.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
                             text = action.title,
-                            style = MaterialTheme.typography.titleMedium,
+                            style = style?.titleStyle ?: MaterialTheme.typography.titleMedium,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -103,8 +132,8 @@ fun PlayerMenuActionGroup(
                             Spacer(Modifier.height(2.dp))
                             Text(
                                 text = description,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = style?.descriptionStyle ?: MaterialTheme.typography.bodyMedium,
+                                color = style?.descriptionColor ?: MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -125,23 +154,25 @@ fun PlayerMenuPrimaryActions(
     if (actions.isEmpty()) return
 
     val appColorScheme = LocalPlayerAppColorScheme.current ?: MaterialTheme.colorScheme
+    val style = LocalPlayerMenuStyle.current
 
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        horizontalArrangement = Arrangement.spacedBy(style?.tileGap ?: 2.dp),
     ) {
         actions.forEachIndexed { index, action ->
             val shape =
-                when {
-                    actions.size == 1 -> RoundedCornerShape(28.dp)
-                    index == 0 -> RoundedCornerShape(topStart = 28.dp, bottomStart = 28.dp, topEnd = 6.dp, bottomEnd = 6.dp)
-                    index == actions.lastIndex -> RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 28.dp, bottomEnd = 28.dp)
-                    else -> RoundedCornerShape(6.dp)
-                }
+                style?.cornerRadius?.let { RoundedCornerShape(it) }
+                    ?: when {
+                        actions.size == 1 -> RoundedCornerShape(28.dp)
+                        index == 0 -> RoundedCornerShape(topStart = 28.dp, bottomStart = 28.dp, topEnd = 6.dp, bottomEnd = 6.dp)
+                        index == actions.lastIndex -> RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 28.dp, bottomEnd = 28.dp)
+                        else -> RoundedCornerShape(6.dp)
+                    }
             Surface(
                 shape = shape,
-                color = appColorScheme.secondaryContainer,
-                contentColor = appColorScheme.onSecondaryContainer,
+                color = style?.tileColor ?: appColorScheme.secondaryContainer,
+                contentColor = style?.tileContentColor ?: appColorScheme.onSecondaryContainer,
                 modifier =
                     Modifier
                         .weight(1f)
@@ -172,11 +203,11 @@ fun PlayerMenuPrimaryActions(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    PlayerMenuActionIcon(action, Modifier.size(28.dp))
+                    PlayerMenuActionIcon(action, Modifier.size(style?.tileIconSize ?: 28.dp), tint = style?.tileContentColor)
                     Spacer(Modifier.height(8.dp))
                     Text(
                         text = action.title,
-                        style = MaterialTheme.typography.titleSmall,
+                        style = style?.tileTitleStyle ?: MaterialTheme.typography.titleSmall,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -190,9 +221,12 @@ fun PlayerMenuPrimaryActions(
 fun PlayerMenuActionIcon(
     action: PlayerMenuAction,
     modifier: Modifier = Modifier,
+    tint: Color? = null,
 ) {
     if (action.isLoading) {
         ContainedLoadingIndicator(modifier)
+    } else if (tint != null) {
+        Icon(action.icon, contentDescription = null, modifier = modifier, tint = tint)
     } else {
         Icon(action.icon, contentDescription = null, modifier = modifier)
     }
