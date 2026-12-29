@@ -806,23 +806,6 @@ fun ondaTimeText(millis: Long): String {
     return "$minutes:${if (seconds < 10) "0$seconds" else "$seconds"}"
 }
 
-@Composable
-private fun PlayerFooterLabel(
-    text: String,
-    highlighted: Boolean = false,
-    onClick: () -> Unit,
-) {
-    MokaPressTarget(onClick = onClick) {
-        Text(
-            text = text,
-            color = if (highlighted) MokaInk else MokaMuted,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 0.4.sp,
-            modifier = Modifier.padding(vertical = 8.dp, horizontal = 6.dp),
-        )
-    }
-}
 
 
 
