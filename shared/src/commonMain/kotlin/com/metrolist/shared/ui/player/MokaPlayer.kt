@@ -67,6 +67,7 @@ import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import coil3.compose.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.MokaTransportIcons
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.viewmodels.PlayerViewModel
 
@@ -350,7 +351,7 @@ private fun MokaLyricsPage(
             ) {
                 MokaPressTarget(onClick = onPrevious, modifier = Modifier.size(44.dp)) {
                     Icon(
-                        imageVector = MetrolistIcons.Rounded.SkipPrevious,
+                        imageVector = MokaTransportIcons.SkipBack,
                         contentDescription = "Previous",
                         tint = Color.White,
                         modifier = Modifier.size(30.dp),
@@ -359,7 +360,7 @@ private fun MokaLyricsPage(
                 Spacer(Modifier.width(28.dp))
                 MokaPressTarget(onClick = onPlayPause, modifier = Modifier.size(56.dp)) {
                     Icon(
-                        imageVector = if (isPlaying) MetrolistIcons.Filled.Pause else MetrolistIcons.Filled.PlayArrow,
+                        imageVector = if (isPlaying) MokaTransportIcons.Pause else MetrolistIcons.Filled.PlayArrow,
                         contentDescription = if (isPlaying) "Pause" else "Play",
                         tint = Color.White,
                         modifier = Modifier.size(44.dp),
@@ -368,7 +369,7 @@ private fun MokaLyricsPage(
                 Spacer(Modifier.width(28.dp))
                 MokaPressTarget(onClick = onNext, modifier = Modifier.size(44.dp)) {
                     Icon(
-                        imageVector = MetrolistIcons.Rounded.SkipNext,
+                        imageVector = MokaTransportIcons.SkipForward,
                         contentDescription = "Next",
                         tint = Color.White,
                         modifier = Modifier.size(30.dp),
