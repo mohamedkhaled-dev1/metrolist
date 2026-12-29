@@ -432,7 +432,8 @@ fun MiniPlayer(
                 playbackEnabled = true,
                 swipeThresholdPx = swipeThreshold,
                 isVisible = true,
-                containerColorOverride = com.metrolist.android.ui.onda.Onda.Raised,
+                // Same 85% glass as the tab capsule: the pill and the bar are one material.
+                containerColorOverride = com.metrolist.android.ui.onda.Onda.Glass,
                 contentColorOverride = com.metrolist.android.ui.onda.Onda.Text,
                 heightOverride = 56.dp,
                 cornerRadiusOverride = 28.dp,
@@ -1438,4 +1439,5 @@ private fun Modifier.ondaMiniProgress(progress: () -> Float): Modifier =
             drawRect(color = OndaMiniAccent, size = Size(size.width * fraction, barHeight))
         }
     }
+
 
