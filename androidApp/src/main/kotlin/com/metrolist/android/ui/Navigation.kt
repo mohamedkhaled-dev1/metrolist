@@ -285,6 +285,17 @@ internal fun OndaBottomBar(
             onOccupiedHeightChanged(OndaBottomBarTopPadding + measuredCapsule + bottomAir + systemBottom)
         }
     }
+    // The gap is the one number that settles the spacing question, so it goes to the log, not the UI.
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(1500)
+        val pill = MokaGlassDiagnostics.pillBounds
+        val bar = MokaGlassDiagnostics.barBounds
+        if (!pill.isEmpty && !bar.isEmpty) {
+            val density = LocalDensity.current.density
+            val gapDp = (bar.top - pill.bottom) / density
+            println("MokaGlass gap=%.1fdp pillBottom=%d barTop=%d density=%.3f".format(gapDp, pill.bottom.toInt(), bar.top.toInt(), density))
+        }
+    }
     Column(
         modifier =
             modifier
@@ -304,6 +315,7 @@ internal fun OndaBottomBar(
                     // The capsule is glass over the page, and reports its bounds for the overlay.
                     .mokaGlass(RoundedCornerShape(22.5.dp), borderAlpha = if (floating) 0.14f else 0.10f)
                     .onSizeChanged { capsuleHeightPx = it.height }
+                    .onGloballyPositioned { MokaGlassDiagnostics.barBounds = it.boundsInRoot() }
                     .padding(vertical = OndaBottomBarInnerPadding),
             verticalAlignment = Alignment.CenterVertically,
         ) {
