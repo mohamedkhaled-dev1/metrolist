@@ -1,8 +1,6 @@
 == matches ==
-105:    Unresolved reference 'LocalMokaHaze'.
 110:FAILURE: Build failed with an exception.
 112:* What went wrong:
-117:         Unresolved reference 'LocalMokaHaze'.
 == last 40 lines ==
   Kotlin compiler warning
     Java type mismatch: inferred type is 'String?', but 'String' was expected.
@@ -15,10 +13,10 @@ Problem found: Kotlin compiler: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS (id: TYP
 > Task :shared:bundleAndroidMainClassesToCompileJar
 
 > Task :androidApp:compileDebugKotlin FAILED
-Problem found: Kotlin compiler: UNRESOLVED_REFERENCE (id: UNRESOLVED_REFERENCE, in kotlin > compiler:error)
+Problem found: Kotlin compiler: WRONG_ANNOTATION_TARGET (id: WRONG_ANNOTATION_TARGET, in kotlin > compiler:error)
   Kotlin compiler error
-    Unresolved reference 'LocalMokaHaze'.
-    Location: /home/runner/work/metrolist/metrolist/androidApp/src/main/kotlin/com/metrolist/android/ui/MetrolistApp.kt:1002
+    This annotation is not applicable to target 'top level property with backing field'. Applicable targets: function, type usage, type parameter, getter
+    Location: /home/runner/work/metrolist/metrolist/androidApp/src/main/kotlin/com/metrolist/android/ui/Navigation.kt:141
 
 [Incubating] Problems report is available at: file:///home/runner/work/metrolist/metrolist/build/reports/problems/problems-report.html
 
@@ -27,20 +25,20 @@ FAILURE: Build failed with an exception.
 * What went wrong:
 Execution failed for task ':androidApp:compileDebugKotlin' (registered by plugin 'com.android.internal.application').
 > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-   > Kotlin compiler: UNRESOLVED_REFERENCE
+   > Kotlin compiler: WRONG_ANNOTATION_TARGET
        Kotlin compiler error
-         Unresolved reference 'LocalMokaHaze'.
-         Location: /home/runner/work/metrolist/metrolist/androidApp/src/main/kotlin/com/metrolist/android/ui/MetrolistApp.kt:1002
+         This annotation is not applicable to target 'top level property with backing field'. Applicable targets: function, type usage, type parameter, getter
+         Location: /home/runner/work/metrolist/metrolist/androidApp/src/main/kotlin/com/metrolist/android/ui/Navigation.kt:141
 
 * Try:
 > Run with --stacktrace option to get the stack trace.
 > Run with --info or --debug option to get more log output.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 3m 4s
+BUILD FAILED in 3m 34s
 41 actionable tasks: 22 executed, 19 from cache
 
 Publishing Build Scan to Develocity...
-https://gradle.com/s/n2pcyo4lzebna
+https://gradle.com/s/ezqfhtxc3l5j2
 
 Configuration cache entry stored.
