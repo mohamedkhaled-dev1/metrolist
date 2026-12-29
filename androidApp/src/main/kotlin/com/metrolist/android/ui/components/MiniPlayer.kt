@@ -84,6 +84,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -150,6 +151,7 @@ import com.metrolist.shared.ui.components.CrossfadeArtwork
 import com.metrolist.shared.ui.components.LiveBadge
 import com.metrolist.shared.ui.components.LocalMokaHaze
 import com.metrolist.shared.ui.components.MiniPlayerActions
+import com.metrolist.shared.ui.components.MokaGlassDiagnostics
 import com.metrolist.shared.ui.components.mokaGlass
 import com.metrolist.shared.ui.components.PlayerSheetSurface
 import com.metrolist.shared.ui.components.focusOutline
@@ -717,6 +719,7 @@ internal fun MiniPlayerCard(
                     scaleY = animatedScale.value
                 }.clip(RoundedCornerShape(cornerRadius))
                 .mokaGlass(RoundedCornerShape(cornerRadius))
+                .onGloballyPositioned { MokaGlassDiagnostics.pillBounds = it.boundsInRoot() }
                 .then(if (!isTv && focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
                 .focusProperties { canFocus = !isTv }
                 .testTag("mini_player_card")
