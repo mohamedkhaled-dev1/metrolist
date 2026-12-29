@@ -127,6 +127,7 @@ internal fun MokaPlayer(
     onRepeat: () -> Unit,
     onArtistClick: (String) -> Unit,
     onShowSleepTimer: () -> Unit,
+    onShowMenu: () -> Unit = {},
     modifier: Modifier = Modifier,
     volume: Float = 1f,
     onVolumeChange: (Float) -> Unit = {},
@@ -181,6 +182,7 @@ internal fun MokaPlayer(
                 viewModel.setQueueVisible(true)
             },
             onShowSleepTimer = onShowSleepTimer,
+            onShowMenu = onShowMenu,
             onSeekHaptic = { haptics.perform(HapticEvent.PRESS) },
             volume = volume,
             onVolumeChange = onVolumeChange,
