@@ -104,6 +104,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.metrolist.android.LocalMiniPlayerBottomInset
+import com.metrolist.android.ui.component.FloatingActionClearance
 import com.metrolist.android.extensions.isInternetConnected
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.playback.LocalPlayerConnection
@@ -554,6 +555,7 @@ fun LibraryScreen(
                         onNavigateToPodcast = onNavigateToPodcast,
                         onNavigateToArtist = onNavigateToArtist,
                         onNavigateToAutoPlaylist = onNavigateToAutoPlaylist ?: {},
+                        floatingActionsBottomInset = floatingActionsBottomInset,
                     )
                 }
             } else if (selectedFilter == null) {
@@ -564,7 +566,7 @@ fun LibraryScreen(
                             .verticalScroll(rememberScrollState())
                             // The pill inset alone left the last rows under the floating "New playlist"
                             // button, which sits above the pill: reserve its height too.
-                            .padding(top = mokaTopPadding, bottom = miniPlayerInset + 104.dp),
+                            .padding(top = mokaTopPadding, bottom = floatingActionsBottomInset.value + FloatingActionClearance),
                 ) {
                     MokaLibraryScreen(
                         autoPlaylists = autoPlaylists,
@@ -638,7 +640,7 @@ fun LibraryScreen(
                             .verticalScroll(rememberScrollState())
                             // Same top inset as the Moka library root: the tab-content padding was
                             // applied on top of the status bar and left a band of dead space.
-                            .padding(top = mokaTopPadding, bottom = 16.dp),
+                            .padding(top = mokaTopPadding, bottom = miniPlayerInset + 16.dp),
                 ) {
                     MokaDownloadsScreen(
                         summary = "${uiState.downloadedSongs.size} songs downloaded",
