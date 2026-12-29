@@ -245,6 +245,9 @@ fun MokaLibraryScreen(
                         fontWeight = FontWeight.Medium,
                         maxLines = if (Settings.shared.multilineSongTitles) 3 else 1,
                         overflow = TextOverflow.Ellipsis,
+                        // Full card width: without it the text measured to its own length and the
+                        // title and artist sat short of the artwork's edges.
+                        modifier = Modifier.fillMaxWidth(),
                     )
                     Spacer(Modifier.height(1.dp))
                     Text(
@@ -254,6 +257,7 @@ fun MokaLibraryScreen(
                         lineHeight = 15.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
                 }
@@ -394,6 +398,7 @@ private fun MokaLibraryGlyph(glyphIndex: Int) {
         }
     }
 }
+
 
 
 
