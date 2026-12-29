@@ -137,11 +137,11 @@ private fun ondaTabFor(route: Screen?): OndaTab? =
         else -> null
     }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
 /** Tall enough to cover the pill, the 8dp gap, the bar and the gesture area in one fade. */
 private val ScrimHeight = 190.dp
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
 fun MetrolistNavigationScaffold(
     navigator: Navigator,
     navigationState: NavigationState,
