@@ -719,8 +719,7 @@ internal fun MiniPlayerCard(
                     scaleX = animatedScale.value
                     scaleY = animatedScale.value
                 }.clip(RoundedCornerShape(cornerRadius))
-                .mokaGlass(RoundedCornerShape(cornerRadius))
-                .onGloballyPositioned { MokaGlassDiagnostics.pillBounds = it.boundsInRoot() }
+
                 .then(if (!isTv && focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
                 .focusProperties { canFocus = !isTv }
                 .testTag("mini_player_card")
@@ -760,8 +759,7 @@ internal fun MiniPlayerCard(
                 },
         cornerRadius = cornerRadius,
         elevation = 8.dp,
-        // The glass paints the surface itself, so the pill's own fill steps aside for it.
-        color = if (LocalMokaHaze.current != null && supportsNativeBlur()) Color.Transparent else backgroundColor,
+        color = backgroundColor,
         border =
             if (isModern) {
                 BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
