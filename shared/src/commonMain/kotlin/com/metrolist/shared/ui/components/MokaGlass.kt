@@ -35,13 +35,14 @@ val LocalMokaHaze = compositionLocalOf<HazeState?> { null }
  */
 private val MokaGlassFallback = Color(0xF50A0A0C)
 
-// DIAGNOSTIC BUILD: an extreme radius and almost no tint, so a working blur cannot be mistaken
-// for a flat surface. Tuned values come back after this has been seen on the device.
+// 24dp: at 1080x2400 that is a ~63px radius, enough to dissolve body text behind the chrome while
+// keeping the kernel small. Cost grows with the radius, and the radius was 120dp while it shuddered.
 private val MokaGlassStyle =
     HazeBlurStyle {
         blurEnabled(true)
-        blurRadius(120.dp)
-        backgroundColor(Color(0x0A000000))
+        blurRadius(24.dp)
+        // 65% black: text behind is a smudge, not a word, and the surface does not read as a slab.
+        backgroundColor(Color(0xA6000000))
         noiseFactor(0f)
     }
 
