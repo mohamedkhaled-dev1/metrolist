@@ -7,6 +7,10 @@ package com.metrolist.shared.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
@@ -46,6 +50,14 @@ fun Modifier.mokaGlass(
 ): Modifier {
     val state = LocalMokaHaze.current
     val glass = state != null && supportsNativeBlur()
+    // One line per surface: which path this device took. Read it with
+    //   adb logcat | grep MokaGlass
+    // path=blur means the effect ran, path=fallback means the near-opaque surface was painted.
+    val logged = remember { mutableStateOf(false) }
+    if (!logged.value) {
+        logged.value = true
+        println("MokaGlass path=${if (glass) "blur" else "fallback"} state=${state != null} native=${supportsNativeBlur()}")
+    }
     val base = this.clip(shape)
     return if (glass) {
         base
