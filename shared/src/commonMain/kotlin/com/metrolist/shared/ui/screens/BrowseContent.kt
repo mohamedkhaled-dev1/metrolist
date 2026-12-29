@@ -115,9 +115,6 @@ fun BrowseContent(
     onAlbumPlay: ((AlbumItem) -> Unit)? = null,
     isItemEnabled: (YTItem) -> Boolean = { true },
     headerContent: (@Composable () -> Unit)? = null,
-    // A tab renders its own MOKA header as the first grid item, so the Material bar is skipped.
-    showTopBar: Boolean = true,
-    pageHeader: (@Composable () -> Unit)? = null,
     songContainer: @Composable (SongItem, @Composable () -> Unit) -> Unit = { _, content -> content() },
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -137,8 +134,7 @@ fun BrowseContent(
         page.sections.any { it.items.isNotEmpty() } && page.sections.all { section -> section.items.all { it is BrowseItem } }
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        topBar = topBar@{
-            if (!showTopBar) return@topBar
+        topBar = {
             TwoRowsTopAppBar(
                 expandedHeight = 128.dp,
                 title = { expanded ->
@@ -290,9 +286,6 @@ fun BrowseContent(
                         horizontalArrangement = Arrangement.spacedBy(GridTileSpacing),
                         verticalArrangement = Arrangement.spacedBy(if (isDesktop && categoriesOnly) GridTileSpacing else GridRowSpacing),
                     ) {
-                        if (pageHeader != null) {
-                            item(key = "page_header", span = { GridItemSpan(maxLineSpan) }) { pageHeader() }
-                        }
                         if (headerContent != null) {
                             item(key = "section_actions", span = { GridItemSpan(maxLineSpan) }) { headerContent() }
                         }
