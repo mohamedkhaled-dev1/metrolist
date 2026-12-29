@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.SheetValue
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -30,6 +32,9 @@ internal fun MediaMenuBottomSheet(
     scrollContent: Boolean = true,
     model: MediaMenuModel? = null,
     canDismiss: () -> Boolean = { true },
+    containerColor: Color? = null,
+    contentColor: Color? = null,
+    sheetShape: Shape? = null,
     sheetState: ModalSheetState =
         rememberBottomSheetState(SheetValue.Hidden, confirmValueChange = { it != SheetValue.Hidden || canDismiss() }),
     content: @Composable ColumnScope.() -> Unit,
@@ -46,7 +51,9 @@ internal fun MediaMenuBottomSheet(
     AdaptiveModalBottomSheet(
         onDismissRequest = dismiss,
         sheetState = sheetState,
-        shape = ComponentShapes.BottomSheetShape,
+        shape = sheetShape ?: ComponentShapes.BottomSheetShape,
+        containerColor = containerColor ?: MaterialTheme.colorScheme.surfaceContainerLow,
+        contentColor = contentColor ?: contentColorFor(containerColor ?: MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         if (!scrollContent) {
             content()
