@@ -324,6 +324,7 @@ import com.metrolist.shared.ui.TokenLoginScreen
 import com.metrolist.shared.ui.YouTubeSyncSnackbar
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.LocalMokaHaze
+import com.metrolist.shared.ui.components.MokaGlassDiagnostics
 import com.metrolist.shared.ui.components.BottomSheet
 import com.metrolist.shared.ui.components.DISMISSED_ANCHOR
 import com.metrolist.shared.ui.components.DynamicNotificationPill
@@ -1900,6 +1901,34 @@ fun MetrolistApp(
                                     }
                                 }
                             }
+                        }
+
+                        // DIAGNOSTIC BUILD: temporary overlay, removed once the blur is confirmed on
+                        // the device. It reads the same numbers the log prints.
+                        Column(
+                            Modifier
+                                .align(Alignment.TopStart)
+                                .padding(start = 8.dp, top = 132.dp)
+                                .background(Color.Black.copy(alpha = 0.7f))
+                                .padding(6.dp),
+                        ) {
+                            val gapPx = MokaGlassDiagnostics.barBounds.top - MokaGlassDiagnostics.pillBounds.bottom
+                            val gapDp = with(LocalDensity.current) { gapPx.toDp() }
+                            Text(
+                                "src ${MokaGlassDiagnostics.sourceSize}  path ${MokaGlassDiagnostics.path}  native ${MokaGlassDiagnostics.native}",
+                                color = Color.White,
+                                fontSize = 10.sp,
+                            )
+                            Text(
+                                "pill ${MokaGlassDiagnostics.pillBounds.top.toInt()}..${MokaGlassDiagnostics.pillBounds.bottom.toInt()}  bar ${MokaGlassDiagnostics.barBounds.top.toInt()}..${MokaGlassDiagnostics.barBounds.bottom.toInt()}",
+                                color = Color.White,
+                                fontSize = 10.sp,
+                            )
+                            Text(
+                                "gap ${(gapDp.value * 10f).toInt() / 10f}dp",
+                                color = Color.White,
+                                fontSize = 10.sp,
+                            )
                         }
 
                         BottomSheet(
