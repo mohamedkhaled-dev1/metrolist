@@ -80,6 +80,7 @@ import androidx.compose.ui.unit.sp
 import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.MokaTransportIcons
 import com.metrolist.shared.ui.theme.rememberArtworkSeedColor
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.isActive
@@ -513,7 +514,7 @@ fun OndaPlayerSurface(
                     onSeek = onSeek,
                 ) {
                     Icon(
-                        imageVector = MetrolistIcons.Rounded.SkipPrevious,
+                        imageVector = MokaTransportIcons.SkipBack,
                         contentDescription = "Previous",
                         tint = MokaInk,
                         modifier = Modifier.size(32.dp),
@@ -535,7 +536,7 @@ fun OndaPlayerSurface(
                         label = "mokaPlayMorph",
                     ) { playing ->
                         Icon(
-                            imageVector = if (playing) MetrolistIcons.Filled.Pause else MetrolistIcons.Filled.PlayArrow,
+                            imageVector = if (playing) MokaTransportIcons.Pause else MetrolistIcons.Filled.PlayArrow,
                             contentDescription = if (playing) "Pause" else "Play",
                             tint = MokaInk,
                             modifier = Modifier.size(46.dp),
@@ -551,7 +552,7 @@ fun OndaPlayerSurface(
                     onSeek = onSeek,
                 ) {
                     Icon(
-                        imageVector = MetrolistIcons.Rounded.SkipNext,
+                        imageVector = MokaTransportIcons.SkipForward,
                         contentDescription = "Next",
                         tint = MokaInk,
                         modifier = Modifier.size(38.dp),
