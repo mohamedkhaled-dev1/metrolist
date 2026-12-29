@@ -1,6 +1,9 @@
 package com.metrolist.android.ui
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.ui.layout.onSizeChanged
+import dev.chrisbanes.haze.hazeSource
+import com.metrolist.shared.ui.components.LocalMokaHaze
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
@@ -136,6 +139,9 @@ private fun ondaTabFor(route: Screen?): OndaTab? =
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
+/** Tall enough to cover the pill, the 8dp gap, the bar and the gesture area in one fade. */
+private val ScrimHeight = 190.dp
+
 fun MetrolistNavigationScaffold(
     navigator: Navigator,
     navigationState: NavigationState,
@@ -183,9 +189,36 @@ fun MetrolistNavigationScaffold(
         // Floating: the page runs to the bottom edge and scrolls under the capsule, so the bar is
         // drawn over the content rather than taking a slot beneath it.
         Box(modifier.fillMaxSize().background(Onda.Background)) {
-            Box(Modifier.fillMaxSize()) {
+            // The page is the blur source, and the bar and the pill are its siblings: Haze can only
+            // sample content that is not inside the node it is applied to.
+            val haze = LocalMokaHaze.current
+            var loggedSource by remember { mutableStateOf(false) }
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .then(if (haze != null) Modifier.hazeSource(haze) else Modifier)
+                    .onSizeChanged { size ->
+                        if (!loggedSource && size.width > 0 && size.height > 0) {
+                            loggedSource = true
+                            println("MokaGlass source=${size.width}x${size.height} state=${haze != null}")
+                        }
+                    },
+            ) {
                 content()
             }
+            // One fade across the pill, the gap and the bar, rather than a band that starts at the
+            // bar's own top edge.
+            Box(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .height(ScrimHeight)
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(Color.Transparent, Color.Black.copy(alpha = 0.78f)),
+                        ),
+                    ),
+            )
             if (showBar) bar(Modifier.align(Alignment.BottomCenter))
         }
     } else {
