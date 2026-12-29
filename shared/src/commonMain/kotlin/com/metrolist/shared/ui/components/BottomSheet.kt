@@ -396,7 +396,10 @@ fun BottomSheet(
                             ).createOutline(size, layoutDirection, this)
                         }
                     if (morphCollapsedContainer) {
-                        val color = if (style != null) lerp(style.color.copy(alpha = 1f), expandedColor, progress) else expandedColor
+                        // The glass keeps its alpha. Forcing it to 1 here made the collapsed pill an
+                        // opaque #1A1A1E while the tab capsule drew the same token at 85% over the
+                        // page, which is why the pill read lighter and flatter than the bar.
+                        val color = if (style != null) lerp(style.color, expandedColor, progress) else expandedColor
                         drawOutline(outline, color)
                     }
                     // The graphicsLayer above already clips to this outline; clipping again doubles the path mask cost.
@@ -849,5 +852,6 @@ fun rememberBottomSheetState(
     }
     return state
 }
+
 
 
