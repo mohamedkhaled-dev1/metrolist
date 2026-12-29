@@ -193,15 +193,19 @@ fun MetrolistNavigationScaffold(
     if (floatingNavigation) {
         // Floating: the page runs to the bottom edge and scrolls under the capsule, so the bar is
         // drawn over the content rather than taking a slot beneath it.
-        Box(modifier.fillMaxSize().background(Onda.Background)) {
+        Box(modifier.fillMaxSize().background(Color.Black)) {
             // The page is the blur source, and the bar and the pill are its siblings: Haze can only
             // sample content that is not inside the node it is applied to.
             val haze = LocalMokaHaze.current
             var loggedSource by remember { mutableStateOf(false) }
+            // hazeSource comes before the background: the capture has to contain the page's own
+            // black, otherwise the gaps between items capture nothing and the blur leaves holes
+            // that the sharp content behind shows straight through.
             Box(
                 Modifier
                     .fillMaxSize()
                     .then(if (haze != null) Modifier.hazeSource(haze) else Modifier)
+                    .background(Color.Black)
                     .onSizeChanged { size ->
                         MokaGlassDiagnostics.sourceSize = "${size.width}x${size.height}"
                         if (!loggedSource && size.width > 0 && size.height > 0) {
@@ -212,8 +216,8 @@ fun MetrolistNavigationScaffold(
             ) {
                 content()
             }
-            // One fade across the pill, the gap and the bar, starting well above the pill so there
-            // is no hard edge anywhere in the chrome.
+            // One ramp from clear to near-black across the pill, the gap and the bar. The stops
+            // keep the band behind both surfaces almost flat, so no edge shows between them.
             Box(
                 Modifier
                     .align(Alignment.BottomCenter)
@@ -221,7 +225,27 @@ fun MetrolistNavigationScaffold(
                     .height(ScrimHeight)
                     .background(
                         Brush.verticalGradient(
-                            listOf(Color.Transparent, Color.Black.copy(alpha = 0.78f)),
+                            0f to Color.Transparent,
+                            0.35f to Color.Black.copy(alpha = 0.30f),
+                            0.60f to Color.Black.copy(alpha = 0.62f),
+                            0.85f to Color.Black.copy(alpha = 0.86f),
+                            1f to Color.Black.copy(alpha = 0.92f),
+                        ),
+                    ),
+            )
+            // Status bar scrim: the top of the page scrolls under the clock and the icons, so it
+            // gets the same treatment as the bottom, mirrored.
+            val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+            Box(
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .height(statusTop + 24.dp)
+                    .background(
+                        Brush.verticalGradient(
+                            0f to Color.Black.copy(alpha = 0.92f),
+                            0.55f to Color.Black.copy(alpha = 0.55f),
+                            1f to Color.Transparent,
                         ),
                     ),
             )
@@ -315,7 +339,7 @@ internal fun OndaBottomBar(
                     // Grows with the system font instead of clipping it; 45dp is the floor.
                     .heightIn(min = OndaBottomBarCapsuleHeight)
                     // The capsule is glass over the page, and reports its bounds for the overlay.
-                    .mokaGlass(RoundedCornerShape(22.5.dp), borderAlpha = if (floating) 0.14f else 0.10f)
+                    .mokaGlass(RoundedCornerShape(22.5.dp))
                     .onSizeChanged { capsuleHeightPx = it.height }
                     .onGloballyPositioned { MokaGlassDiagnostics.barBounds = it.boundsInRoot() }
                     .padding(vertical = OndaBottomBarInnerPadding),
@@ -431,6 +455,7 @@ private fun OndaMenuSheet(
         }
     }
 }
+
 
 
 
