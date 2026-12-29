@@ -1444,7 +1444,7 @@ fun MetrolistApp(
                         }
                     }
 
-                    Box(Modifier.fillMaxSize().hazeSource(mokaHazeState)) {
+                    Box(Modifier.fillMaxSize()) {
                         val playerHandlesBack by remember(playerBottomSheetState) {
                             derivedStateOf { playerBottomSheetState.progress > 0.2f && !playerBottomSheetState.isDismissed }
                         }
