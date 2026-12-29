@@ -50,7 +50,7 @@ fun BrowseScreen(
     artistId: String? = null,
     onBackClick: (() -> Unit)? = {},
     showTopBar: Boolean = true,
-    headerContent: (@Composable () -> Unit)? = null,
+    pageHeader: (@Composable () -> Unit)? = null,
     onNavigateToAlbum: (String) -> Unit = {},
     onNavigateToArtist: (String) -> Unit = {},
     onNavigateToPlaylist: (String, String?) -> Unit = { _, _ -> },
@@ -90,7 +90,7 @@ fun BrowseScreen(
         onRetry = viewModel.shared::load,
         onBackClick = onBackClick,
         showTopBar = showTopBar,
-        headerContent = headerContent,
+        pageHeader = pageHeader,
         onItemClick = { item, songs ->
             handleItemClick(
                 item,
