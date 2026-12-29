@@ -3,6 +3,9 @@ package com.metrolist.android.ui
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.ui.layout.onSizeChanged
 import dev.chrisbanes.haze.hazeSource
+import com.metrolist.shared.ui.components.mokaGlass
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import com.metrolist.shared.ui.components.LocalMokaHaze
 import com.metrolist.shared.ui.components.MokaGlassDiagnostics
 import androidx.compose.foundation.background
@@ -295,23 +298,9 @@ internal fun OndaBottomBar(
                     .fillMaxWidth()
                     // Grows with the system font instead of clipping it; 45dp is the floor.
                     .heightIn(min = OndaBottomBarCapsuleHeight)
-                    .clip(RoundedCornerShape(22.5.dp))
-                    .background(
-                        Brush.verticalGradient(
-                            if (floating) {
-                                // One material with the mini player: same 85% alpha, so the two read
-                                // as one piece of glass rather than two different opacities.
-                                listOf(Color(0xD92E2E34), Color(0xD91A1A1E))
-                            } else {
-                                listOf(Color(0x992E2E34), Color(0xA81A1A1E))
-                            },
-                        ),
-                    )
-                    .border(
-                        1.dp,
-                        Color.White.copy(alpha = if (floating) 0.14f else 0.10f),
-                        RoundedCornerShape(22.5.dp),
-                    )
+                    // The capsule is glass over the page, and reports its bounds for the overlay.
+                    .mokaGlass(RoundedCornerShape(22.5.dp), borderAlpha = if (floating) 0.14f else 0.10f)
+                    .onGloballyPositioned { MokaGlassDiagnostics.barBounds = it.boundsInRoot() }
                     .padding(vertical = OndaBottomBarInnerPadding),
             verticalAlignment = Alignment.CenterVertically,
         ) {
