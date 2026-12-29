@@ -86,6 +86,13 @@ import com.metrolist.shared.settings.ExpressiveMiniPlayerButton
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.settings.expressiveMiniPlayerButtons
+import com.metrolist.shared.ui.components.LocalMokaHaze
+import com.metrolist.shared.ui.components.MokaGlassDiagnostics
+import com.metrolist.shared.ui.components.mokaGlass
+import com.metrolist.shared.ui.utils.supportsNativeBlur
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.foundation.shape.RoundedCornerShape
 import com.metrolist.shared.ui.components.PlayerSheetSurface
 import com.metrolist.shared.ui.components.WavyCircularProgressIndicator
 import com.metrolist.shared.ui.components.currentSongArtworkShape
@@ -180,7 +187,12 @@ fun ExpressiveMiniPlayer(
                 .graphicsLayer {
                     translationX = dragOffsetX
                     alpha = if (isVisible) 1f else 0f
-                }.then(
+                }
+                // The glass lives on the surface that actually draws the pill, and reports its
+                // bounds so the diagnostic overlay can prove it ran.
+                .mokaGlass(RoundedCornerShape(cornerRadiusOverride ?: ExpressiveMiniPlayerCornerRadius))
+                .onGloballyPositioned { MokaGlassDiagnostics.pillBounds = it.boundsInRoot() }
+                .then(
                     if (swipeEnabled) {
                         Modifier.pointerInput(canSkipNext, canSkipPrevious, layoutDirection, swipeThresholdPx) {
                             detectHorizontalDragGestures(
@@ -218,7 +230,8 @@ fun ExpressiveMiniPlayer(
         onClick = onExpand,
         cornerRadius = cornerRadiusOverride ?: ExpressiveMiniPlayerCornerRadius,
         expressive = true,
-        color = containerColor,
+        // The glass paints the surface; the fill steps aside for it when the effect is live.
+        color = if (LocalMokaHaze.current != null && supportsNativeBlur()) Color.Transparent else containerColor,
         elevation = 3.dp,
     ) {
         BoxWithConstraints(Modifier.fillMaxWidth().padding(start = 10.dp, end = 12.dp)) {
