@@ -2,6 +2,7 @@ package com.metrolist.android.ui
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import dev.chrisbanes.haze.hazeSource
 import com.metrolist.shared.ui.components.mokaGlass
 import androidx.compose.ui.layout.boundsInRoot
@@ -211,21 +212,19 @@ fun MetrolistNavigationScaffold(
             ) {
                 content()
             }
-            // DIAGNOSTIC BUILD: the scrim is off, so the hard edge cannot be confused with the blur.
-            // The tuned gradient comes back with the fix.
-            if (false) {
-                Box(
-                    Modifier
-                        .align(Alignment.BottomCenter)
-                        .fillMaxWidth()
-                        .height(ScrimHeight)
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(Color.Transparent, Color.Black.copy(alpha = 0.78f)),
-                            ),
+            // One fade across the pill, the gap and the bar, starting well above the pill so there
+            // is no hard edge anywhere in the chrome.
+            Box(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .height(ScrimHeight)
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(Color.Transparent, Color.Black.copy(alpha = 0.78f)),
                         ),
-                )
-            }
+                    ),
+            )
             if (showBar) bar(Modifier.align(Alignment.BottomCenter))
         }
     } else {
@@ -252,8 +251,9 @@ fun MetrolistNavigationScaffold(
 internal val OndaBottomBarCapsuleHeight = 45.dp
 private val OndaBottomBarInnerPadding = 8.dp
 
-/** The bar floats: 6dp of air above it and 16dp under it, on top of the system inset. */
-private val OndaBottomBarTopPadding = 6.dp
+// No air above the capsule: the gap to the pill is the inset chain's 8dp and nothing else. The 6dp
+// that used to sit here was one of the two reasons the measured gap was 17.3dp.
+private val OndaBottomBarTopPadding = 0.dp
 private val OndaBottomBarBottomPadding = 16.dp
 
 /** Everything the bar occupies above the system navigation inset, for content padding. */
@@ -275,11 +275,14 @@ internal fun OndaBottomBar(
     val horizontalAir = if (floating) 16.dp else 12.dp
     val bottomAir = if (floating) 10.dp else OndaBottomBarBottomPadding
     val systemBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    LaunchedEffect(floating, systemBottom) {
+    // The capsule grows with the system font, so its real height is measured rather than assumed.
+    // The old formula used the 45dp floor plus 16dp of inner padding, which over-reserved ~3.5dp and
+    // pushed the pill that much further up: the other half of the 17.3dp.
+    var capsuleHeightPx by remember { mutableStateOf(0) }
+    val measuredCapsule = with(LocalDensity.current) { capsuleHeightPx.toDp() }
+    LaunchedEffect(floating, systemBottom, measuredCapsule) {
         if (floating) {
-            onOccupiedHeightChanged(
-                OndaBottomBarTopPadding + OndaBottomBarCapsuleHeight + OndaBottomBarInnerPadding * 2 + bottomAir + systemBottom,
-            )
+            onOccupiedHeightChanged(OndaBottomBarTopPadding + measuredCapsule + bottomAir + systemBottom)
         }
     }
     Column(
@@ -300,7 +303,7 @@ internal fun OndaBottomBar(
                     .heightIn(min = OndaBottomBarCapsuleHeight)
                     // The capsule is glass over the page, and reports its bounds for the overlay.
                     .mokaGlass(RoundedCornerShape(22.5.dp), borderAlpha = if (floating) 0.14f else 0.10f)
-                    .onGloballyPositioned { MokaGlassDiagnostics.barBounds = it.boundsInRoot() }
+                    .onSizeChanged { capsuleHeightPx = it.height }
                     .padding(vertical = OndaBottomBarInnerPadding),
             verticalAlignment = Alignment.CenterVertically,
         ) {
