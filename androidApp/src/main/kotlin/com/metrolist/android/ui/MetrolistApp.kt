@@ -2711,7 +2711,7 @@ fun getEntryProvider(
                 onBackClick = null,
                 // Explore is a tab, so it draws the MOKA header itself instead of a Material bar.
                 showTopBar = false,
-                headerContent = {
+                pageHeader = {
                     MokaPageHeader(
                         title = "Discover",
                         onHistoryClick = { navigator.navigate(Screen.History) },
