@@ -24,15 +24,6 @@ sealed class Screen : NavKey {
     @Serializable
     data object Library : Screen()
 
-    /**
-     * Explore is a tab, not a browse page. It renders the same browse content, but it owns a
-     * top-level back stack like Home and Library, so the shell stays and its state survives a tab
-     * switch. Before this it was a Screen.Browse pushed onto whichever tab was open, which is why
-     * it hid the bottom bar and showed a back arrow at its root.
-     */
-    @Serializable
-    data object Explore : Screen()
-
     @Serializable
     data object Search : Screen()
 
