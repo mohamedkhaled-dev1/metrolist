@@ -35,16 +35,26 @@ val LocalMokaHaze = compositionLocalOf<HazeState?> { null }
  */
 private val MokaGlassFallback = Color(0xF50A0A0C)
 
-// 24dp: at 1080x2400 that is a ~63px radius, enough to dissolve body text behind the chrome while
-// keeping the kernel small. Cost grows with the radius, and the radius was 120dp while it shuddered.
+// One style for every glass surface: the pill, the bar, the floating nav. Two copies of these
+// values would drift apart the first time one of them is tuned.
 private val MokaGlassStyle =
     HazeBlurStyle {
         blurEnabled(true)
+        // 24dp: at 1080x2400 that is a ~63px radius, enough to dissolve body text behind the chrome
+        // while keeping the kernel small.
         blurRadius(24.dp)
-        // 65% black: text behind is a smudge, not a word, and the surface does not read as a slab.
-        backgroundColor(Color(0xA6000000))
+        // Opaque black, not a translucent one. Haze paints this behind the blurred content, so a
+        // translucent value only fills the gaps where the capture had nothing; it never darkens an
+        // opaque bright blur. The tint that actually darkens the surface is MokaGlassTint below.
+        backgroundColor(Color.Black)
         noiseFactor(0f)
     }
+
+/** The tint that sits over the blur. 70% black: bright artwork behind the chrome reads dark. */
+private val MokaGlassTint = Color.Black.copy(alpha = 0.70f)
+
+/** One hairline for every surface, white at 8%: a hint of an edge, not a lit rim. */
+private val MokaGlassBorderAlpha = 0.08f
 
 /**
  * Temporary: what the diagnostic overlay reads. Removed once the blur is confirmed on the device.
@@ -59,10 +69,7 @@ object MokaGlassDiagnostics {
 }
 
 @Composable
-fun Modifier.mokaGlass(
-    shape: Shape,
-    borderAlpha: Float = 0.14f,
-): Modifier {
+fun Modifier.mokaGlass(shape: Shape): Modifier {
     val state = LocalMokaHaze.current
     val glass = state != null && supportsNativeBlur()
     // One line per surface: which path this device took. Read it with
@@ -79,10 +86,14 @@ fun Modifier.mokaGlass(
     return if (glass) {
         base
             .hazeBlur(input = HazeInput.Backdrop(state!!), style = MokaGlassStyle)
-            .border(1.dp, Color.White.copy(alpha = borderAlpha), shape)
+            // The tint goes on top of the effect. This is what keeps a bright cover dark; the
+            // style's backgroundColor cannot do it, because it is painted underneath.
+            .background(MokaGlassTint, shape)
+            .border(1.dp, Color.White.copy(alpha = MokaGlassBorderAlpha), shape)
     } else {
         base
             .background(MokaGlassFallback)
-            .border(1.dp, Color.White.copy(alpha = borderAlpha), shape)
+            .border(1.dp, Color.White.copy(alpha = MokaGlassBorderAlpha), shape)
     }
 }
+
