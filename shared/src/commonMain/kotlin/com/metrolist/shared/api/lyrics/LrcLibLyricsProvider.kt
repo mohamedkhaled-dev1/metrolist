@@ -51,7 +51,9 @@ class LrcLibLyricsProvider(
 
         if (singleAttempt) return null
 
-        val fallbackTitle = stripFeatAndDecorators(title)
+        // A decorated title ("AMARA (Live)", "... - From The TV Series X") does not find the plain
+        // entry LrcLib holds, so the second pass asks for the words' own title.
+        val fallbackTitle = lyricCoreQueryTitle(title)
         if (trimmedAlbum == null && fallbackTitle == title) return null
         return searchCandidates(fallbackTitle, artist, knownDuration, album = null, singleAttempt = false)
             .firstNotNullOfOrNull { candidateToMlx(it, title, artist) }
@@ -99,17 +101,27 @@ class LrcLibLyricsProvider(
 
         val response = json.decodeFromString<List<LrcLibResponse>>(responseText)
         val normTitle = MusicVideoMatcher.normalizeTitle(queryTitle)
-        val coreTitle = MusicVideoMatcher.cleanCoreTitle(stripFeatAndDecorators(queryTitle))
+        val coreTitle = lyricCoreTitle(queryTitle)
         val normArtist = MusicVideoMatcher.normalizeName(artist)
+        // The qualifiers the track itself carries. A candidate may drop one (the plain entry for a live
+        // cut) but may never add one, so a remix or a sped-up edit cannot stand in for the real song.
+        val requestQualifiers = qualifierTokens(queryTitle)
         val artistTokens = splitArtistTokens(artist)
         val normAlbum = album?.let(MusicVideoMatcher::normalizeTitle).orEmpty()
 
         return response
             .filter { candidate ->
+                val coreMatch =
+                    coreTitle.isNotEmpty() &&
+                        lyricCoreTitle(candidate.name) == coreTitle &&
+                        qualifierTokens(candidate.name).all { it in requestQualifiers }
+                val durationDelta = knownDuration?.let { abs(candidate.duration * 1000 - it) }
                 !candidate.instrumental &&
-                    titleMatchesCandidate(queryTitle, normTitle, coreTitle, candidate.name) &&
+                    (titleMatchesCandidate(queryTitle, normTitle, coreTitle, candidate.name) || coreMatch) &&
                     artistMatchesCandidate(normArtist, artistTokens, candidate.artistName) &&
-                    (knownDuration == null || abs(candidate.duration * 1000 - knownDuration) <= 10_000) &&
+                    // A live or extended cut runs minutes longer than the entry that holds the words,
+                    // so a duration window may only reject a candidate whose title did not match.
+                    (durationDelta == null || durationDelta <= 10_000f || coreMatch) &&
                     (
                         (candidate.hasWordSync && !candidate.lyricsfile.isNullOrBlank()) ||
                             !candidate.syncedLyrics.isNullOrBlank() ||
@@ -118,6 +130,8 @@ class LrcLibLyricsProvider(
             }.sortedWith(
                 compareByDescending<LrcLibResponse> { candidate ->
                     MusicVideoMatcher.normalizeTitle(candidate.name) == normTitle
+                }.thenByDescending { candidate ->
+                    coreTitle.isNotEmpty() && lyricCoreTitle(candidate.name) == coreTitle
                 }.thenByDescending { candidate ->
                     normArtist.isEmpty() || MusicVideoMatcher.normalizeName(candidate.artistName) == normArtist
                 }.thenByDescending { candidate ->
@@ -139,6 +153,8 @@ class LrcLibLyricsProvider(
         if (normCandidate.isEmpty()) return false
         if (normCandidate == normTitle) return true
         if (MusicVideoMatcher.isDisqualifiedVariant(rawTitle, candidateTitle)) return false
+        // Only the broadcast decorators come off here; a variant qualifier keeps the candidate out, and
+        // the caller's qualifier-aware core match is what lets a plain entry answer a live title.
         val coreCandidate = MusicVideoMatcher.cleanCoreTitle(stripFeatAndDecorators(candidateTitle))
         return coreTitle.isNotEmpty() && coreCandidate == coreTitle
     }
@@ -167,6 +183,40 @@ class LrcLibLyricsProvider(
             .map(MusicVideoMatcher::normalizeName)
             .filter { it.isNotEmpty() }
 
+    /**
+     * The title the words belong to: a live, remixed, sped-up or soundtrack cut sings the same lyrics
+     * as the plain entry, so those qualifiers come off before comparing. Everything else stays, which
+     * is what keeps a different song out.
+     */
+    private fun lyricCoreTitle(raw: String): String {
+        val stripped =
+            LYRIC_QUALIFIER_REGEX
+                .replace(raw, " ")
+                .let { LYRIC_SOURCE_SUFFIX_REGEX.replace(it, " ") }
+                .let { stripFeatAndDecorators(it) }
+                .trim()
+        val core = MusicVideoMatcher.cleanCoreTitle(stripped)
+        return core.ifEmpty { MusicVideoMatcher.normalizeTitle(raw) }
+    }
+
+    /** The recording qualifiers a title carries, such as live, remix or a soundtrack tag. */
+    private fun qualifierTokens(raw: String): Set<String> =
+        LYRIC_QUALIFIER_WORD_REGEX
+            .findAll(raw)
+            .map { match -> match.groupValues[1].lowercase().replace(Regex("\\s+"), " ").trim() }
+            .filter { it.isNotEmpty() }
+            .toSet()
+
+    /** The query text for the second pass: the words' own title, as LrcLib spells it. */
+    private fun lyricCoreQueryTitle(raw: String): String {
+        val stripped =
+            LYRIC_QUALIFIER_REGEX
+                .replace(raw, " ")
+                .let { LYRIC_SOURCE_SUFFIX_REGEX.replace(it, " ") }
+                .trim()
+        return stripped.ifEmpty { stripFeatAndDecorators(raw) }
+    }
+
     private fun stripFeatAndDecorators(raw: String): String =
         raw
             .replace(BRACKETED_FEAT_REGEX, " ")
@@ -178,6 +228,24 @@ class LrcLibLyricsProvider(
         val ARTIST_DELIMITER_REGEX = Regex("""(?i)[,&/+]|\b(?:feat\.?|ft\.?|featuring|with|and|x)\b""")
         val BRACKETED_FEAT_REGEX = Regex("""[\(\[](?:feat\.?|ft\.?|featuring|with)\b[^\)\]]*[\)\]]""", RegexOption.IGNORE_CASE)
         val TRAILING_FEAT_REGEX = Regex("""\s+\b(?:feat\.?|ft\.?|featuring)\b.*$""", RegexOption.IGNORE_CASE)
+
+        // Recording qualifiers, not different songs. A bracket or a trailing phrase after a dash both
+        // count, so "AMARA (Live)" and "3alam Kadaba - From The TV Series X" reach their plain entry.
+        val LYRIC_QUALIFIER_REGEX =
+            Regex(
+                """[\(\[]\s*(?:live|acoustic|remix|remix(?:ed)?|remaster(?:ed)?|sped[ -]?up|slowed(?:\s*\+?\s*reverb)?|reverb|nightcore|demo|session|extended|deluxe|edit|mix|version|from\s+the\b[^\)\]]*|soundtrack[^\)\]]*|official[^\)\]]*|audio|video|lyrics?|visuali[sz]er)\s*[\)\]]""",
+                RegexOption.IGNORE_CASE,
+            )
+        val LYRIC_QUALIFIER_WORD_REGEX =
+            Regex(
+                """[\(\[]\s*(live|acoustic|remix(?:ed)?|remaster(?:ed)?|sped[ -]?up|slowed|reverb|nightcore|demo|session|extended|deluxe|edit|mix|version|from\s+the[^\)\]]*|soundtrack[^\)\]]*|official[^\)\]]*|audio|video|lyrics?|visuali[sz]er)\s*[\)\]]""",
+                RegexOption.IGNORE_CASE,
+            )
+        val LYRIC_SOURCE_SUFFIX_REGEX =
+            Regex(
+                """\s+[-\u2013\u2014]\s+(?:from|taken\s+from|as\s+heard\s+in|music\s+from|from\s+the\s+(?:album|series|film|movie|soundtrack))\b.*$""",
+                RegexOption.IGNORE_CASE,
+            )
     }
 }
 
