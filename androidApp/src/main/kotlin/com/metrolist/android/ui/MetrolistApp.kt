@@ -2630,7 +2630,9 @@ fun resolveAndPersistStartupScreen(): Screen {
 
 fun NavKey.isVisibleNavigationScreen(): Boolean =
     when (this) {
-        Screen.Home, Screen.Search, Screen.Library, Screen.EasterEgg -> true
+        // Explore is a tab: without it here, the app's onBack treats Explore as a screen it should
+        // leave, so popping a detail back to Explore immediately navigates on to the startup screen.
+        Screen.Home, Screen.Search, Screen.Library, Screen.Explore, Screen.EasterEgg -> true
         else -> false
     }
 
