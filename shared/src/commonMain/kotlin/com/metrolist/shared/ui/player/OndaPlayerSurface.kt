@@ -144,6 +144,7 @@ fun OndaPlayerSurface(
     onShowLyrics: () -> Unit = {},
     onHideLyrics: () -> Unit = {},
     onShowSleepTimer: () -> Unit = {},
+    onShowMenu: () -> Unit = {},
     onSeekHaptic: () -> Unit = {},
     volume: Float = 1f,
     onVolumeChange: (Float) -> Unit = {},
@@ -395,44 +396,15 @@ fun OndaPlayerSurface(
                         modifier = Modifier.size(26.dp),
                     )
                 }
-                // One overflow, as the reference has it. Nothing that was reachable is lost: the
-                // artist page and the queue are here while the footer carries only glyphs.
-                Box {
-                    var showOverflow by remember { mutableStateOf(false) }
-                    MokaPressTarget(onClick = { showOverflow = true }, modifier = Modifier.size(40.dp)) {
-                        Icon(
-                            imageVector = MetrolistIcons.Filled.MoreVert,
-                            contentDescription = "More",
-                            tint = MokaMuted,
-                            modifier = Modifier.size(24.dp),
-                        )
-                    }
-                    DropdownMenu(expanded = showOverflow, onDismissRequest = { showOverflow = false }) {
-                        val artistId = state.artistId
-                        if (!artistId.isNullOrBlank()) {
-                            DropdownMenuItem(
-                                text = { Text("Go to artist") },
-                                onClick = {
-                                    showOverflow = false
-                                    onArtistClick(artistId)
-                                },
-                            )
-                        }
-                        DropdownMenuItem(
-                            text = { Text("Queue") },
-                            onClick = {
-                                showOverflow = false
-                                onShowQueue()
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Sleep timer") },
-                            onClick = {
-                                showOverflow = false
-                                onShowSleepTimer()
-                            },
-                        )
-                    }
+                // One overflow, as the reference has it. The menu behind it is the player menu the
+                // platform already builds, so its actions are the same list the song menu uses.
+                MokaPressTarget(onClick = onShowMenu, modifier = Modifier.size(40.dp)) {
+                    Icon(
+                        imageVector = MetrolistIcons.Filled.MoreVert,
+                        contentDescription = "More",
+                        tint = MokaMuted,
+                        modifier = Modifier.size(24.dp),
+                    )
                 }
             }
 
