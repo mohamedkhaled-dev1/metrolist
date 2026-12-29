@@ -6,6 +6,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -39,6 +40,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.metrolist.android.LocalMiniPlayerBottomInset
 import com.metrolist.android.playback.DownloadFailureCode
 import com.metrolist.android.playback.DownloadQueueState
 import com.metrolist.android.playback.DownloadRequest
@@ -109,7 +111,11 @@ fun DownloadsScreen(onNavigateBack: () -> Unit) {
         if (visible.isEmpty()) {
             DownloadsEmptyState()
         } else {
-            LazyColumn(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+            val bottomInset = LocalMiniPlayerBottomInset.current
+            LazyColumn(
+                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                contentPadding = PaddingValues(bottom = bottomInset + 16.dp),
+            ) {
                 items(visible, key = { it.song.id }) { request ->
                     DownloadQueueRow(request, manager, Modifier.animateItem())
                 }
