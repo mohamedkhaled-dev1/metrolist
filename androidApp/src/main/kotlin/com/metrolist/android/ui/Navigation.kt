@@ -286,12 +286,14 @@ internal fun OndaBottomBar(
         }
     }
     // The gap is the one number that settles the spacing question, so it goes to the log, not the UI.
+    // Density is read here, in composition: LocalDensity.current inside the effect is a composable call.
+    val densityNow = LocalDensity.current.density
     LaunchedEffect(Unit) {
         kotlinx.coroutines.delay(1500)
         val pill = MokaGlassDiagnostics.pillBounds
         val bar = MokaGlassDiagnostics.barBounds
         if (!pill.isEmpty && !bar.isEmpty) {
-            val density = LocalDensity.current.density
+            val density = densityNow
             val gapDp = (bar.top - pill.bottom) / density
             println("MokaGlass gap=%.1fdp pillBottom=%d barTop=%d density=%.3f".format(gapDp, pill.bottom.toInt(), bar.top.toInt(), density))
         }
