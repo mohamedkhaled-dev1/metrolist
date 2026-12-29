@@ -1,5 +1,5 @@
 == merged configuration ==
--rw-r--r-- 1 runner runner 96871 Dec 29 22:28 androidApp/build/outputs/mapping/moka/configuration.txt
+-rw-r--r-- 1 runner runner 96871 Dec 29 23:03 androidApp/build/outputs/mapping/moka/configuration.txt
 == io.insert.koin ==
 7
 -keep class io.insert.koin.** { *; }
