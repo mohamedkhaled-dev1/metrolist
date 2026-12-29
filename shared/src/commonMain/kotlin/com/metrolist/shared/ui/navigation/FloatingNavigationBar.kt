@@ -124,15 +124,10 @@ private fun <T> FloatingNavigationBar(
         modifier =
             modifier
                 .fillMaxWidth()
-                // The scrim: the page dissolves into the bar and the gesture area instead of
-                // running into it.
-                .background(
-                    Brush.verticalGradient(
-                        listOf(Color.Transparent, Color.Black.copy(alpha = 0.62f)),
-                    ),
-                )
+                // The scrim lives behind the whole chrome now, not inside the bar, and the bar adds
+                // no top padding of its own: the visible gap is the chain's 8dp and nothing else.
                 .windowInsetsPadding(ShortNavigationBarDefaults.windowInsets)
-                .padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 8.dp),
+                .padding(start = 12.dp, end = 12.dp, bottom = 8.dp),
     ) {
         Box(
             modifier =
