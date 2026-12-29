@@ -364,8 +364,8 @@ kotlin {
                 implementation("com.github.nyxiereal.glyphmind:glyphmind:0.2.0")
                 // The player chrome's backdrop blur: haze captures what is behind the pill and the
                 // bar, haze-blur is the blur effect itself. Both must stay on the same version.
-                implementation("dev.chrisbanes.haze:haze:2.3.0")
-                implementation("dev.chrisbanes.haze:haze-blur:2.3.0")
+                api("dev.chrisbanes.haze:haze:2.3.0")
+                api("dev.chrisbanes.haze:haze-blur:2.3.0")
                 api("com.github.MetrolistGroup.innertubex:innertubex:$innerTubeXVersion")
                 api(libs.runtime)
                 api(libs.foundation)
