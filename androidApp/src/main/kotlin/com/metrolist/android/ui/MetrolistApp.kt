@@ -385,6 +385,8 @@ import com.metrolist.shared.utils.parseYouTubeStartPositionMs
 import com.metrolist.shared.utils.parseYouTubeUrl
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -985,6 +987,9 @@ fun MetrolistApp(
                 0.dp
             }
         }
+        // One capture for the player chrome: the content behind the pill and the bar is the source,
+        // and both surfaces blur it. Null-free by construction, so the chrome never guesses.
+        val mokaHazeState = rememberHazeState()
         val menuState = remember { MenuState() }
         val menuAnchor = rememberCursorContextMenuState()
         val navigationMotion = rememberNavigationMotion()
@@ -994,6 +999,7 @@ fun MetrolistApp(
         var tvAppHasFocus by remember { mutableStateOf(false) }
         NavigationContentProvider(
             miniPlayerContentInset,
+            LocalMokaHaze provides mokaHazeState,
             LocalTvAppHasFocus provides { tvAppHasFocus },
             LocalTvNavigationFocusFallback provides {
                 shouldShowNavigationBar && useNavigationRail &&
@@ -1437,7 +1443,7 @@ fun MetrolistApp(
                         }
                     }
 
-                    Box(Modifier.fillMaxSize()) {
+                    Box(Modifier.fillMaxSize().hazeSource(mokaHazeState)) {
                         val playerHandlesBack by remember(playerBottomSheetState) {
                             derivedStateOf { playerBottomSheetState.progress > 0.2f && !playerBottomSheetState.isDismissed }
                         }
