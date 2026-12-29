@@ -27,7 +27,7 @@ fun modernMiniPlayerHeight(density: Density): Dp =
 // Matched to the floating tab capsule's side air so the pill and the bar read as one stack.
 val ModernMiniPlayerHorizontalPadding = 16.dp
 /** The pill floats clear of the bar rather than sitting on it: two objects, not one stack. */
-val ModernMiniPlayerBottomSpacing = 12.dp
+val ModernMiniPlayerBottomSpacing = 8.dp
 val QueuePeekHeight = 64.dp
 
 val ListItemHeight = 64.dp
