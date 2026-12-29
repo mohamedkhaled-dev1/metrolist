@@ -195,8 +195,6 @@ import com.metrolist.android.ui.components.DesktopCaptionBar
 import com.metrolist.android.ui.components.DesktopMiniPlayerHeight
 import com.metrolist.android.ui.components.MiniPlayer
 import com.metrolist.android.ui.components.calculateMiniPlayerInsets
-import com.metrolist.android.ui.moka.MokaPageHeader
-import com.metrolist.android.ui.moka.MokaSearchEntry
 import com.metrolist.android.ui.components.calculateNavigationContentInset
 import com.metrolist.android.ui.components.shouldUseDesktopCaption
 import com.metrolist.android.ui.components.shouldUseDesktopMiniPlayer
@@ -495,7 +493,7 @@ fun MetrolistApp(
             onRejectPairing = AndroidDeviceConnect.manager::rejectPairing,
         )
         val initialStartRoute = remember { resolveAndPersistStartupScreen() }
-        val topLevelRoutes = remember { setOf(Screen.Home, Screen.Search, Screen.Library, Screen.Explore, Screen.EasterEgg) }
+        val topLevelRoutes = remember { setOf(Screen.Home, Screen.Search, Screen.Library, Screen.EasterEgg) }
         val navigationState =
             key(navigationSaveKey) {
                 rememberNavigationState(
@@ -2703,36 +2701,6 @@ fun getEntryProvider(
             )
         }
 
-        // Explore is its own top-level destination: same browse content, its own back stack, no back
-        // arrow at the root and no shell teardown when it opens.
-        entry<Screen.Explore>(metadata = navTabMetadata) {
-            BrowseScreen(
-                browseId = "FEmusic_explore",
-                title = "Discover",
-                onBackClick = null,
-                // Explore is a tab, so it draws the MOKA header itself instead of a Material bar.
-                showTopBar = false,
-                pageHeader = {
-                    Column {
-                        MokaPageHeader(
-                            title = "Discover",
-                            onHistoryClick = { navigator.navigate(Screen.History) },
-                            onListenTogetherClick = { navigator.navigate(Screen.ListenTogether) },
-                            onAccountClick = onAccountClick,
-                        )
-                        MokaSearchEntry(onClick = { navigator.navigate(Screen.Search) })
-                    }
-                },
-                onNavigateToAlbum = { albumId -> navigator.navigate(Screen.Album(albumId)) },
-                onNavigateToArtist = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
-                onNavigateToPlaylist = { id, thumbnail -> navigator.navigate(Screen.Playlist(id, thumbnailHint = thumbnail)) },
-                onNavigateToPodcast = { podcastId -> navigator.navigate(Screen.Podcast(podcastId)) },
-                onNavigateToBrowse = { browseId, params, title ->
-                    navigator.navigate(Screen.Browse(browseId, params, title))
-                },
-            )
-        }
-
         entry<Screen.Browse>(metadata = navTabMetadata + detailViewModelMetadata) { browse ->
             BrowseScreen(
                 browseId = browse.browseId,
@@ -3125,6 +3093,7 @@ val LocalImmersiveContent = staticCompositionLocalOf<MutableState<Boolean>> { mu
 // The local intent stays true while buffering, and a Cast session holds the install even while paused because installing ends it.
 private fun PlayerConnection.playbackActive() =
     combine(wantsPlaybackState, isPlaying, castState) { wants, playing, cast -> wants || playing || cast.isConnected }
+
 
 
 
