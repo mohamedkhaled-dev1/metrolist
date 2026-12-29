@@ -31,3 +31,8 @@
 # R8 can still drop code it cannot see called. Keep Koin and the view model constructors it creates.
 -keep class io.insert.koin.** { *; }
 -keep class * extends androidx.lifecycle.ViewModel { *; }
+
+# Haze: the glass surface is resolved through its own effect pipeline, and R8 shrinking it would
+# leave the pill and the bar painting a plain tint with no blur and no error.
+-keep class dev.chrisbanes.haze.** { *; }
+-dontwarn dev.chrisbanes.haze.**
