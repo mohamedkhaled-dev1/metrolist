@@ -63,6 +63,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import androidx.compose.runtime.State
+import androidx.compose.ui.unit.Dp
+import com.metrolist.android.ui.component.FloatingActionClearance
 import com.metrolist.android.LocalMiniPlayerBottomInset
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.playback.SongDownloadManager
@@ -133,6 +136,7 @@ internal fun PodcastLibraryScreen(
     onNavigateToPodcast: (String) -> Unit,
     onNavigateToArtist: (String) -> Unit,
     onNavigateToAutoPlaylist: (String) -> Unit = {},
+    floatingActionsBottomInset: State<Dp> = remember { mutableStateOf(0.dp) },
 ) {
     val database: MusicDatabase = koinInject()
     val playerConnection = LocalPlayerConnection.current
@@ -229,7 +233,7 @@ internal fun PodcastLibraryScreen(
             verticalArrangement = Arrangement.spacedBy(4.dp),
             contentPadding =
                 androidx.compose.foundation.layout
-                    .PaddingValues(bottom = bottomInset + 96.dp),
+                    .PaddingValues(bottom = maxOf(bottomInset, floatingActionsBottomInset.value) + FloatingActionClearance),
         ) {
             val showEpisodes = selectedTab == null || selectedTab == PodcastLibraryTab.EPISODES
             val showChannels = selectedTab == null || selectedTab == PodcastLibraryTab.CHANNELS
@@ -368,7 +372,10 @@ internal fun PodcastLibraryScreen(
                 },
                 icon = { Icon(MetrolistIcons.Rounded.Shuffle, contentDescription = null) },
                 text = { Text(stringResource(Res.string.shuffle)) },
-                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = bottomInset + 16.dp),
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(end = 16.dp, bottom = maxOf(bottomInset, floatingActionsBottomInset.value) + 16.dp),
             )
         }
     }
