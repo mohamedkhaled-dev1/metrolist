@@ -136,7 +136,9 @@ fun BrowseContent(
     val categoriesOnly =
         page.sections.any { it.items.isNotEmpty() } && page.sections.all { section -> section.items.all { it is BrowseItem } }
     Scaffold(
-        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        // With no bar drawn, the collapse behaviour has nothing to collapse and its connection still
+        // eats the grid's scroll deltas, which is why the tab could not be scrolled.
+        modifier = if (showTopBar) modifier.nestedScroll(scrollBehavior.nestedScrollConnection) else modifier,
         topBar = topBar@{
             if (!showTopBar) return@topBar
             TwoRowsTopAppBar(
@@ -283,7 +285,9 @@ fun BrowseContent(
                         contentPadding =
                             PaddingValues(
                                 start = padding.calculateLeftPadding(layoutDirection) + if (categoriesOnly) 0.dp else 16.dp,
-                                top = padding.calculateTopPadding(),
+                                // The page header applies the status bar inset itself, so adding the
+                                // scaffold's top padding here would apply it twice and push the title down.
+                                top = if (showTopBar) padding.calculateTopPadding() else 0.dp,
                                 end = padding.calculateRightPadding(layoutDirection) + if (categoriesOnly) 0.dp else 16.dp,
                                 bottom = padding.calculateBottomPadding(),
                             ),
@@ -300,7 +304,10 @@ fun BrowseContent(
                             if (section.items.isEmpty()) return@forEachIndexed
                             val songs = section.items.toPlayableSongs()
                             if (section.items.all { it is BrowseItem }) {
-                                item(key = "section_${sectionIndex}_title", span = { GridItemSpan(maxLineSpan) }) {
+                                // The quick-links grid has no title; drawing an empty title row left a
+                                // blank band under the page header.
+                                if (section.title.isNotBlank()) {
+                                    item(key = "section_${sectionIndex}_title", span = { GridItemSpan(maxLineSpan) }) {
                                     Text(
                                         section.title,
                                         style = MaterialTheme.typography.headlineSmallEmphasized,
@@ -311,6 +318,7 @@ fun BrowseContent(
                                                     horizontal = if (categoriesOnly) 6.dp else 22.dp,
                                                 ).padding(top = 15.dp, bottom = 10.dp),
                                     )
+                                    }
                                 }
                                 val categoryRows = section.items.chunked(categoryColumns)
                                 itemsIndexed(
