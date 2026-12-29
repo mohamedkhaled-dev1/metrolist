@@ -191,6 +191,7 @@ fun ExpressiveMiniPlayer(
                 // The glass lives on the surface that actually draws the pill, and reports its
                 // bounds so the diagnostic overlay can prove it ran.
                 .mokaGlass(RoundedCornerShape(cornerRadiusOverride ?: ExpressiveMiniPlayerCornerRadius))
+                .onGloballyPositioned { MokaGlassDiagnostics.pillBounds = it.boundsInRoot() }
                 .then(
                     if (swipeEnabled) {
                         Modifier.pointerInput(canSkipNext, canSkipPrevious, layoutDirection, swipeThresholdPx) {
