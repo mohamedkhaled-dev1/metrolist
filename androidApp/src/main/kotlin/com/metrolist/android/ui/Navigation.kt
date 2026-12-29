@@ -4,6 +4,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.ui.layout.onSizeChanged
 import dev.chrisbanes.haze.hazeSource
 import com.metrolist.shared.ui.components.LocalMokaHaze
+import com.metrolist.shared.ui.components.MokaGlassDiagnostics
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
@@ -198,6 +199,7 @@ fun MetrolistNavigationScaffold(
                     .fillMaxSize()
                     .then(if (haze != null) Modifier.hazeSource(haze) else Modifier)
                     .onSizeChanged { size ->
+                        MokaGlassDiagnostics.sourceSize = "${size.width}x${size.height}"
                         if (!loggedSource && size.width > 0 && size.height > 0) {
                             loggedSource = true
                             println("MokaGlass source=${size.width}x${size.height} state=${haze != null}")
@@ -206,19 +208,21 @@ fun MetrolistNavigationScaffold(
             ) {
                 content()
             }
-            // One fade across the pill, the gap and the bar, rather than a band that starts at the
-            // bar's own top edge.
-            Box(
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .height(ScrimHeight)
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(Color.Transparent, Color.Black.copy(alpha = 0.78f)),
+            // DIAGNOSTIC BUILD: the scrim is off, so the hard edge cannot be confused with the blur.
+            // The tuned gradient comes back with the fix.
+            if (false) {
+                Box(
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .height(ScrimHeight)
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(Color.Transparent, Color.Black.copy(alpha = 0.78f)),
+                            ),
                         ),
-                    ),
-            )
+                )
+            }
             if (showBar) bar(Modifier.align(Alignment.BottomCenter))
         }
     } else {
