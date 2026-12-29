@@ -1018,7 +1018,9 @@ fun LibraryScreen(
             ) { content() }
         }
 
-        ScrollingAddButton(
+        // New playlist belongs to the Playlists tab. It was drawn on every tab because nothing
+        // here asked which filter was showing.
+        if (selectedFilter == LibraryFilter.PLAYLISTS) ScrollingAddButton(
             label = stringResource(Res.string.new_playlist),
             onClick = { showNewPlaylistMenu = true },
             state = rememberScrollingFabState(activeLibraryGridState),
@@ -1309,6 +1311,7 @@ private fun MokaLibraryHeader(
         }
     }
 }
+
 
 
 
