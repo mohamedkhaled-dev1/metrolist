@@ -148,7 +148,9 @@ import com.metrolist.shared.ui.components.BottomSheetState
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.CrossfadeArtwork
 import com.metrolist.shared.ui.components.LiveBadge
+import com.metrolist.shared.ui.components.LocalMokaHaze
 import com.metrolist.shared.ui.components.MiniPlayerActions
+import com.metrolist.shared.ui.components.mokaGlass
 import com.metrolist.shared.ui.components.PlayerSheetSurface
 import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.components.images.AsyncImage
@@ -714,6 +716,7 @@ internal fun MiniPlayerCard(
                     scaleX = animatedScale.value
                     scaleY = animatedScale.value
                 }.clip(RoundedCornerShape(cornerRadius))
+                .mokaGlass(RoundedCornerShape(cornerRadius))
                 .then(if (!isTv && focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
                 .focusProperties { canFocus = !isTv }
                 .testTag("mini_player_card")
@@ -753,7 +756,8 @@ internal fun MiniPlayerCard(
                 },
         cornerRadius = cornerRadius,
         elevation = 8.dp,
-        color = backgroundColor,
+        // The glass paints the surface itself, so the pill's own fill steps aside for it.
+        color = if (LocalMokaHaze.current != null && supportsNativeBlur()) Color.Transparent else backgroundColor,
         border =
             if (isModern) {
                 BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
