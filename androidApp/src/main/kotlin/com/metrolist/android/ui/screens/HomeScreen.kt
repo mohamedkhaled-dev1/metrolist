@@ -78,6 +78,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.metrolist.android.LocalMiniPlayerBottomInset
+import com.metrolist.android.ui.component.FloatingActionClearance
 import com.metrolist.android.LocalStartupPresentation
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.ui.component.AdaptiveModalBottomSheet
@@ -414,7 +415,7 @@ fun HomeScreen(
                         Modifier
                             .fillMaxSize()
                             .verticalScroll(mokaScrollState)
-                            .padding(top = mokaTopPadding, bottom = miniPlayerInset + 75.dp),
+                            .padding(top = mokaTopPadding, bottom = floatingActionsBottomInset.value + FloatingActionClearance),
                 ) {
                     var lastLoadMoreAt by remember { mutableStateOf(0) }
                     // Keying the effect on the scroll value restarted a coroutine on every pixel of
