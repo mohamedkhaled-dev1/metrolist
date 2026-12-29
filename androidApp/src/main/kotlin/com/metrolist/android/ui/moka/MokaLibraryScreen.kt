@@ -35,10 +35,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.haptics.MokaHapticIntent
 import com.metrolist.shared.ui.haptics.MokaMotion
 import com.metrolist.shared.ui.haptics.MokaPressable
+import com.metrolist.shared.ui.screens.LibraryAutoPlaylist
 
 /**
  * MOKA library, to the 29376 layout: wordmark and chrome actions, the title, a search field, the
@@ -50,6 +52,8 @@ fun MokaLibraryScreen(
     @Suppress("UNUSED_PARAMETER") downloads: List<MokaShelfItem>,
     recentlyAdded: List<MokaShelfItem>,
     onOpenFilter: (MokaLibraryFilter) -> Unit,
+    autoPlaylists: List<LibraryAutoPlaylist> = emptyList(),
+    onAutoPlaylistClick: (String) -> Unit = {},
     onSearchClick: () -> Unit,
     onSeeAll: (String) -> Unit,
     onItemClick: (String) -> Unit,
@@ -60,8 +64,8 @@ fun MokaLibraryScreen(
     onListenTogetherClick: () -> Unit = {},
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
-        // The page title is the top line here too: no wordmark, and the three chrome actions are the
-        // same 20dp Material glyphs Home and Explore use, not the hand-drawn 16dp set this page had.
+        // The title is the top line: no wordmark above it, and the three chrome actions are the same
+        // 20dp glyphs Home uses, not the hand-drawn 16dp set this page had.
         Row(
             modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 16.dp, top = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -109,6 +113,70 @@ fun MokaLibraryScreen(
         MokaCountCard(glyphIndex = 1, label = "Albums", count = counts.albums) { onOpenFilter(MokaLibraryFilter.ALBUMS) }
         MokaCountCard(glyphIndex = 2, label = "Songs", count = counts.songs) { onOpenFilter(MokaLibraryFilter.SONGS) }
         MokaCountCard(glyphIndex = 4, label = "Downloaded", count = counts.downloaded) { onOpenFilter(MokaLibraryFilter.DOWNLOADED) }
+
+        if (autoPlaylists.isNotEmpty()) {
+            Spacer(Modifier.height(14.dp))
+            Text(
+                text = "Playlists",
+                color = MokaInk,
+                fontSize = 22.sp,
+                lineHeight = 26.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = (-0.4).sp,
+                modifier = Modifier.padding(start = 14.dp),
+            )
+            Spacer(Modifier.height(6.dp))
+            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp)) {
+                autoPlaylists.forEach { playlist ->
+                    Row(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable { onAutoPlaylistClick(playlist.type) }
+                                .padding(vertical = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .size(52.dp)
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .background(MokaChip),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = playlist.icon,
+                                contentDescription = null,
+                                tint = MokaInk,
+                                modifier = Modifier.size(22.dp),
+                            )
+                        }
+                        Spacer(Modifier.width(14.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                text = playlist.title,
+                                color = MokaInk,
+                                fontSize = 17.sp,
+                                lineHeight = 21.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                text = playlist.subtitle,
+                                color = MokaMuted,
+                                fontSize = 14.sp,
+                                lineHeight = 18.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        MokaChevron()
+                    }
+                }
+            }
+        }
 
         Spacer(Modifier.height(14.dp))
         Row(
@@ -175,7 +243,7 @@ fun MokaLibraryScreen(
                         fontSize = 13.5.sp,
                         lineHeight = 16.sp,
                         fontWeight = FontWeight.Medium,
-                        maxLines = 1,
+                        maxLines = if (Settings.shared.multilineSongTitles) 3 else 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Spacer(Modifier.height(1.dp))
@@ -242,47 +310,6 @@ private fun MokaChevron() {
             start = Offset(size.width * 0.7f, size.height * 0.5f),
             end = Offset(size.width * 0.34f, size.height * 0.84f),
             strokeWidth = size.minDimension * 0.2f,
-        )
-    }
-}
-
-@Composable
-private fun MokaLibraryHeaderAction(
-    onClick: () -> Unit,
-    icon: () -> ImageVector,
-) {
-    Icon(
-        imageVector = icon(),
-        contentDescription = null,
-        tint = MokaInk,
-        modifier = Modifier.size(16.dp).clickable { onClick() },
-    )
-}
-
-/** The MOKA wordmark: three rounded bars, then the name. */
-@Composable
-private fun MokaLibraryWordmark() {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Canvas(modifier = Modifier.size(width = 22.dp, height = 22.dp)) {
-            val barWidth = size.width * 0.15f
-            val fractions = listOf(0.52f, 1f, 0.78f)
-            fractions.forEachIndexed { index, fraction ->
-                drawRoundRect(
-                    color = MokaInk,
-                    topLeft = Offset(size.width * (0.08f + index * 0.34f), size.height * (1f - fraction)),
-                    size = Size(barWidth, size.height * fraction),
-                    cornerRadius = CornerRadius(barWidth / 2f, barWidth / 2f),
-                )
-            }
-        }
-        Spacer(Modifier.width(9.dp))
-        Text(
-            text = "MOKA",
-            color = MokaInk,
-            fontSize = 26.sp,
-            lineHeight = 28.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = (-0.4).sp,
         )
     }
 }
@@ -367,5 +394,7 @@ private fun MokaLibraryGlyph(glyphIndex: Int) {
         }
     }
 }
+
+
 
 
