@@ -262,8 +262,9 @@ internal fun OndaBottomBar(
                     .background(
                         Brush.verticalGradient(
                             if (floating) {
-                                // Thinner glass: the page has to read through the capsule.
-                                listOf(Color(0x732E2E34), Color(0x991A1A1E))
+                                // One material with the mini player: same 85% alpha, so the two read
+                                // as one piece of glass rather than two different opacities.
+                                listOf(Color(0xD92E2E34), Color(0xD91A1A1E))
                             } else {
                                 listOf(Color(0x992E2E34), Color(0xA81A1A1E))
                             },
