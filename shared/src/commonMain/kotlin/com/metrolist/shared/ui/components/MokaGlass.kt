@@ -49,6 +49,7 @@ private val MokaGlassStyle =
 /**
  * Temporary: what the diagnostic overlay reads. Removed once the blur is confirmed on the device.
  */
+/** Bounds only feed the log line now: no UI reads these, so writing them costs no recomposition. */
 object MokaGlassDiagnostics {
     var sourceSize by mutableStateOf("-")
     var path by mutableStateOf("-")
