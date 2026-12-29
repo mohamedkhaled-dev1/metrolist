@@ -2,6 +2,7 @@ package com.metrolist.android.ui.moka
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -65,39 +66,12 @@ fun MokaPageHeader(
             letterSpacing = (-0.6).sp,
             modifier = Modifier.weight(1f),
         )
-        Box {
-            var menuOpen by remember { mutableStateOf(false) }
-            MokaPressable(onClick = { menuOpen = true }) {
-                Icon(
-                    imageVector = MetrolistIcons.Outlined.AccountCircle,
-                    contentDescription = "Account, history and listen together",
-                    tint = MokaInk,
-                    modifier = Modifier.size(28.dp),
-                )
-            }
-            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                DropdownMenuItem(
-                    text = { Text("History") },
-                    onClick = {
-                        menuOpen = false
-                        onHistoryClick()
-                    },
-                )
-                DropdownMenuItem(
-                    text = { Text("Listen together") },
-                    onClick = {
-                        menuOpen = false
-                        onListenTogetherClick()
-                    },
-                )
-                DropdownMenuItem(
-                    text = { Text("Account") },
-                    onClick = {
-                        menuOpen = false
-                        onAccountClick()
-                    },
-                )
-            }
+        // The three actions stay out in the open, the same as Home: the title is the top line and
+        // the actions are the right edge.
+        Row(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
+            MokaHeaderAction(onClick = onHistoryClick, label = "History") { MetrolistIcons.Outlined.MusicHistory }
+            MokaHeaderAction(onClick = onListenTogetherClick, label = "Listen together") { MetrolistIcons.Outlined.Group }
+            MokaHeaderAction(onClick = onAccountClick, label = "Account") { MetrolistIcons.Outlined.AccountCircle }
         }
     }
 }
@@ -139,6 +113,23 @@ fun MokaSearchEntry(
             fontSize = 14.sp,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
+        )
+    }
+}
+
+/** A bare header glyph: 20dp, the same size Home uses, with the label read out for accessibility. */
+@Composable
+fun MokaHeaderAction(
+    onClick: () -> Unit,
+    label: String,
+    icon: () -> androidx.compose.ui.graphics.vector.ImageVector,
+) {
+    MokaPressable(onClick = onClick) {
+        Icon(
+            imageVector = icon(),
+            contentDescription = label,
+            tint = MokaInk,
+            modifier = Modifier.size(20.dp),
         )
     }
 }
