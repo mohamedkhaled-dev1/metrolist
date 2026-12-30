@@ -970,6 +970,7 @@ fun PlayerScreen(
             title = currentSong?.title ?: "",
             artist = currentSong?.artists?.joinToString(", ") { it.name } ?: "",
             artistId = currentSong?.artists?.firstOrNull()?.id,
+            artists = currentSong?.artists.orEmpty(),
             album = currentSong?.album,
             artworkUrl = currentSong?.displayThumbnail,
             isPlaying = isPlaying,
@@ -1071,6 +1072,7 @@ private fun FullscreenBackgroundBounds(
 
 private val MinPortraitPlayerHeight = 420.dp
 private val ArtworkBesideTitleMaxHeight = 600.dp
+
 
 
 
