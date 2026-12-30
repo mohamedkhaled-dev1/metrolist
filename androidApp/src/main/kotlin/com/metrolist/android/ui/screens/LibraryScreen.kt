@@ -204,10 +204,11 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 
-private fun mokaDuration(millis: Long?): String? {
-    if (millis == null || millis <= 0L) return null
-    val totalSeconds = millis / 1000
-    return "${totalSeconds / 60}:${(totalSeconds % 60).toString().padStart(2, '0')}"
+// SongItem.duration is in seconds, the same unit every other row multiplies by 1000 before
+// formatDuration. This used to divide by 1000 and print 0:00 for every downloaded track.
+private fun mokaDuration(seconds: Long?): String? {
+    if (seconds == null || seconds <= 0L) return null
+    return "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
 }
 
 @OptIn(
