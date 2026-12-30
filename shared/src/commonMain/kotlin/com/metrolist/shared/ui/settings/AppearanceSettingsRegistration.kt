@@ -55,6 +55,22 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
         subtitle = stringResource(Res.string.settings_appearance_overview),
     ) {
         group("listAppearance", stringResource(Res.string.appearance_misc)) {
+            val themeChoices =
+                listOf(
+                    SettingsChoice(ThemeMode.PURE_BLACK.name, "Pure Black"),
+                    SettingsChoice(ThemeMode.DARK.name, "Dark"),
+                    SettingsChoice(ThemeMode.LIGHT.name, "Light"),
+                )
+            val storedTheme = if (settings.themeMode == ThemeMode.AUTO) ThemeMode.PURE_BLACK else settings.themeMode
+            choice(
+                id = "themeMode",
+                title = "Theme",
+                valueLabel = themeChoices.first { it.id == storedTheme.name }.label,
+                choices = themeChoices,
+                selectedChoiceId = storedTheme.name,
+                description = "Pure Black is the AMOLED theme; Dark is dark grey.",
+            ) { id -> settings.themeMode = ThemeMode.valueOf(id) }
+
             val appIconChoices = host.hostChoices[SettingsHostChoice.APP_ICON].orEmpty()
             if (appIconChoices.isNotEmpty()) {
                 val selectedIconLabel = appIconChoices.firstOrNull { it.id == settings.appIcon }?.label
@@ -911,6 +927,7 @@ private fun SettingsGroupRegistryBuilder.videoPlaybackSettings(host: SharedSetti
         }
     }
 }
+
 
 
 
