@@ -231,10 +231,10 @@ fun MetrolistNavigationScaffold(
                     .background(
                         Brush.verticalGradient(
                             0f to Color.Transparent,
-                            0.35f to Color.Black.copy(alpha = 0.30f),
-                            0.60f to Color.Black.copy(alpha = 0.62f),
-                            0.85f to Color.Black.copy(alpha = 0.86f),
-                            1f to Color.Black.copy(alpha = 0.92f),
+                            0.35f to MokaTokens.colors.background.copy(alpha = 0.30f),
+                            0.60f to MokaTokens.colors.background.copy(alpha = 0.62f),
+                            0.85f to MokaTokens.colors.background.copy(alpha = 0.86f),
+                            1f to MokaTokens.colors.background.copy(alpha = 0.92f),
                         ),
                     ),
             )
@@ -248,8 +248,8 @@ fun MetrolistNavigationScaffold(
                     .height(statusTop + 24.dp)
                     .background(
                         Brush.verticalGradient(
-                            0f to Color.Black.copy(alpha = 0.92f),
-                            0.55f to Color.Black.copy(alpha = 0.55f),
+                            0f to MokaTokens.colors.background.copy(alpha = 0.92f),
+                            0.55f to MokaTokens.colors.background.copy(alpha = 0.55f),
                             1f to Color.Transparent,
                         ),
                     ),
@@ -352,7 +352,7 @@ internal fun OndaBottomBar(
         ) {
             OndaTab.entries.forEach { tab ->
                 val isSelected = tab == selected
-                val tint = if (isSelected) Color.White else Color.White.copy(alpha = 0.55f)
+                val tint = if (isSelected) MokaTokens.colors.text else MokaTokens.colors.text.copy(alpha = 0.55f)
                 Column(
                     modifier =
                         Modifier
