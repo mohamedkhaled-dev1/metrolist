@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.metrolist.shared.ui.theme.MokaTokens
 
 /** MOKA artist: bright photography, dark ink, the featured album, then the top songs. */
 @Composable
@@ -55,9 +56,9 @@ fun MokaArtistScreen(
     onShare: () -> Unit = {},
     onFeaturedClick: () -> Unit = {},
 ) {
-    // MOKA is a dark surface: white ink on black, the same pair the album and home pages use.
-    val ink = Color.White
-    val muted = Color.White.copy(alpha = 0.62f)
+    // Token colours, like every other screen.
+    val ink = MokaTokens.colors.text
+    val muted = MokaTokens.colors.textMuted
     Column(modifier = modifier.fillMaxWidth().background(pageColor)) {
         Box(modifier = Modifier.fillMaxWidth().height(300.dp)) {
             MokaArtwork(model = artwork, modifier = Modifier.fillMaxSize())
