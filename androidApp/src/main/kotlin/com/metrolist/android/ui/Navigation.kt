@@ -16,7 +16,14 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -352,56 +359,104 @@ internal fun OndaBottomBar(
                     .padding(vertical = OndaBottomBarInnerPadding),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            OndaTab.entries.forEach { tab ->
-                val isSelected = tab == selected
-                val light = MokaTokens.colors.light
-                // Light draws a soft pill behind the selected tab and puts the accent on its icon
-                // and label; Pure Black and Dark keep the plain white/55% treatment they were
-                // approved with.
-                val tint =
-                    when {
-                        !isSelected -> MokaTokens.colors.text.copy(alpha = 0.55f)
-                        light -> MokaTokens.colors.accent
-                        else -> MokaTokens.colors.text
-                    }
-                Column(
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .then(
-                                if (light && isSelected) {
-                                    Modifier
-                                        .padding(horizontal = 4.dp, vertical = 4.dp)
-                                        .clip(RoundedCornerShape(16.dp))
-                                        .background(MokaTokens.colors.chip)
-                                } else {
-                                    Modifier
-                                },
-                            )
-                            .combinedClickable(
-                                onClick = { onSelect(tab) },
-                                onLongClick = if (tab == OndaTab.Library) onLongPressLibrary else null,
-                            ),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
+            val lightBar = MokaTokens.colors.light
+            val tabs = OndaTab.entries
+            val selectedIndex = tabs.indexOf(selected)
+            val density = LocalDensity.current
+            var barWidthPx by remember { mutableStateOf(0) }
+            var barHeightPx by remember { mutableStateOf(0) }
+            val slotPx = if (barWidthPx > 0) barWidthPx / tabs.size else 0
+            val edgePx = with(density) { 3.dp.roundToPx() }
+            // Light only: one translucent capsule behind the tabs, and it travels to the selected
+            // tab on a spring instead of appearing there. Its geometry comes from the bar's own
+            // measured width, so it stays right at any font scale. Pure Black and Dark keep the
+            // plain white/55% treatment they were approved with.
+            val pillOffsetPx by animateIntAsState(
+                targetValue = (if (selectedIndex >= 0) selectedIndex else 0) * slotPx,
+                animationSpec = spring(dampingRatio = 0.88f, stiffness = Spring.StiffnessMediumLow),
+                label = "mokaPillOffset",
+            )
+            Box(modifier = Modifier.fillMaxWidth().onSizeChanged { barWidthPx = it.width }) {
+                if (lightBar && selectedIndex >= 0 && slotPx > edgePx * 2 && barHeightPx > edgePx * 2) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .offset { IntOffset(pillOffsetPx + edgePx, edgePx) }
+                                .size(
+                                    width = with(density) { (slotPx - edgePx * 2).toDp() },
+                                    height = with(density) { (barHeightPx - edgePx * 2).toDp() },
+                                )
+                                .clip(CircleShape)
+                                .background(Color.White.copy(alpha = 0.50f)),
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth().onSizeChanged { barHeightPx = it.height },
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(
-                        imageVector = if (isSelected) tab.selectedIcon else tab.icon,
-                        contentDescription = tab.label,
-                        tint = tint,
-                        modifier = Modifier.size(19.dp),
-                    )
-                    Spacer(Modifier.height(2.5.dp))
-                    Text(
-                        text = tab.label,
-                        color = tint,
-                        fontSize = 10.sp,
-                        lineHeight = 15.sp,
-                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-                        letterSpacing = 0.2.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    tabs.forEach { tab ->
+                        val isSelected = tab == selected
+                        val tint =
+                            when {
+                                !isSelected -> MokaTokens.colors.text.copy(alpha = 0.55f)
+                                lightBar -> MokaTokens.colors.accent
+                                else -> MokaTokens.colors.text
+                            }
+                        Column(
+                            modifier =
+                                Modifier
+                                    .weight(1f)
+                                    .combinedClickable(
+                                        onClick = { onSelect(tab) },
+                                        onLongClick = if (tab == OndaTab.Library) onLongPressLibrary else null,
+                                    ),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                        ) {
+                            if (lightBar && isSelected) {
+                                // Selected: the label sits inside the capsule with the icon, both in
+                                // the accent colour.
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = tab.selectedIcon,
+                                        contentDescription = tab.label,
+                                        tint = tint,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                    Text(
+                                        text = tab.label,
+                                        color = tint,
+                                        fontSize = 11.sp,
+                                        lineHeight = 14.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            } else {
+                                Icon(
+                                    imageVector = if (isSelected) tab.selectedIcon else tab.icon,
+                                    contentDescription = tab.label,
+                                    tint = tint,
+                                    modifier = Modifier.size(19.dp),
+                                )
+                                Spacer(Modifier.height(2.5.dp))
+                                Text(
+                                    text = tab.label,
+                                    color = tint,
+                                    fontSize = 10.sp,
+                                    lineHeight = 15.sp,
+                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                                    letterSpacing = 0.2.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
