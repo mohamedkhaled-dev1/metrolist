@@ -78,6 +78,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.metrolist.shared.model.RepeatMode
+import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.icons.MokaTransportIcons
@@ -97,6 +98,8 @@ data class OndaPlayerState(
     val title: String,
     val artist: String,
     val artistId: String? = null,
+    /** Every credited artist, in order, so each name is its own tap target. */
+    val artists: List<com.metrolist.shared.model.ArtistTiny> = emptyList(),
     val album: String? = null,
     val artworkUrl: String? = null,
     val isPlaying: Boolean = false,
@@ -369,23 +372,53 @@ fun OndaPlayerSurface(
                             }
                             Spacer(Modifier.width(8.dp))
                         }
-                        Text(
-                            text = state.artist,
-                            color = MokaMuted,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Medium,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier =
-                                if (artistId.isNullOrBlank()) {
-                                    Modifier
-                                } else {
-                                    Modifier
-                                        .clip(RoundedCornerShape(6.dp))
-                                        .clickable { onArtistClick(artistId) }
-                                        .padding(vertical = 2.dp, horizontal = 2.dp)
-                                },
-                        )
+                        // Each credited artist is its own tap target. The line used to be one Text
+                        // wired to the first artist's id, so every name opened the same artist.
+                        if (state.artists.size > 1) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                state.artists.forEachIndexed { index, credited ->
+                                    if (index > 0) {
+                                        Text(text = ", ", color = MokaMuted, fontSize = 16.sp)
+                                    }
+                                    val creditedId = credited.id
+                                    Text(
+                                        text = credited.displayName,
+                                        color = MokaMuted,
+                                        fontSize = 16.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier =
+                                            if (creditedId.isNullOrBlank()) {
+                                                Modifier
+                                            } else {
+                                                Modifier
+                                                    .clip(RoundedCornerShape(6.dp))
+                                                    .clickable { onArtistClick(creditedId) }
+                                                    .padding(vertical = 2.dp, horizontal = 2.dp)
+                                            },
+                                    )
+                                }
+                            }
+                        } else {
+                            Text(
+                                text = state.artist,
+                                color = MokaMuted,
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier =
+                                    if (artistId.isNullOrBlank()) {
+                                        Modifier
+                                    } else {
+                                        Modifier
+                                            .clip(RoundedCornerShape(6.dp))
+                                            .clickable { onArtistClick(artistId) }
+                                            .padding(vertical = 2.dp, horizontal = 2.dp)
+                                    },
+                            )
+                        }
                     }
                 }
                 MokaPressTarget(onClick = onFavorite, modifier = Modifier.size(40.dp)) {
@@ -777,6 +810,7 @@ fun ondaTimeText(millis: Long): String {
     val seconds = totalSeconds % 60
     return "$minutes:${if (seconds < 10) "0$seconds" else "$seconds"}"
 }
+
 
 
 
