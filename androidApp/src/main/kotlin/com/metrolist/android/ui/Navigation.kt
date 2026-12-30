@@ -221,9 +221,10 @@ fun MetrolistNavigationScaffold(
             ) {
                 content()
             }
-            // One ramp from clear to near-black across the pill, the gap and the bar. The stops
-            // keep the band behind both surfaces almost flat, so no edge shows between them.
-            Box(
+            // One ramp from clear to the page colour across the pill, the gap and the bar. In Light
+            // there is no scrim at all: the glass tint is the floor that keeps the text readable, so
+            // the content stays visible through the bars as he asked.
+            if (!MokaTokens.colors.light) Box(
                 Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
@@ -239,9 +240,9 @@ fun MetrolistNavigationScaffold(
                     ),
             )
             // Status bar scrim: the top of the page scrolls under the clock and the icons, so it
-            // gets the same treatment as the bottom, mirrored.
+            // gets the same treatment as the bottom, mirrored. Light has none.
             val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-            Box(
+            if (!MokaTokens.colors.light) Box(
                 Modifier
                     .align(Alignment.TopCenter)
                     .fillMaxWidth()
@@ -352,11 +353,30 @@ internal fun OndaBottomBar(
         ) {
             OndaTab.entries.forEach { tab ->
                 val isSelected = tab == selected
-                val tint = if (isSelected) MokaTokens.colors.text else MokaTokens.colors.text.copy(alpha = 0.55f)
+                val light = MokaTokens.colors.light
+                // Light draws a soft pill behind the selected tab and puts the accent on its icon
+                // and label; Pure Black and Dark keep the plain white/55% treatment they were
+                // approved with.
+                val tint =
+                    when {
+                        !isSelected -> MokaTokens.colors.text.copy(alpha = 0.55f)
+                        light -> MokaTokens.colors.accent
+                        else -> MokaTokens.colors.text
+                    }
                 Column(
                     modifier =
                         Modifier
                             .weight(1f)
+                            .then(
+                                if (light && isSelected) {
+                                    Modifier
+                                        .padding(horizontal = 4.dp, vertical = 4.dp)
+                                        .clip(RoundedCornerShape(16.dp))
+                                        .background(MokaTokens.colors.chip)
+                                } else {
+                                    Modifier
+                                },
+                            )
                             .combinedClickable(
                                 onClick = { onSelect(tab) },
                                 onLongClick = if (tab == OndaTab.Library) onLongPressLibrary else null,
@@ -460,6 +480,7 @@ private fun OndaMenuSheet(
         }
     }
 }
+
 
 
 
