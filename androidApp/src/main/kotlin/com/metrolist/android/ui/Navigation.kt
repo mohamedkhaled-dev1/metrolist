@@ -362,6 +362,7 @@ internal fun OndaBottomBar(
     collapsed: Boolean = false,
     onSearchClick: () -> Unit = {},
     onExpandRequest: () -> Unit = {},
+    onMiniPlayerClick: () -> Unit = {},
 ) {
     if (collapsed) {
         // Minimized: the selected tab becomes a circle, the mini player sits inline beside it, and
@@ -393,7 +394,7 @@ internal fun OndaBottomBar(
                 )
             }
             Spacer(Modifier.width(8.dp))
-            CollapsedMiniPlayer(modifier = Modifier.weight(1f).height(56.dp))
+            CollapsedMiniPlayer(onExpand = onMiniPlayerClick, modifier = Modifier.weight(1f).height(56.dp))
             Spacer(Modifier.width(8.dp))
             Box(
                 modifier =
@@ -652,12 +653,18 @@ private fun OndaMenuSheet(
  * still exactly one player and one queue behind both surfaces.
  */
 @Composable
-private fun CollapsedMiniPlayer(modifier: Modifier = Modifier) {
+private fun CollapsedMiniPlayer(onExpand: () -> Unit, modifier: Modifier = Modifier) {
     val connection = LocalPlayerConnection.current
     val song by connection?.currentSong?.collectAsState() ?: remember { mutableStateOf<SongItem?>(null) }
     val isPlaying by connection?.isPlaying?.collectAsState() ?: remember { mutableStateOf(false) }
     Row(
-        modifier = modifier.mokaGlass(RoundedCornerShape(28.dp)).padding(horizontal = 8.dp),
+        modifier =
+            modifier
+                .mokaGlass(RoundedCornerShape(28.dp))
+                // The surface has to take the tap itself: without this the bar paints over the
+                // page but the touch falls through to whatever is underneath.
+                .clickable(onClick = onExpand)
+                .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val current = song
@@ -694,6 +701,14 @@ private fun CollapsedMiniPlayer(modifier: Modifier = Modifier) {
                 Icon(
                     imageVector = if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
                     contentDescription = if (isPlaying) "Pause" else "Play",
+                    tint = MokaTokens.colors.accent,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+            IconButton(onClick = { connection?.skipToNext() }, modifier = Modifier.size(36.dp)) {
+                Icon(
+                    imageVector = MetrolistIcons.Rounded.SkipNext,
+                    contentDescription = "Next",
                     tint = MokaTokens.colors.accent,
                     modifier = Modifier.size(20.dp),
                 )
