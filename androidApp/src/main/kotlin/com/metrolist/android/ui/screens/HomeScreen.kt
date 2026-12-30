@@ -422,8 +422,10 @@ fun HomeScreen(
                     // every scroll. Observe the value from inside one effect instead.
                     LaunchedEffect(mokaScrollState) {
                         snapshotFlow { mokaScrollState.value }.collect { scroll ->
+                            // Two screenfuls of lead instead of one: the next page is asked for while
+                            // there is still content to read, so it lands before he reaches the gap.
                             if (mokaScrollState.maxValue > 0 &&
-                                scroll >= mokaScrollState.maxValue - 1200 &&
+                                scroll >= mokaScrollState.maxValue - 2400 &&
                                 scroll > lastLoadMoreAt + 400
                             ) {
                                 lastLoadMoreAt = scroll
