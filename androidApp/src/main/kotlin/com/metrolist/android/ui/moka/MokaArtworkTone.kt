@@ -7,11 +7,14 @@ package com.metrolist.android.ui.moka
 
 import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.graphics.Color
 import coil3.compose.AsyncImagePainter
 import coil3.compose.rememberAsyncImagePainter
 import coil3.toBitmap
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Average relative luminance of an artwork, 0 (black) to 1 (white), measured from a 16x16 downscale.
@@ -21,23 +24,35 @@ import coil3.toBitmap
 fun rememberArtworkLuminance(model: Any?): Float? {
     val painter = rememberAsyncImagePainter(model)
     val state = painter.state
-    return remember(state) {
-        val success = state as? AsyncImagePainter.State.Success ?: return@remember null
-        runCatching {
-            val full: Bitmap = success.result.image.toBitmap()
-            val small = Bitmap.createScaledBitmap(full, 16, 16, true)
-            val pixels = IntArray(16 * 16)
-            small.getPixels(pixels, 0, 16, 0, 0, 16, 16)
-            var sum = 0.0
-            for (pixel in pixels) {
-                val r = (pixel shr 16 and 0xFF) / 255.0
-                val g = (pixel shr 8 and 0xFF) / 255.0
-                val b = (pixel and 0xFF) / 255.0
-                sum += 0.2126 * r + 0.7152 * g + 0.0722 * b
+    // MOKA: this used to run inside remember{}, which is composition, which is the main thread: a
+    // full-size bitmap conversion every time an artwork resolved, on the very frame that was busy
+    // drawing the page. The arithmetic is unchanged; it now runs off the main thread, so the page
+    // draws with the theme's ink and switches to the measured ink when the number lands.
+    val luminance by produceState<Float?>(initialValue = null, state) {
+        val success = state as? AsyncImagePainter.State.Success
+        value =
+            if (success == null) {
+                null
+            } else {
+                withContext(Dispatchers.Default) {
+                    runCatching {
+                        val full: Bitmap = success.result.image.toBitmap()
+                        val small = Bitmap.createScaledBitmap(full, 16, 16, true)
+                        val pixels = IntArray(16 * 16)
+                        small.getPixels(pixels, 0, 16, 0, 0, 16, 16)
+                        var sum = 0.0
+                        for (pixel in pixels) {
+                            val r = (pixel shr 16 and 0xFF) / 255.0
+                            val g = (pixel shr 8 and 0xFF) / 255.0
+                            val b = (pixel and 0xFF) / 255.0
+                            sum += 0.2126 * r + 0.7152 * g + 0.0722 * b
+                        }
+                        (sum / pixels.size).toFloat()
+                    }.getOrNull()
+                }
             }
-            (sum / pixels.size).toFloat()
-        }.getOrNull()
     }
+    return luminance
 }
 
 /**
