@@ -307,24 +307,9 @@ fun MetrolistNavigationScaffold(
             ) {
                 content()
             }
-            // One ramp from clear to the page colour across the pill, the gap and the bar. In Light
-            // there is no scrim at all: the glass tint is the floor that keeps the text readable, so
-            // the content stays visible through the bars as he asked.
-            if (!MokaTokens.colors.light) Box(
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .height(ScrimHeight)
-                    .background(
-                        Brush.verticalGradient(
-                            0f to Color.Transparent,
-                            0.35f to MokaTokens.colors.background.copy(alpha = 0.30f),
-                            0.60f to MokaTokens.colors.background.copy(alpha = 0.62f),
-                            0.85f to MokaTokens.colors.background.copy(alpha = 0.86f),
-                            1f to MokaTokens.colors.background.copy(alpha = 0.92f),
-                        ),
-                    ),
-            )
+            // No bottom scrim in any theme. He does not want a band between the content and the bar:
+            // the page runs right up to where the bar begins and the glass tint is what keeps the
+            // controls readable. The status bar scrim below is a different thing and stays.
             // Status bar scrim: the top of the page scrolls under the clock and the icons, so it
             // always gets a scrim, fading to the page colour. Light keeps this one (content must
             // not collide with the status bar) and drops only the bottom one.
