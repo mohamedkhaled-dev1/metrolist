@@ -5,6 +5,9 @@
 
 package com.metrolist.shared.ui.theme
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 
 /**
@@ -53,10 +56,73 @@ val PureBlackColors =
         glassFallback = Color(0xF50A0A0C),
     )
 
+/** Dark: the same roles on a dark grey page instead of black. */
+val DarkColors =
+    MokaColors(
+        background = Color(0xFF121212),
+        surface = Color(0xFF1C1C1E),
+        surfaceRaised = Color(0xFF2C2C2E),
+        surfaceHighest = Color(0xFF3A3A3C),
+        chip = Color(0xFF2C2C2E),
+        hairline = Color(0xFF333336),
+        text = Color(0xFFF2F2F7),
+        textMuted = Color(0xFFA1A1A6),
+        chromeMuted = Color(0xFFA1A1A6),
+        accent = Color(0xFFFFFFFF),
+        glass = Color(0xD92C2C2E),
+        glassBorder = Color(0xFF3A3A3C),
+        // Slightly lighter than the black tint: the page behind is grey, not black.
+        glassTint = Color(0xB0000000),
+        glassFallback = Color(0xF52C2C2E),
+    )
+
 /**
- * The palette the app is drawing with. Only Pure Black exists so far; Dark and Light join it here
- * and every screen picks them up without being touched.
+ * The palette the app is drawing with. It is a single value the theme sets once per composition,
+ * so every screen that reads a token follows a theme switch without being touched.
  */
 object MokaTokens {
-    val colors: MokaColors = PureBlackColors
+    var colors: MokaColors by mutableStateOf(PureBlackColors)
+        private set
+
+    fun apply(pureBlack: Boolean) {
+        colors = if (pureBlack) PureBlackColors else DarkColors
+    }
 }
+
+/**
+ * The same scheme as [RestyleColorScheme], moved onto the dark grey page. Material surfaces read
+ * from this, so menus, sheets and settings follow the theme without per-screen work.
+ */
+val MokaDarkGreyScheme: androidx.compose.material3.ColorScheme =
+    androidx.compose.material3.darkColorScheme(
+        primary = DarkColors.accent,
+        onPrimary = Color.Black,
+        primaryContainer = DarkColors.accent,
+        onPrimaryContainer = Color.Black,
+        inversePrimary = DarkColors.accent,
+        secondary = DarkColors.surfaceRaised,
+        onSecondary = DarkColors.text,
+        secondaryContainer = DarkColors.surfaceRaised,
+        onSecondaryContainer = DarkColors.text,
+        tertiary = DarkColors.surfaceRaised,
+        onTertiary = DarkColors.text,
+        tertiaryContainer = DarkColors.surfaceRaised,
+        onTertiaryContainer = DarkColors.text,
+        background = DarkColors.background,
+        onBackground = DarkColors.text,
+        surface = DarkColors.background,
+        onSurface = DarkColors.text,
+        surfaceVariant = DarkColors.surfaceRaised,
+        onSurfaceVariant = DarkColors.textMuted,
+        surfaceTint = DarkColors.accent,
+        surfaceBright = DarkColors.surfaceHighest,
+        surfaceDim = DarkColors.background,
+        surfaceContainerLowest = DarkColors.background,
+        surfaceContainerLow = DarkColors.surface,
+        surfaceContainer = DarkColors.surface,
+        surfaceContainerHigh = DarkColors.surfaceRaised,
+        surfaceContainerHighest = DarkColors.surfaceHighest,
+        outline = Color(0xFF5A5A5E),
+        outlineVariant = Color(0xFF3A3A3C),
+        scrim = Color.Black,
+    )
