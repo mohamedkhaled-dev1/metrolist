@@ -412,10 +412,7 @@ internal fun OndaBottomBar(
                     .padding(top = OndaBottomBarTopPadding, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // Never two Search circles. On a screen that is not one of the tabs the selection is null
-            // and this falls back to Home; when the selection is Search the left circle would repeat
-            // the Search button on the right, so it shows Home instead.
-            val current = (selected ?: OndaTab.Home).let { if (it == OndaTab.Search) OndaTab.Home else it }
+            val current = selected ?: OndaTab.Home
             Box(
                 modifier =
                     Modifier
