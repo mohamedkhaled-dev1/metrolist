@@ -1,9 +1,9 @@
 == matches ==
-105:    Unresolved reference 'using'.
-112:FAILURE: Build failed with an exception.
-114:* What went wrong:
-119:         Unresolved reference 'using'.
+110:FAILURE: Build failed with an exception.
+112:* What went wrong:
 == last 40 lines ==
+  Kotlin compiler warning
+    Java type mismatch: inferred type is 'String?', but 'String' was expected.
     Location: /home/runner/work/metrolist/metrolist/shared/src/jvmSharedMain/kotlin/com/metrolist/shared/cast/JvmFcastSession.kt:11
 Problem found: Kotlin compiler: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS (id: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS, in kotlin > compiler:warning)
   Kotlin compiler warning
@@ -12,13 +12,11 @@ Problem found: Kotlin compiler: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS (id: TYP
 
 > Task :shared:bundleAndroidMainClassesToCompileJar
 
-> Task :androidApp:compileDebugKotlin
-Problem found: Kotlin compiler: UNRESOLVED_IMPORT (id: UNRESOLVED_IMPORT, in kotlin > compiler:error)
-  Kotlin compiler error
-    Unresolved reference 'using'.
-    Location: /home/runner/work/metrolist/metrolist/androidApp/src/main/kotlin/com/metrolist/android/ui/Navigation.kt:29
-
 > Task :androidApp:compileDebugKotlin FAILED
+Problem found: Kotlin compiler: CONFLICTING_IMPORT (id: CONFLICTING_IMPORT, in kotlin > compiler:error)
+  Kotlin compiler error
+    Conflicting import: imported name 'IntOffset' is ambiguous.
+    Location: /home/runner/work/metrolist/metrolist/androidApp/src/main/kotlin/com/metrolist/android/ui/Navigation.kt:29
 
 [Incubating] Problems report is available at: file:///home/runner/work/metrolist/metrolist/build/reports/problems/problems-report.html
 
@@ -27,9 +25,9 @@ FAILURE: Build failed with an exception.
 * What went wrong:
 Execution failed for task ':androidApp:compileDebugKotlin' (registered by plugin 'com.android.internal.application').
 > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-   > Kotlin compiler: UNRESOLVED_IMPORT
+   > Kotlin compiler: CONFLICTING_IMPORT
        Kotlin compiler error
-         Unresolved reference 'using'.
+         Conflicting import: imported name 'IntOffset' is ambiguous.
          Location: /home/runner/work/metrolist/metrolist/androidApp/src/main/kotlin/com/metrolist/android/ui/Navigation.kt:29
 
 * Try:
@@ -37,10 +35,10 @@ Execution failed for task ':androidApp:compileDebugKotlin' (registered by plugin
 > Run with --info or --debug option to get more log output.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 4m
+BUILD FAILED in 3m 35s
 41 actionable tasks: 22 executed, 19 from cache
 
 Publishing Build Scan to Develocity...
-https://gradle.com/s/7deqhqyfy54jc
+https://gradle.com/s/tx7pjdxk5b7f4
 
 Configuration cache entry stored.
