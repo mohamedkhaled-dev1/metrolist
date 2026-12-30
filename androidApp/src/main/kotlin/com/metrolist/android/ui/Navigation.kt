@@ -17,7 +17,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Arrangement
@@ -366,7 +373,23 @@ internal fun OndaBottomBar(
     onExpandRequest: () -> Unit = {},
     onMiniPlayerClick: () -> Unit = {},
 ) {
-    if (collapsed) {
+    // One animated transition between the two shapes, not a swap: AnimatedContent cross-fades the
+    // two rows on the same spring and SizeTransform animates the bar's own height between them, so
+    // nothing cuts and the row is not re-measured by a branch mid-transition.
+    AnimatedContent(
+        targetState = collapsed,
+        transitionSpec = {
+            val mokaSpring = spring<Float>(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow)
+            (fadeIn(mokaSpring) togetherWith fadeOut(mokaSpring))
+                .using(
+                    SizeTransform(clip = false) { _, _ ->
+                        spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow)
+                    },
+                )
+        },
+        label = "mokaBarState",
+    ) { isCollapsed ->
+        if (isCollapsed) {
         // Minimized: the selected tab becomes a circle, the mini player sits inline beside it, and
         // Search stays reachable on the opposite side. Same player, same connection, one extra
         // surface reading it.
@@ -385,7 +408,30 @@ internal fun OndaBottomBar(
                     Modifier
                         .size(56.dp)
                         .mokaGlass(CircleShape)
-                        .clickable(onClick = onExpandRequest),
+                        .clickable(onClick = onExpandRequest)
+                        // Long press, then drag sideways, steps to the next or previous tab. It only
+                        // writes the same selection the bar already writes, so nothing else moves.
+                        .pointerInput(selected) {
+                            var travelled = 0f
+                            detectDragGesturesAfterLongPress(
+                                onDrag = { change, dragAmount ->
+                                    change.consume()
+                                    travelled += dragAmount.x
+                                },
+                                onDragEnd = {
+                                    val step = 48.dp.toPx()
+                                    val tabsNow = OndaTab.entries
+                                    val index = tabsNow.indexOf(current)
+                                    if (travelled < -step && index in 0 until tabsNow.lastIndex) {
+                                        onSelect(tabsNow[index + 1])
+                                    } else if (travelled > step && index > 0) {
+                                        onSelect(tabsNow[index - 1])
+                                    }
+                                    travelled = 0f
+                                },
+                                onDragCancel = { travelled = 0f },
+                            )
+                        },
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -414,8 +460,7 @@ internal fun OndaBottomBar(
                 )
             }
         }
-        return
-    }
+        } else {
     // Floating: 16dp of air at each side so the page shows beside the capsule, 10dp under it, and
     // the strip itself paints nothing, so the page also shows under it.
     val horizontalAir = if (floating) 16.dp else 12.dp
@@ -571,6 +616,8 @@ internal fun OndaBottomBar(
                     }
                 }
             }
+        }
+    }
         }
     }
 }
