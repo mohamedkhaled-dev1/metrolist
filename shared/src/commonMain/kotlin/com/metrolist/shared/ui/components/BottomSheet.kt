@@ -327,38 +327,10 @@ fun BottomSheet(
                     alpha = if (collapsedBottomFade > 0.dp && state.isCollapsed) 1f else baseAlpha
                 }.fillMaxSize()
                 .onGloballyPositioned { backgroundTopInRoot = it.boundsInRoot().top }
-                .drawWithContent {
-                    drawContent()
-                    // Light drops the fade entirely: he does not want a band between the pill and
-                    // the bar in any colour. Dark and Pure Black keep it until he says otherwise.
-                    if (collapsedBottomFade > 0.dp && !MokaTokens.colors.light && state.isCollapsed &&
-                        !collapsedBottomInRoot.isNaN() && !backgroundTopInRoot.isNaN()
-                    ) {
-                        val top = collapsedBottomInRoot - backgroundTopInRoot
-                        val fadePx = collapsedBottomFade.toPx()
-                        // Clear at its top edge, opaque where it meets the pill: the content fades into
-                        // the band instead of being cut by a hard line. The other way round put the
-                        // opaque end on top, which drew a black bar with a razor edge across the page.
-                        if (top > 0f && top + fadePx <= size.height) {
-                            drawRect(
-                                brush =
-                                    Brush.verticalGradient(
-                                        0f to Color.Transparent,
-                                        1f to
-                                            if (MokaTokens.colors.light) {
-                                                MokaTokens.colors.background
-                                            } else {
-                                                Color.Black
-                                            },
-                                        startY = top,
-                                        endY = top + fadePx,
-                                    ),
-                                topLeft = Offset(0f, top),
-                                size = Size(size.width, fadePx),
-                            )
-                        }
-                    }
-                },
+                // No fade band above the collapsed sheet, in any theme. It drew an opaque black strip
+                // with a hard top edge across the page; he does not want it, and the glass of the pill
+                // and the bar is the only thing that should sit between the content and the controls.
+                .drawWithContent { drawContent() },
         content = background,
     )
     Box(
