@@ -849,6 +849,12 @@ fun MetrolistApp(
         // than a route, so nothing needs excluding for it.
         val shouldShowNavigationBar =
             !(currentRoute == Screen.Search && searchResultsVisible)
+        // One flag for the whole shell: the bar collapses on a downward scroll and the sheet's own
+        // mini player steps aside while the bar draws the inline one, so the player state is never
+        // duplicated. Declared here, at function scope, because both the scaffold and the player
+        // host read it.
+        var navigationCollapsed by remember { mutableStateOf(false) }
+        LaunchedEffect(currentRoute) { navigationCollapsed = false }
         val usesDirectionalNavigation = isAndroidTv || isAutomotive
         val navigationSuiteType = adaptiveLayout.navigationSuiteType
         val useNavigationRail = !navigationSuiteType.isNavigationBar
@@ -1475,11 +1481,6 @@ fun MetrolistApp(
                             LocalPlayerExpandedOrExpanding provides isPlayerExpandedOrExpanding,
                             LocalImmersiveContent provides immersiveContent,
                         ) {
-                            // One flag for the whole shell: the bar collapses on a downward scroll
-                            // and the sheet's own mini player steps aside while the bar draws the
-                            // inline one, so the player state is never duplicated.
-                            var navigationCollapsed by remember { mutableStateOf(false) }
-                            LaunchedEffect(navigationState.currentRoute) { navigationCollapsed = false }
                             MetrolistNavigationScaffold(
                                 navigator = navigator,
                                 navigationState = navigationState,
