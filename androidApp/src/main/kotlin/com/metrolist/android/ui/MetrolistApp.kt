@@ -1549,6 +1549,15 @@ fun MetrolistApp(
                                 onNavigationCollapsedChange = {
                                     if (!barAlwaysCollapsed) navigationCollapsed = it
                                 },
+                                // On the always-collapsed screens the Home circle is a way out:
+                                // navigateToRoot clears that tab's stack, so Settings is gone rather
+                                // than sitting under a back press.
+                                onHomeClick =
+                                    if (barAlwaysCollapsed) {
+                                        { navigator.navigateToRoot(Screen.Home) }
+                                    } else {
+                                        null
+                                    },
                                 onMiniPlayerClick = { playerBottomSheetState.expandSoft() },
                                 containerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface,
                                 onSearchLongClick = { navigator.navigate(Screen.Recognition) },
