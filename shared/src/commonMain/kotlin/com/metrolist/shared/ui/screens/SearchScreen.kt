@@ -82,6 +82,7 @@ import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.DropdownMenu
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.MokaTokens
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.ContentMaxWidth
 import com.metrolist.shared.ui.navigation.widthBreakpoint
@@ -290,13 +291,18 @@ fun SearchBar(
         val isWide = maxWidth > 480.dp
 
         if (!isWide && !isTv) {
+            val mokaLight = MokaTokens.colors.light
             val searchBarColors =
                 SearchBarDefaults.colors(
-                    containerColor = Color(0xFF121215),
+                    containerColor = if (mokaLight) MokaTokens.colors.chip else Color(0xFF121215),
                 )
             Surface(
                 shape = SearchBarDefaults.inputFieldShape,
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF232325)),
+                border =
+                    androidx.compose.foundation.BorderStroke(
+                        1.dp,
+                        if (mokaLight) MokaTokens.colors.hairline else Color(0xFF232325),
+                    ),
                 content = {
                     SearchBarDefaults.InputField(
                         textFieldState = textFieldState,
