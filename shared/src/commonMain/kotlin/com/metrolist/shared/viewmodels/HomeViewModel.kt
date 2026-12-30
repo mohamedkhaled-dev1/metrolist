@@ -250,10 +250,7 @@ internal suspend fun <T> homeRequestResult(
 
 // Two pages of run-ahead: about one and a half screenfuls of sections already in the state when the
 // scroll reaches them, without turning a single flick into a long data pull.
-// One page ahead, not two. While Home is still filling, every page that lands is another content
-// change, and every content change redraws the page and re-records the glass capture. Two pages on
-// top of the one he is waiting for doubled that during the exact window he feels the stutter in.
-private const val HomePrefetchPages = 1
+private const val HomePrefetchPages = 2
 
 /** Retry backoff for a page that failed: 1.5s, 3s, 6s, then stop asking. */
 private const val PAGINATION_RETRY_BASE_MS = 1_500L
