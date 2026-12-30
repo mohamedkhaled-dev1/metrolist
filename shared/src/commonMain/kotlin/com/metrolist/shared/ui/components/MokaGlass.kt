@@ -44,8 +44,9 @@ private fun mokaGlassStyle(): HazeBlurStyle {
         HazeBlurStyle {
             blurEnabled(true)
             // One radius, always. A second, cheaper radius during a scroll was tried and pulled: the
-            // change itself read as a glitch, so the glass now draws the same 24dp at every moment.
-            blurRadius(24.dp)
+            // change itself read as a glitch, so the glass now draws the same value at every moment.
+            // 18dp sits between the 24dp he approved and the cheaper end, chosen by him.
+            blurRadius(18.dp)
             // Painted under the blurred content, so it is the page colour: it fills the gaps the
             // capture leaves and never darkens an opaque bright blur.
             backgroundColor(colors.background)
