@@ -438,6 +438,9 @@ fun MetrolistApp(
     val songArtworkColorsEnabled = materialYouEnabled && Settings.shared.dynamicTheme
 
     Settings.shared.systemInDarkTheme = isSystemInDarkTheme()
+    // One-time: everyone lands on Pure Black when the three themes arrive; after that the stored
+    // mode is the user's own and a restore carries it.
+    Settings.shared.migrateMokaThemeOnce()
     val darkTheme = Settings.shared.getCurrentThemeIsDark()
     val pureBlack = Settings.shared.isPureBlackTheme(darkTheme)
 
