@@ -3,9 +3,8 @@ package com.metrolist.android.ui.moka
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,6 +15,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -65,6 +68,7 @@ fun MokaAlbumScreen(
     onTrackMore: (String) -> Unit = {},
     description: String? = null,
     bottomContentPadding: Dp = 0.dp,
+    listState: LazyListState = rememberLazyListState(),
 ) {
     // The page colour comes from the theme, not from a hardcoded black. This screen used to paint
     // itself black while the ink tokens followed the theme, so in Light every title was dark grey on
@@ -74,14 +78,16 @@ fun MokaAlbumScreen(
     // one in Light gets pushed light, so the ink stays one colour per theme on every album.
     val artworkInk = ArtworkInk.of(rememberArtworkLuminance(artwork), MokaTokens.colors.light)
     val washAlpha = 0.55f
-    Column(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .background(pageColor)
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = bottomContentPadding),
+    // MOKA: the album page is a lazy list, not a scrolling column. The column composed and measured
+    // every track row on every frame, which is what a scroll frame on this screen was paying for,
+    // and it left AlbumScreen's own list state with nothing to read: pagination never fired and the
+    // top bar never took its surface colour. The header stays the first item, so nothing moves.
+    LazyColumn(
+        modifier = modifier.fillMaxWidth().background(pageColor),
+        state = listState,
+        contentPadding = PaddingValues(bottom = bottomContentPadding),
     ) {
+        item(key = "moka_album_header") {
         Box(modifier = Modifier.fillMaxWidth().height(430.dp)) {
             MokaArtwork(model = artwork, modifier = Modifier.fillMaxSize())
             Box(
@@ -134,8 +140,10 @@ fun MokaAlbumScreen(
                 Text(text = meta, color = Color.White.copy(alpha = 0.55f), fontSize = 14.sp)
             }
         }
+        }
 
         if (!description.isNullOrBlank()) {
+            item(key = "moka_album_description") {
             // The album's own blurb, when the source has one. No header, no empty space when it does not.
             Text(
                 text = description,
@@ -146,8 +154,10 @@ fun MokaAlbumScreen(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
             )
+            }
         }
 
+        item(key = "moka_album_actions") {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -171,9 +181,10 @@ fun MokaAlbumScreen(
             MokaCircleButton(onClick = onShuffle, size = 52) { MokaShuffleGlyph() }
             MokaCircleButton(onClick = onDownload, size = 52) { MokaDownloadGlyph() }
         }
+        }
 
-        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
-            tracks.forEachIndexed { index, track ->
+        itemsIndexed(tracks, key = { index, track -> "${track.id}_$index" }) { index, track ->
+            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth().clickable { onTrackClick(track.id) }.padding(vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
