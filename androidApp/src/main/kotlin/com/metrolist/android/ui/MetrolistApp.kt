@@ -1951,6 +1951,7 @@ fun MetrolistApp(
                             // being cut by the pill's rounded bottom edge. Sized to the gap between the
                             // pill and the tab bar so the bar itself is never dimmed.
                             collapsedBottomFade = 22.dp,
+                            collapsedShadow = !navigationCollapsed,
                             background = {
                                 if (hasMedia && !playerBottomSheetState.isCollapsed) {
                                     Box(
