@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
@@ -69,17 +68,11 @@ fun Modifier.mokaGlass(shape: Shape): Modifier {
             // Dark is untouched: the same 1dp white 8% hairline it was approved with.
             else -> Modifier.border(1.dp, Color.White.copy(alpha = 0.08f), shape)
         }
-    val lift =
-        if (colors.light) {
-            Modifier.shadow(
-                elevation = 18.dp,
-                shape = shape,
-                ambientColor = Color.Black.copy(alpha = 0.10f),
-                spotColor = Color.Black.copy(alpha = 0.12f),
-            )
-        } else {
-            Modifier
-        }
+    // TEST BUILD: no shadow in Light. Three glass surfaces each carried an 18dp shadow, and a
+    // Compose shadow is its own blurred offscreen draw, so in Light every frame composited three
+    // shadows on top of three blurs. Nothing else about the glass changes: same shape, radius,
+    // tint and rim. If this does not visibly change how a frame costs, it goes straight back.
+    val lift = Modifier
     return if (glass) {
         lift
             .then(base)
