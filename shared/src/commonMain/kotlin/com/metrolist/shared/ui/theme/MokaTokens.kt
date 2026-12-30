@@ -36,6 +36,8 @@ data class MokaColors(
     val glassBorder: Color,
     val glassTint: Color,
     val glassFallback: Color,
+    /** True for the light theme: the glass gets a bright border, a shadow and no dark scrim. */
+    val light: Boolean = false,
 )
 
 /** Today's app: black page, near-black surfaces, white as the only accent. */
@@ -98,10 +100,11 @@ val MokaLightColors =
         chromeOverline = Color(0xFF5A554E),
         accent = Color(0xFF14100C),
         glass = Color(0xD9FFFFFF),
-        glassBorder = Color(0xFFDDD9D3),
+        glassBorder = Color(0x99FFFFFF),
         // Light needs a white tint: a black one over a light page reads as a grey slab.
-        glassTint = Color(0x9EFFFFFF),
+        glassTint = Color(0xA6FFFFFF),
         glassFallback = Color(0xF5F6F4F1),
+        light = true,
     )
 
 /**
@@ -191,3 +194,4 @@ val MokaLightScheme: androidx.compose.material3.ColorScheme =
         outlineVariant = MokaLightColors.hairline,
         scrim = Color.Black,
     )
+
