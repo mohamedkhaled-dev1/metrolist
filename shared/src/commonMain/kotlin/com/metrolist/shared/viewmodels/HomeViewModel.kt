@@ -248,6 +248,10 @@ internal suspend fun <T> homeRequestResult(
     }
 }
 
+// Two pages of run-ahead: about one and a half screenfuls of sections already in the state when the
+// scroll reaches them, without turning a single flick into a long data pull.
+private const val HomePrefetchPages = 2
+
 class HomeViewModel(
     private val database: MusicDatabase,
     private val scope: CoroutineScope,
@@ -315,6 +319,12 @@ class HomeViewModel(
     private val initialSpeedDialPins = CompletableDeferred<Unit>()
 
     private val paginationInProgress = MutableStateFlow(false)
+
+    /**
+     * How many pages the feed may fetch ahead of the user after a scroll asks for more. Two is
+     * enough to cover the next screenful and a half without turning one flick into a data pull.
+     */
+    private var prefetchPagesRemaining = 0
     private var allContentReloadRequired = false
     private val chipFeedPager =
         HomeChipFeedPager(
@@ -1249,9 +1259,22 @@ class HomeViewModel(
     }
 
     fun loadMoreSections() {
+        // The UI calls this when the end of the feed comes into view. It also arms the run-ahead, so
+        // the pages after this one are already on their way while he is still reading this one.
+        prefetchPagesRemaining = maxOf(prefetchPagesRemaining, HomePrefetchPages)
+        requestNextSectionPage()
+    }
+
+    /**
+     * Requests one page of the home continuation feed. Pages stay in order because each one is only
+     * requested after the previous page has been merged, and the continuation it hands back is the
+     * only thing that says what comes next.
+     */
+    private fun requestNextSectionPage() {
         val continuation = _uiState.value.continuation
         if (!paginationInProgress.compareAndSet(false, true)) return
         if (continuation == null) {
+            prefetchPagesRemaining = 0
             val state = _uiState.value
             if (shouldLoadMoreHomeContent(state)) {
                 loadMoreChipSections()
@@ -1265,6 +1288,7 @@ class HomeViewModel(
 
         paginationJob =
             scope.launch(Dispatchers.Default) {
+                var chainNextPage = false
                 try {
                     val (newSections, nextContinuation) = GlobalYouTubeRepository.instance.getHomeSectionsContinuation(continuation)
                     if (generation != contentLoadGeneration || _uiState.value.continuation != continuation) return@launch
@@ -1296,6 +1320,13 @@ class HomeViewModel(
                         }
                     }
                     appendMissingMainFeedMoods(generation)
+                    if (generation == contentLoadGeneration &&
+                        _uiState.value.continuation != null &&
+                        prefetchPagesRemaining > 0
+                    ) {
+                        prefetchPagesRemaining -= 1
+                        chainNextPage = true
+                    }
                 } catch (error: CancellationException) {
                     throw error
                 } catch (_: Exception) {
@@ -1308,6 +1339,7 @@ class HomeViewModel(
                         _uiState.update { it.copy(isLoadingMore = false) }
                     }
                 }
+                if (chainNextPage) requestNextSectionPage()
             }
     }
 
