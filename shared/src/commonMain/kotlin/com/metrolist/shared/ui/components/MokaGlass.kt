@@ -31,26 +31,6 @@ import dev.chrisbanes.haze.blur.hazeBlur
 val LocalMokaHaze = compositionLocalOf<HazeState?> { null }
 
 /**
- * The glass stays blurred while the page moves; it only gets cheaper. A full 24dp backdrop blur is
- * recomputed every frame of a scroll, which is what he feels as lag, so while a scroll is in flight
- * the radius drops to 6dp and comes back to 24dp when it settles. The tint and the border never
- * change, so the failure mode is a softer bar, never a missing one.
- */
-object MokaGlassMotion {
-    /** True while a scroll is in flight. Written twice per gesture, never per delta. */
-    var scrolling by mutableStateOf(false)
-
-    /** Nanotime of the last scroll delta, so the clear can be proven to happen. */
-    @Volatile
-    var lastDeltaAt: Long = 0L
-
-    fun onScroll() {
-        lastDeltaAt = System.nanoTime()
-        if (!scrolling) scrolling = true
-    }
-}
-
-/**
  * The glass on the pill and the bar: a real backdrop blur, a dark tint heavy enough that words
  * behind it cannot be read, and a thin light border. Where the device cannot blur, the same
  * surface is painted almost opaque instead, decided at runtime so one APK behaves on both.
@@ -58,15 +38,14 @@ object MokaGlassMotion {
 // The glass values are read per composition, not captured once: a top-level val froze whichever
 // theme was active when the object was first touched, which kept the chrome dark in Light.
 @Composable
-private fun mokaGlassStyle(scrolling: Boolean): HazeBlurStyle {
+private fun mokaGlassStyle(): HazeBlurStyle {
     val colors = MokaTokens.colors
-    return remember(colors, scrolling) {
+    return remember(colors) {
         HazeBlurStyle {
             blurEnabled(true)
-            // 24dp: at 1080x2400 that is a ~63px radius, enough to dissolve body text behind the
-            // chrome while keeping the kernel small. While a scroll is in flight it drops to 6dp,
-            // about sixteen times less work per frame, and returns when the scroll settles.
-            blurRadius(if (scrolling) 6.dp else 24.dp)
+            // One radius, always. A second, cheaper radius during a scroll was tried and pulled: the
+            // change itself read as a glitch, so the glass now draws the same 24dp at every moment.
+            blurRadius(24.dp)
             // Painted under the blurred content, so it is the page colour: it fills the gaps the
             // capture leaves and never darkens an opaque bright blur.
             backgroundColor(colors.background)
@@ -129,7 +108,7 @@ fun Modifier.mokaGlass(shape: Shape): Modifier {
     return if (glass) {
         lift
             .then(base)
-            .hazeBlur(input = HazeInput.Backdrop(state!!), style = mokaGlassStyle(MokaGlassMotion.scrolling))
+            .hazeBlur(input = HazeInput.Backdrop(state!!), style = mokaGlassStyle())
             // The tint goes on top of the effect: this is what keeps bright artwork from washing
             // the surface out, and in Light it is the white floor that keeps dark text readable
             // over a dark cover without a scrim.
