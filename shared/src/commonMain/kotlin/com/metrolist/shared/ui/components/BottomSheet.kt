@@ -201,6 +201,9 @@ fun BottomSheet(
     modifier: Modifier = Modifier,
     collapsedHeaderHeight: Dp = state.collapsedBound,
     collapsedBottomFade: Dp = 0.dp,
+    // The sheet's own elevation, drawn even when its collapsed content is suppressed. Off while
+    // the bar is minimized, otherwise it leaves a dark shadow in the space the mini player had.
+    collapsedShadow: Boolean = true,
     background: @Composable (BoxScope.() -> Unit) = { },
     prepareDismissal: (() -> (() -> Unit))? = null,
     collapsedContentAlpha: (Float) -> Float = { progress -> 1f - (progress * 4).coerceAtMost(1f) },
@@ -326,7 +329,9 @@ fun BottomSheet(
                 .onGloballyPositioned { backgroundTopInRoot = it.boundsInRoot().top }
                 .drawWithContent {
                     drawContent()
-                    if (collapsedBottomFade > 0.dp && state.isCollapsed &&
+                    // Light drops the fade entirely: he does not want a band between the pill and
+                    // the bar in any colour. Dark and Pure Black keep it until he says otherwise.
+                    if (collapsedBottomFade > 0.dp && !MokaTokens.colors.light && state.isCollapsed &&
                         !collapsedBottomInRoot.isNaN() && !backgroundTopInRoot.isNaN()
                     ) {
                         val top = collapsedBottomInRoot - backgroundTopInRoot
@@ -384,7 +389,14 @@ fun BottomSheet(
                                 collapsedHeaderHeightPx = collapsedHeaderHeight.toPx(),
                             )
                         }
-                    shadowElevation = if (style != null) style.elevation.toPx() * (1f - state.progress.coerceIn(0f, 0.5f) * 2f) else 0f
+                    shadowElevation =
+                        if (!collapsedShadow) {
+                            0f
+                        } else if (style != null) {
+                            style.elevation.toPx() * (1f - state.progress.coerceIn(0f, 0.5f) * 2f)
+                        } else {
+                            0f
+                        }
                     clip = true
                 }.onGloballyPositioned { container?.coordinates = it }
                 .drawWithContent {
