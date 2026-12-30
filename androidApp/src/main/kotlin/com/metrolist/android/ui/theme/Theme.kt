@@ -50,6 +50,7 @@ import com.metrolist.shared.ui.theme.pureBlack
 import com.metrolist.shared.ui.theme.shouldUseSystemDynamicColors
 import com.metrolist.shared.ui.theme.themeColorScheme
 import com.metrolist.shared.ui.theme.MokaDarkGreyScheme
+import com.metrolist.shared.ui.theme.MokaLightScheme
 import com.metrolist.shared.ui.theme.MokaTokens
 import com.metrolist.shared.ui.theme.RestyleColorScheme
 import kotlinx.coroutines.Dispatchers
@@ -110,8 +111,13 @@ fun MetrolistTheme(
 
     // MOKA schemes are fixed, never derived from wallpaper or artwork: pure black, or dark grey.
     // The tokens follow the same choice, so a screen that reads MokaTokens follows the theme too.
-    val colorScheme = if (pureBlack) RestyleColorScheme else MokaDarkGreyScheme
-    MokaTokens.apply(pureBlack)
+    val colorScheme =
+        when (Settings.shared.themeMode) {
+            com.metrolist.shared.settings.ThemeMode.LIGHT -> MokaLightScheme
+            com.metrolist.shared.settings.ThemeMode.DARK -> MokaDarkGreyScheme
+            else -> if (pureBlack) RestyleColorScheme else MokaDarkGreyScheme
+        }
+    MokaTokens.apply(colorScheme)
 
     val motionScheme = remember { MotionScheme.expressive() }
     val animatedColorScheme = animateColorScheme(colorScheme, motionScheme)
