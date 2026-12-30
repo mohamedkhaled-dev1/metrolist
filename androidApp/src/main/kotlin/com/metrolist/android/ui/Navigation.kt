@@ -9,7 +9,6 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import com.metrolist.shared.ui.components.LocalMokaHaze
 import com.metrolist.shared.ui.theme.MokaTokens
-import com.metrolist.shared.ui.components.MokaGlassDiagnostics
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
@@ -279,7 +278,6 @@ fun MetrolistNavigationScaffold(
             // The page is the blur source, and the bar and the pill are its siblings: Haze can only
             // sample content that is not inside the node it is applied to.
             val haze = LocalMokaHaze.current
-            var loggedSource by remember { mutableStateOf(false) }
             // hazeSource comes before the background: the capture has to contain the page's own
             // black, otherwise the gaps between items capture nothing and the blur leaves holes
             // that the sharp content behind shows straight through.
@@ -289,13 +287,6 @@ fun MetrolistNavigationScaffold(
                     .nestedScroll(collapseConnection)
                     .then(if (haze != null) Modifier.hazeSource(haze) else Modifier)
                     .background(MokaTokens.colors.background)
-                    .onSizeChanged { size ->
-                        MokaGlassDiagnostics.sourceSize = "${size.width}x${size.height}"
-                        if (!loggedSource && size.width > 0 && size.height > 0) {
-                            loggedSource = true
-                            println("MokaGlass source=${size.width}x${size.height} state=${haze != null}")
-                        }
-                    },
             ) {
                 content()
             }
@@ -458,19 +449,6 @@ internal fun OndaBottomBar(
             onOccupiedHeightChanged(OndaBottomBarTopPadding + measuredCapsule + bottomAir + systemBottom)
         }
     }
-    // The gap is the one number that settles the spacing question, so it goes to the log, not the UI.
-    // Density is read here, in composition: LocalDensity.current inside the effect is a composable call.
-    val densityNow = LocalDensity.current.density
-    LaunchedEffect(Unit) {
-        kotlinx.coroutines.delay(1500)
-        val pill = MokaGlassDiagnostics.pillBounds
-        val bar = MokaGlassDiagnostics.barBounds
-        if (!pill.isEmpty && !bar.isEmpty) {
-            val density = densityNow
-            val gapDp = (bar.top - pill.bottom) / density
-            println("MokaGlass gap=%.1fdp pillBottom=%d barTop=%d density=%.3f".format(gapDp, pill.bottom.toInt(), bar.top.toInt(), density))
-        }
-    }
     Column(
         modifier =
             Modifier
@@ -487,10 +465,9 @@ internal fun OndaBottomBar(
                     .fillMaxWidth()
                     // Grows with the system font instead of clipping it; 45dp is the floor.
                     .heightIn(min = OndaBottomBarCapsuleHeight)
-                    // The capsule is glass over the page, and reports its bounds for the overlay.
+                    // The capsule is glass over the page.
                     .mokaGlass(RoundedCornerShape(22.5.dp))
                     .onSizeChanged { capsuleHeightPx = it.height }
-                    .onGloballyPositioned { MokaGlassDiagnostics.barBounds = it.boundsInRoot() }
                     .padding(vertical = OndaBottomBarInnerPadding),
             verticalAlignment = Alignment.CenterVertically,
         ) {
