@@ -8,6 +8,7 @@ import com.metrolist.shared.ui.components.mokaGlass
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import com.metrolist.shared.ui.components.LocalMokaHaze
+import com.metrolist.shared.ui.theme.MokaTokens
 import com.metrolist.shared.ui.components.MokaGlassDiagnostics
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -194,7 +195,10 @@ fun MetrolistNavigationScaffold(
     if (floatingNavigation) {
         // Floating: the page runs to the bottom edge and scrolls under the capsule, so the bar is
         // drawn over the content rather than taking a slot beneath it.
-        Box(modifier.fillMaxSize().background(Color.Black)) {
+        // The page colour is a token, not a literal: this container is the background of
+        // every tab screen, so a hardcoded black here kept Home, Library and Search on Pure Black
+        // while Discover followed the theme.
+        Box(modifier.fillMaxSize().background(MokaTokens.colors.background)) {
             // The page is the blur source, and the bar and the pill are its siblings: Haze can only
             // sample content that is not inside the node it is applied to.
             val haze = LocalMokaHaze.current
@@ -206,7 +210,7 @@ fun MetrolistNavigationScaffold(
                 Modifier
                     .fillMaxSize()
                     .then(if (haze != null) Modifier.hazeSource(haze) else Modifier)
-                    .background(Color.Black)
+                    .background(MokaTokens.colors.background)
                     .onSizeChanged { size ->
                         MokaGlassDiagnostics.sourceSize = "${size.width}x${size.height}"
                         if (!loggedSource && size.width > 0 && size.height > 0) {
@@ -456,6 +460,7 @@ private fun OndaMenuSheet(
         }
     }
 }
+
 
 
 
