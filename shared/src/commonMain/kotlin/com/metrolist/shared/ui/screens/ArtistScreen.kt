@@ -166,6 +166,7 @@ import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.settings.displayTitle
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.LocalIsTv
+import com.metrolist.shared.ui.theme.MokaTokens
 import com.metrolist.shared.ui.components.BlurredArtworkBackground
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.ExpandableText
@@ -819,7 +820,7 @@ private fun LazyListScope.renderArtistSections(
                         ) {
                             Text(
                                 text = sectionTitle,
-                                color = Color.White,
+                                color = MokaTokens.colors.text,
                                 fontSize = 22.sp,
                                 lineHeight = 28.sp,
                                 fontWeight = FontWeight.Bold,
@@ -832,7 +833,7 @@ private fun LazyListScope.renderArtistSections(
                                 Spacer(Modifier.weight(1f))
                                 Text(
                                     text = stringResource(Res.string.see_all),
-                                    color = Color.White.copy(alpha = 0.55f),
+                                    color = MokaTokens.colors.textMuted,
                                     fontSize = 13.sp,
                                     modifier =
                                         Modifier
@@ -1203,12 +1204,13 @@ private fun MokaArtistCircle(
             Modifier
                 .size(size)
                 .clip(CircleShape)
-                .background(if (filled) Color.White else Color.White.copy(alpha = 0.14f))
+                .background(if (filled) MokaTokens.colors.text else MokaTokens.colors.chip)
                 .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         androidx.compose.runtime.CompositionLocalProvider(
-            androidx.compose.material3.LocalContentColor provides if (filled) Color.Black else Color.White,
+            androidx.compose.material3.LocalContentColor provides
+                if (filled) MokaTokens.colors.background else MokaTokens.colors.text,
         ) {
             content()
         }
@@ -1591,11 +1593,11 @@ private fun ArtistSongListItem(
                 .fillMaxWidth()
                 .heightIn(min = 56.dp)
                 .clip(RoundedCornerShape(8.dp))
-                .background(if (isCurrent) Color.White.copy(alpha = 0.06f) else Color.Transparent)
+                .background(if (isCurrent) MokaTokens.colors.chip else Color.Transparent)
                 .drawBehind {
                     if (!isCurrent) {
                         drawLine(
-                            color = Color.White.copy(alpha = 0.07f),
+                            color = MokaTokens.colors.hairline,
                             start = Offset(8.dp.toPx(), size.height),
                             end = Offset(size.width - 8.dp.toPx(), size.height),
                             strokeWidth = 1.dp.toPx(),
