@@ -7,9 +7,11 @@ package com.metrolist.android.ui.screens
 
 import android.content.Intent
 import android.widget.Toast
+import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.size
@@ -322,7 +324,7 @@ fun ArtistScreenHost(
         name = displayArtist?.title ?: "",
         meta = "Artist",
         artwork = displayArtist?.thumbnail ?: displayArtist?.banner,
-        pageColor = Color(0xFFF3F0EA),
+        pageColor = Color.Black,
         featuredTitle = mokaFeaturedAlbum?.title,
         featuredSubtitle = mokaFeaturedAlbum?.artists?.joinToString(", ") { it.name }.orEmpty(),
         featuredArtwork = mokaFeaturedAlbum?.thumbnail,
@@ -353,9 +355,12 @@ fun ArtistScreenHost(
         // The page scrolls and keeps its last row above the mini player and the bar.
         modifier =
             Modifier
+                .fillMaxSize()
+                .background(Color.Black)
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = LocalMiniPlayerBottomInset.current),
     )
     overlays()
 }
+
 
