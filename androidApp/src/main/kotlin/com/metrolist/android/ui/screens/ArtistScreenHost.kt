@@ -7,12 +7,7 @@ package com.metrolist.android.ui.screens
 
 import android.content.Intent
 import android.widget.Toast
-import androidx.compose.foundation.background
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
@@ -38,9 +33,6 @@ import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.ui.component.SwipeGestureHandler
 import com.metrolist.android.ui.components.AnimatedCoverVideo
 import com.metrolist.android.ui.components.handleItemClick
-import androidx.compose.ui.graphics.Color
-import com.metrolist.android.ui.moka.MokaArtistScreen
-import com.metrolist.android.ui.moka.MokaShelfItem
 import com.metrolist.android.ui.menu.AlbumMenu
 import com.metrolist.android.ui.menu.ArtistMenu
 import com.metrolist.android.ui.menu.PlaylistMenu
@@ -194,28 +186,116 @@ fun ArtistScreenHost(
     }
 
     val likedSongs by SongLikeState.likedSongs.collectAsState()
-    // MOKA artist page: the top songs and the featured album come from the same sections the
-    // shared screen renders, so nothing is fetched twice.
-    val mokaTopSongs =
-        remember(sections) {
-            sections.values
-                .flatten()
-                .filterIsInstance<SongItem>()
-                .take(5)
-                .map { song ->
-                    MokaShelfItem(
-                        id = song.id,
-                        title = song.title,
-                        subtitle = song.artists.joinToString(", ") { it.name },
-                        artwork = song.thumbnail,
-                    )
+    ArtistScreen(
+        listState = listState,
+        onItemsVisible = viewModel.shared::loadItemMetadata,
+        artist = displayArtist,
+        artistId = artistId,
+        currentSongId = currentSong?.id,
+        isPlaying = isPlaying,
+        sections = sections,
+        songContainer = { song, content ->
+            SwipeGestureHandler(
+                onSwipeLeft = { playerConnection?.addToQueue(song) },
+                onSwipeRight = { playerConnection?.addToQueue(song, playNext = true) },
+                enabled = playerConnection != null && Settings.shared.swipeToSong,
+                content = content,
+            )
+        },
+        sectionBrowseIds = sectionBrowseIds,
+        loadableSections = uiState.loadableSections,
+        sectionContinuation = { title ->
+            LaunchedEffect(title, uiState.sectionContinuations[title]) {
+                if (title !in uiState.failedSections) viewModel.shared.loadSection(title)
+            }
+            if (title in uiState.failedSections) {
+                TextButton(
+                    onClick = { viewModel.shared.loadSection(title) },
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text(stringResource(Res.string.retry)) }
+            } else {
+                // MOKA: pagination shows a bare spinner, not a filled Material container.
+                CircularProgressIndicator(
+                    modifier = Modifier.size(18.dp),
+                    strokeWidth = 1.5.dp,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
+                )
+            }
+        },
+        isLoading = uiState.isLoading,
+        errorMessage = uiState.errorMessage,
+        onRefresh = ::refresh,
+        onAlbumArtworkClick = { album, token ->
+            onNavigateToAlbum(album.id, token)
+        },
+        onItemClick = { sectionTitle, item ->
+            if (item is SongItem) {
+                scope.launch {
+                    val tracks = fullArtistShelfQueue(item, sectionTitle, sections, sectionBrowseIds)
+                    playerConnection?.playQueue(tracks, startIndex = tracks.indexOfFirst { it.id == item.id }, finite = true)
                 }
-        }
-    val mokaFeaturedAlbum =
-        remember(sections) {
-            sections.values.flatten().filterIsInstance<AlbumItem>().firstOrNull()
-        }
-    val overlays: @Composable () -> Unit = {
+            } else {
+                handleItemClick(
+                    item,
+                    { id -> onNavigateToAlbum(id, null) },
+                    onNavigateToArtist,
+                    onNavigateToPlaylist,
+                    onNavigateToPodcast,
+                    playerConnection,
+                    scope,
+                )
+            }
+        },
+        onItemLongClick = { item ->
+            when (item) {
+                is SongItem -> selectedMenuSong = item
+                is AlbumItem -> selectedMenuAlbum = item
+                is PlaylistItem -> selectedMenuPlaylist = item
+                is ArtistItem -> selectedMenuArtist = item
+                else -> Unit
+            }
+        },
+        onSectionClick = onNavigateToBrowse,
+        onPlayItem = { item ->
+            if (item is AlbumItem) {
+                playerConnection?.playAlbum(item.id, item.title)
+            }
+        },
+        isSongLiked = { songId -> likedSongs.any { it.id == songId } },
+        onLikeSong = { SongLikeState.toggleLike(it) },
+        onBackClick = onBackClick,
+        onMenuClick = { showArtistMenu = true },
+        onPlayAllClick = { playArtistSongs(false) },
+        onShuffleClick = { playArtistSongs(true) },
+        onMixClick = {
+            displayArtist?.let { artist ->
+                scope.launch {
+                    GlobalYouTubeRepository.instance.startArtistRadio(artist.id).takeIf { it.isNotEmpty() }?.let {
+                        playerConnection?.playQueue(it, 0, artist.title)
+                    }
+                }
+            }
+        },
+        onRefreshClick = if (LocalIsTv.current) ::refresh else null,
+        isSubscribed = viewModel.shared.subscription.isSubscribed,
+        subscribeSuccessCount = viewModel.shared.subscription.subscribeSuccessCount,
+        showSubscribe = true,
+        onSubscribeClick = {
+            viewModel.shared.toggleSubscription {
+                Toast.makeText(context, subscriptionError, Toast.LENGTH_SHORT).show()
+            }
+        },
+        onUnblockClick = { displayArtist?.let { BlockedContent.unblockArtist(it.id) } },
+        description = displayArtist?.description?.takeIf(String::isNotBlank) ?: uiState.lastFmBio,
+        aboutImageUrl = uiState.lastFmPhotoUrl ?: info?.thumbnail ?: info?.banner,
+        onAboutClick = { info?.let { onNavigateToAboutArtist(it) } },
+        headerVideoLayer =
+            uiState.appleMusicVideoUrl
+                ?.takeIf { Settings.shared.enableAppleMusicArtistVideos && artworkAllowedOnNetwork }
+                ?.let { url -> { modifier -> AnimatedCoverVideo(url = url, modifier = modifier) } },
+        contentPadding = PaddingValues(bottom = LocalMiniPlayerBottomInset.current),
+        onAppBarVisibleChange = { appBarVisible = it },
+        overlay = {
             PopupContent(selectedMenuArtist) { artist ->
                 ArtistMenu(
                     artist = artist,
@@ -319,48 +399,7 @@ fun ArtistScreenHost(
                     onGoToArtist = onNavigateToArtist,
                 )
             }
-    }
-    MokaArtistScreen(
-        name = displayArtist?.title ?: "",
-        meta = "Artist",
-        artwork = displayArtist?.thumbnail ?: displayArtist?.banner,
-        pageColor = Color.Black,
-        featuredTitle = mokaFeaturedAlbum?.title,
-        featuredSubtitle = mokaFeaturedAlbum?.artists?.joinToString(", ") { it.name }.orEmpty(),
-        featuredArtwork = mokaFeaturedAlbum?.thumbnail,
-        topSongs = mokaTopSongs,
-        onBack = onBackClick,
-        onPlay = { playArtistSongs(false) },
-        onStar = {
-            viewModel.shared.toggleSubscription {
-                Toast.makeText(context, subscriptionError, Toast.LENGTH_SHORT).show()
-            }
         },
-        onFollow = { onNavigateToAboutArtist(menuArtist) },
-        onSongClick = { id ->
-            val song = sections.values.flatten().filterIsInstance<SongItem>().firstOrNull { it.id == id }
-            if (song != null) {
-                scope.launch {
-                    val tracks = fullArtistShelfQueue(song, "Top Songs", sections, sectionBrowseIds)
-                    playerConnection?.playQueue(
-                        tracks,
-                        startIndex = tracks.indexOfFirst { it.id == song.id },
-                        finite = true,
-                    )
-                }
-            }
-        },
-        onSeeAll = { onNavigateToBrowse("", null, "Songs") },
-        onMore = { showArtistMenu = true },
-        // The page scrolls and keeps its last row above the mini player and the bar.
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .background(Color.Black)
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = LocalMiniPlayerBottomInset.current),
     )
-    overlays()
 }
-
 
