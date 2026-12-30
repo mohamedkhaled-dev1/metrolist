@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.metrolist.shared.ui.theme.MokaTokens
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.voice_search
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -47,44 +48,8 @@ fun MokaSearchScreen(
     onVoiceSearchClick: () -> Unit = {},
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 8.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    // MOKA: hairline field, not a filled Material search box.
-                    .background(Color.White.copy(alpha = 0.04f))
-                    .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(14.dp))
-                    .clickable { onSearchClick() }
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                MokaMagnifier()
-                Spacer(Modifier.width(12.dp))
-                Text(
-                    text = "Artists, Songs, Albums",
-                    color = MokaMuted,
-                    fontSize = 17.sp,
-                    modifier = Modifier.weight(1f),
-                )
-                // Voice search sits in the field itself, where the reference puts it, and only when
-                // the setting is on.
-                if (voiceSearchEnabled) {
-                    Icon(
-                        imageVector = MetrolistIcons.Rounded.Mic,
-                        contentDescription = stringResource(Res.string.voice_search),
-                        tint = MokaMuted,
-                        modifier =
-                            Modifier
-                                .size(22.dp)
-                                .clip(CircleShape)
-                                .clickable { onVoiceSearchClick() },
-                    )
-                }
-            }
-        }
-
+        // The landing used to draw its own hairline search field on top of the shared search
+        // bar, which is why the Search tab showed two boxes. The bar above is the field.
         Spacer(Modifier.height(10.dp))
         MokaSectionHeader(title = "Browse", actionLabel = "", onSeeAll = {})
         Spacer(Modifier.height(10.dp))
@@ -102,7 +67,7 @@ fun MokaSearchScreen(
                                     .weight(1f)
                                     .height(76.dp)
                                     .clip(RoundedCornerShape(6.dp))
-                                    .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(6.dp))
+                                    .border(1.dp, MokaTokens.colors.text.copy(alpha = 0.12f), RoundedCornerShape(6.dp))
                                     .clickable { onGenreClick(genre) }
                                     .padding(horizontal = 14.dp, vertical = 12.dp),
                         ) {
@@ -185,4 +150,5 @@ private fun MokaClockGlyph() {
         )
     }
 }
+
 
