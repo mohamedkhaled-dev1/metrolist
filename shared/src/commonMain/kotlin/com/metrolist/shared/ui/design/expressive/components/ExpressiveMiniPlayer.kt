@@ -87,7 +87,6 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.settings.expressiveMiniPlayerButtons
 import com.metrolist.shared.ui.components.LocalMokaHaze
-import com.metrolist.shared.ui.components.MokaGlassDiagnostics
 import com.metrolist.shared.ui.components.mokaGlass
 import com.metrolist.shared.ui.utils.supportsNativeBlur
 import androidx.compose.ui.layout.boundsInRoot
@@ -191,7 +190,6 @@ fun ExpressiveMiniPlayer(
                 // The glass lives on the surface that actually draws the pill, and reports its
                 // bounds so the diagnostic overlay can prove it ran.
                 .mokaGlass(RoundedCornerShape(cornerRadiusOverride ?: ExpressiveMiniPlayerCornerRadius))
-                .onGloballyPositioned { MokaGlassDiagnostics.pillBounds = it.boundsInRoot() }
                 .then(
                     if (swipeEnabled) {
                         Modifier.pointerInput(canSkipNext, canSkipPrevious, layoutDirection, swipeThresholdPx) {
