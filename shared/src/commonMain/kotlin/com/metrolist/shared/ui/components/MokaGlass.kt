@@ -19,6 +19,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
+import com.metrolist.shared.ui.theme.MokaTokens
 import com.metrolist.shared.ui.utils.supportsNativeBlur
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
@@ -33,7 +34,7 @@ val LocalMokaHaze = compositionLocalOf<HazeState?> { null }
  * behind it cannot be read, and a thin light border. Where the device cannot blur, the same
  * surface is painted almost opaque instead, decided at runtime so one APK behaves on both.
  */
-private val MokaGlassFallback = Color(0xF50A0A0C)
+private val MokaGlassFallback = MokaTokens.colors.glassFallback
 
 // One style for every glass surface: the pill, the bar, the floating nav. Two copies of these
 // values would drift apart the first time one of them is tuned.
@@ -46,15 +47,15 @@ private val MokaGlassStyle =
         // Opaque black, not a translucent one. Haze paints this behind the blurred content, so a
         // translucent value only fills the gaps where the capture had nothing; it never darkens an
         // opaque bright blur. The tint that actually darkens the surface is MokaGlassTint below.
-        backgroundColor(Color.Black)
+        backgroundColor(MokaTokens.colors.background)
         noiseFactor(0f)
     }
 
 /** The tint that sits over the blur. 70% black: bright artwork behind the chrome reads dark. */
-private val MokaGlassTint = Color.Black.copy(alpha = 0.70f)
+private val MokaGlassTint = MokaTokens.colors.glassTint
 
 /** One hairline for every surface, white at 8%: a hint of an edge, not a lit rim. */
-private val MokaGlassBorderAlpha = 0.08f
+private const val MokaGlassBorderAlpha = 0.08f
 
 /**
  * Temporary: what the diagnostic overlay reads. Removed once the blur is confirmed on the device.
@@ -96,4 +97,5 @@ fun Modifier.mokaGlass(shape: Shape): Modifier {
             .border(1.dp, Color.White.copy(alpha = MokaGlassBorderAlpha), shape)
     }
 }
+
 
