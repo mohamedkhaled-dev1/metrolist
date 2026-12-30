@@ -187,6 +187,9 @@ fun MetrolistNavigationScaffold(
     navigationVisible: Boolean,
     navigationCollapsed: Boolean = false,
     onNavigationCollapsedChange: (Boolean) -> Unit = {},
+    // Set only on the screens where the bar is always collapsed: there the left circle leaves for
+    // Home instead of expanding a tab row the screen never shows.
+    onHomeClick: (() -> Unit)? = null,
     onMiniPlayerClick: () -> Unit = {},
     containerColor: Color,
     onSearchLongClick: () -> Unit,
@@ -273,6 +276,7 @@ fun MetrolistNavigationScaffold(
             collapsed = navigationCollapsed,
             onSearchClick = { navigator.navigate(Screen.Search) },
             onExpandRequest = { onNavigationCollapsedChange(false) },
+            onHomeClick = onHomeClick,
             onMiniPlayerClick = onMiniPlayerClick,
         )
     }
@@ -374,6 +378,7 @@ internal fun OndaBottomBar(
     collapsed: Boolean = false,
     onSearchClick: () -> Unit = {},
     onExpandRequest: () -> Unit = {},
+    onHomeClick: (() -> Unit)? = null,
     onMiniPlayerClick: () -> Unit = {},
 ) {
     // The bar's own node stays the outermost node of this composable, so the scaffold's
@@ -418,7 +423,9 @@ internal fun OndaBottomBar(
                     Modifier
                         .size(56.dp)
                         .mokaGlass(CircleShape)
-                        .clickable(onClick = onExpandRequest),
+                        // Leaving, not peeking: on the always-collapsed screens this goes to Home and
+                        // clears the stack behind it, so a back press does not land on Settings again.
+                        .clickable(onClick = onHomeClick ?: onExpandRequest),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
