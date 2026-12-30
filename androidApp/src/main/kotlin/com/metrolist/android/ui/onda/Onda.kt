@@ -48,17 +48,26 @@ import java.util.Calendar
 const val OndaLayoutMarker = "metrolist-onda-layout-v4"
 
 object Onda {
-    // MOKA: black chrome, white ink, no colour of its own anywhere in the chrome.
-    val Background = MokaTokens.colors.background
-    val Card = MokaTokens.colors.surface
-    val Raised = MokaTokens.colors.surfaceRaised
+    // MOKA chrome. Composable getters, not vals: a val would freeze whichever theme was active
+    // when the object was first touched.
+    val Background: Color
+        @Composable get() = MokaTokens.colors.background
+    val Card: Color
+        @Composable get() = MokaTokens.colors.surface
+    val Raised: Color
+        @Composable get() = MokaTokens.colors.surfaceRaised
 
     /** The one glass for floating chrome: the tab capsule and the mini player both use it. */
-    val Glass = MokaTokens.colors.glass
-    val Border = MokaTokens.colors.surfaceHighest
-    val Accent = MokaTokens.colors.accent
-    val Text = MokaTokens.colors.text
-    val Muted = MokaTokens.colors.chromeMuted
+    val Glass: Color
+        @Composable get() = MokaTokens.colors.glass
+    val Border: Color
+        @Composable get() = MokaTokens.colors.surfaceHighest
+    val Accent: Color
+        @Composable get() = MokaTokens.colors.accent
+    val Text: Color
+        @Composable get() = MokaTokens.colors.text
+    val Muted: Color
+        @Composable get() = MokaTokens.colors.chromeMuted
 
     val PagePadding = 20.dp
     val CardRadius = 18.dp
