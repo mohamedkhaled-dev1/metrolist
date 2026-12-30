@@ -31,16 +31,6 @@ import dev.chrisbanes.haze.blur.hazeBlur
 val LocalMokaHaze = compositionLocalOf<HazeState?> { null }
 
 /**
- * True while a scroll is in flight. The blur is paused for that moment: it is invisible in motion,
- * and recomputing it every frame is what costs the frames he sees as lag. The tint and the border
- * stay, so the bar still reads as the same surface. Read by every glass surface in the app, which
- * is why it is a single object rather than a local: the pill is hosted outside the scaffold.
- */
-object MokaGlassMotion {
-    var scrolling by mutableStateOf(false)
-}
-
-/**
  * The glass on the pill and the bar: a real backdrop blur, a dark tint heavy enough that words
  * behind it cannot be read, and a thin light border. Where the device cannot blur, the same
  * surface is painted almost opaque instead, decided at runtime so one APK behaves on both.
@@ -48,11 +38,11 @@ object MokaGlassMotion {
 // The glass values are read per composition, not captured once: a top-level val froze whichever
 // theme was active when the object was first touched, which kept the chrome dark in Light.
 @Composable
-private fun mokaGlassStyle(blurred: Boolean): HazeBlurStyle {
+private fun mokaGlassStyle(): HazeBlurStyle {
     val colors = MokaTokens.colors
-    return remember(colors, blurred) {
+    return remember(colors) {
         HazeBlurStyle {
-            blurEnabled(blurred)
+            blurEnabled(true)
             // 24dp: at 1080x2400 that is a ~63px radius, enough to dissolve body text behind the
             // chrome while keeping the kernel small.
             blurRadius(24.dp)
@@ -114,7 +104,7 @@ fun Modifier.mokaGlass(shape: Shape): Modifier {
     return if (glass) {
         lift
             .then(base)
-            .hazeBlur(input = HazeInput.Backdrop(state!!), style = mokaGlassStyle(blurred = !MokaGlassMotion.scrolling))
+            .hazeBlur(input = HazeInput.Backdrop(state!!), style = mokaGlassStyle())
             // The tint goes on top of the effect: this is what keeps bright artwork from washing
             // the surface out, and in Light it is the white floor that keeps dark text readable
             // over a dark cover without a scrim.
