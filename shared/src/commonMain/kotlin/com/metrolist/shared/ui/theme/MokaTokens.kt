@@ -76,6 +76,26 @@ val MokaDarkColors =
         glassFallback = Color(0xF52C2C2E),
     )
 
+/** Light: the same roles on a warm off-white page with dark ink. */
+val MokaLightColors =
+    MokaColors(
+        background = Color(0xFFF6F4F1),
+        surface = Color(0xFFFFFFFF),
+        surfaceRaised = Color(0xFFFFFFFF),
+        surfaceHighest = Color(0xFFEFEDE9),
+        chip = Color(0xFFEFEDE9),
+        hairline = Color(0xFFDDD9D3),
+        text = Color(0xFF14100C),
+        textMuted = Color(0xFF6B6660),
+        chromeMuted = Color(0xFF6B6660),
+        accent = Color(0xFF14100C),
+        glass = Color(0xD9FFFFFF),
+        glassBorder = Color(0xFFDDD9D3),
+        // Light needs a white tint: a black one over a light page reads as a grey slab.
+        glassTint = Color(0x9EFFFFFF),
+        glassFallback = Color(0xF5F6F4F1),
+    )
+
 /**
  * The palette the app is drawing with. It is a single value the theme sets once per composition,
  * so every screen that reads a token follows a theme switch without being touched.
@@ -84,8 +104,13 @@ object MokaTokens {
     var colors: MokaColors by mutableStateOf(PureBlackColors)
         private set
 
-    fun apply(pureBlack: Boolean) {
-        colors = if (pureBlack) PureBlackColors else MokaDarkColors
+    fun apply(mode: androidx.compose.material3.ColorScheme) {
+        colors =
+            when (mode) {
+                MokaLightScheme -> MokaLightColors
+                MokaDarkGreyScheme -> MokaDarkColors
+                else -> PureBlackColors
+            }
     }
 }
 
@@ -124,5 +149,37 @@ val MokaDarkGreyScheme: androidx.compose.material3.ColorScheme =
         surfaceContainerHighest = MokaDarkColors.surfaceHighest,
         outline = Color(0xFF5A5A5E),
         outlineVariant = Color(0xFF3A3A3C),
+        scrim = Color.Black,
+    )
+
+/** Light scheme: the same roles as the others, on the off-white page. */
+val MokaLightScheme: androidx.compose.material3.ColorScheme =
+    androidx.compose.material3.lightColorScheme(
+        primary = MokaLightColors.accent,
+        onPrimary = Color.White,
+        primaryContainer = MokaLightColors.accent,
+        onPrimaryContainer = Color.White,
+        secondary = MokaLightColors.chip,
+        onSecondary = MokaLightColors.text,
+        secondaryContainer = MokaLightColors.chip,
+        onSecondaryContainer = MokaLightColors.text,
+        tertiary = MokaLightColors.chip,
+        onTertiary = MokaLightColors.text,
+        background = MokaLightColors.background,
+        onBackground = MokaLightColors.text,
+        surface = MokaLightColors.background,
+        onSurface = MokaLightColors.text,
+        surfaceVariant = MokaLightColors.chip,
+        onSurfaceVariant = MokaLightColors.textMuted,
+        surfaceTint = MokaLightColors.accent,
+        surfaceBright = MokaLightColors.surface,
+        surfaceDim = MokaLightColors.surfaceHighest,
+        surfaceContainerLowest = MokaLightColors.surface,
+        surfaceContainerLow = MokaLightColors.background,
+        surfaceContainer = MokaLightColors.background,
+        surfaceContainerHigh = MokaLightColors.chip,
+        surfaceContainerHighest = MokaLightColors.surfaceHighest,
+        outline = Color(0xFFB4AEA6),
+        outlineVariant = MokaLightColors.hairline,
         scrim = Color.Black,
     )
