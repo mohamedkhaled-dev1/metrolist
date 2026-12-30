@@ -72,7 +72,8 @@ fun MokaAlbumScreen(
     val pageColor = MokaTokens.colors.background
     // Measured from the artwork itself, then clamped: a light cover in Dark gets pushed dark, a dark
     // one in Light gets pushed light, so the ink stays one colour per theme on every album.
-    val washAlpha = artworkWashAlpha(rememberArtworkLuminance(artwork), MokaTokens.colors.light)
+    val artworkInk = ArtworkInk.of(rememberArtworkLuminance(artwork), MokaTokens.colors.light)
+    val washAlpha = 0.55f
     Column(
         modifier =
             modifier
@@ -100,11 +101,11 @@ fun MokaAlbumScreen(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                MokaCircleButton(onClick = onBack) { MokaBackGlyph() }
+                MokaCircleButton(onClick = onBack, scrim = artworkInk.scrim) { MokaBackGlyph(artworkInk.primary) }
                 Spacer(Modifier.weight(1f))
-                MokaCircleButton(onClick = onShare) { MokaShareGlyph() }
+                MokaCircleButton(onClick = onShare, scrim = artworkInk.scrim) { MokaShareGlyph(artworkInk.primary) }
                 Spacer(Modifier.width(10.dp))
-                MokaCircleButton(onClick = onMore) { MokaDotsGlyph() }
+                MokaCircleButton(onClick = onMore, scrim = artworkInk.scrim) { MokaDotsGlyph(artworkInk.primary) }
             }
             Column(
                 modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 28.dp, vertical = 18.dp),
@@ -112,7 +113,7 @@ fun MokaAlbumScreen(
             ) {
                 Text(
                     text = kind.uppercase(),
-                    color = MokaMuted,
+                    color = artworkInk.muted,
                     fontSize = 12.sp,
                     letterSpacing = 1.6.sp,
                     fontWeight = FontWeight.Medium,
@@ -120,7 +121,7 @@ fun MokaAlbumScreen(
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = title,
-                    color = MokaInk,
+                    color = artworkInk.primary,
                     fontSize = 34.sp,
                     lineHeight = 38.sp,
                     fontWeight = FontWeight.Bold,
@@ -128,7 +129,7 @@ fun MokaAlbumScreen(
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(8.dp))
-                Text(text = artist, color = MokaMuted, fontSize = 19.sp)
+                Text(text = artist, color = artworkInk.muted, fontSize = 19.sp)
                 Spacer(Modifier.height(4.dp))
                 Text(text = meta, color = Color.White.copy(alpha = 0.55f), fontSize = 14.sp)
             }
@@ -220,10 +221,11 @@ fun MokaAlbumScreen(
 private fun MokaCircleButton(
     onClick: () -> Unit,
     size: Int = 44,
+    scrim: Color = MokaTokens.colors.background.copy(alpha = 0.55f),
     content: @Composable () -> Unit,
 ) {
     Box(
-        modifier = Modifier.size(size.dp).clip(CircleShape).background(MokaTokens.colors.background.copy(alpha = 0.55f)).clickable { onClick() },
+        modifier = Modifier.size(size.dp).clip(CircleShape).background(scrim).clickable { onClick() },
         contentAlignment = Alignment.Center,
     ) {
         content()
@@ -231,17 +233,17 @@ private fun MokaCircleButton(
 }
 
 @Composable
-private fun MokaBackGlyph() {
+private fun MokaBackGlyph(tint: Color = MokaInk) {
     Canvas(modifier = Modifier.size(18.dp)) {
         drawLine(
-            color = MokaInk,
+            color = tint,
             start = Offset(size.width * 0.62f, size.height * 0.2f),
             end = Offset(size.width * 0.32f, size.height * 0.5f),
             strokeWidth = size.minDimension * 0.11f,
             cap = StrokeCap.Round,
         )
         drawLine(
-            color = MokaInk,
+            color = tint,
             start = Offset(size.width * 0.32f, size.height * 0.5f),
             end = Offset(size.width * 0.62f, size.height * 0.8f),
             strokeWidth = size.minDimension * 0.11f,
@@ -251,20 +253,20 @@ private fun MokaBackGlyph() {
 }
 
 @Composable
-private fun MokaDotsGlyph() {
+private fun MokaDotsGlyph(tint: Color = MokaInk) {
     Canvas(modifier = Modifier.size(18.dp)) {
         val r = size.minDimension * 0.09f
         listOf(0.22f, 0.5f, 0.78f).forEach { x ->
-            drawCircle(color = MokaInk, radius = r, center = Offset(size.width * x, size.height * 0.5f))
+            drawCircle(color = tint, radius = r, center = Offset(size.width * x, size.height * 0.5f))
         }
     }
 }
 
 @Composable
-private fun MokaShareGlyph() {
+private fun MokaShareGlyph(tint: Color = MokaInk) {
     Canvas(modifier = Modifier.size(18.dp)) {
         drawLine(
-            color = MokaInk,
+            color = tint,
             start = Offset(size.width * 0.5f, size.height * 0.62f),
             end = Offset(size.width * 0.5f, size.height * 0.08f),
             strokeWidth = size.minDimension * 0.1f,
@@ -274,9 +276,9 @@ private fun MokaShareGlyph() {
         path.moveTo(size.width * 0.3f, size.height * 0.26f)
         path.lineTo(size.width * 0.5f, size.height * 0.06f)
         path.lineTo(size.width * 0.7f, size.height * 0.26f)
-        drawPath(path, color = MokaInk, style = Stroke(width = size.minDimension * 0.1f))
+        drawPath(path, color = tint, style = Stroke(width = size.minDimension * 0.1f))
         drawRect(
-            color = MokaInk,
+            color = tint,
             topLeft = Offset(size.width * 0.24f, size.height * 0.62f),
             size = Size(size.width * 0.52f, size.height * 0.3f),
             style = Stroke(width = size.minDimension * 0.1f),
