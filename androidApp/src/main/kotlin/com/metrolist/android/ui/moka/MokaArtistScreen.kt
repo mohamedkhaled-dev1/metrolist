@@ -99,14 +99,14 @@ fun MokaArtistScreen(
             Spacer(Modifier.height(18.dp))
 
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                MokaLightCircle(onClick = onStar, size = 52, tint = Color.White.copy(alpha = 0.12f)) { MokaStarGlyph(ink) }
+                MokaLightCircle(onClick = onStar, size = 52, tint = MokaTokens.colors.chip) { MokaStarGlyph(ink) }
                 Box(
-                    modifier = Modifier.size(62.dp).clip(CircleShape).background(Color.White).clickable { onPlay() },
+                    modifier = Modifier.size(62.dp).clip(CircleShape).background(ink).clickable { onPlay() },
                     contentAlignment = Alignment.Center,
                 ) {
-                    MokaPlayGlyph(Color.Black)
+                    MokaPlayGlyph(pageColor)
                 }
-                MokaLightCircle(onClick = onFollow, size = 52, tint = Color.White.copy(alpha = 0.12f)) { MokaFollowGlyph(ink) }
+                MokaLightCircle(onClick = onFollow, size = 52, tint = MokaTokens.colors.chip) { MokaFollowGlyph(ink) }
             }
 
             Spacer(Modifier.height(20.dp))
@@ -116,7 +116,7 @@ fun MokaArtistScreen(
                         Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(14.dp))
-                            .background(Color.White.copy(alpha = 0.08f))
+                            .background(MokaTokens.colors.chip)
                             .clickable { onFeaturedClick() }
                             .padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
