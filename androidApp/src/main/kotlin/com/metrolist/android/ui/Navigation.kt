@@ -4,7 +4,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import dev.chrisbanes.haze.hazeSource
-import com.metrolist.shared.ui.components.MokaGlassMotion
 import com.metrolist.shared.ui.components.mokaGlass
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -209,16 +208,6 @@ fun MetrolistNavigationScaffold(
     // A plain holder, not Compose state: this is written on every scroll delta, and a state write
     // here would recompose the scaffold, the bar and the page chrome on every frame of a scroll.
     val scrollAccum = remember { FloatArray(1) }
-    // A watchdog, not a one-shot timer: it compares the clock against the last scroll delta, so the
-    // glass cannot be left at the cheap radius if a coroutine is ever cancelled mid-gesture.
-    LaunchedEffect(Unit) {
-        while (true) {
-            kotlinx.coroutines.delay(250)
-            if (MokaGlassMotion.scrolling && System.nanoTime() - MokaGlassMotion.lastDeltaAt > 200_000_000L) {
-                MokaGlassMotion.scrolling = false
-            }
-        }
-    }
     // Vertical deltas only: a horizontal carousel or a seekbar drag moves no y here, so neither can
     // collapse the bar. 24dp down collapses, 16dp up expands, and the accumulator resets whenever
     // the direction flips, which is the hysteresis that keeps it from flickering.
@@ -232,7 +221,6 @@ fun MetrolistNavigationScaffold(
                 ): Offset {
                     val dy = consumed.y
                     if (dy == 0f) return Offset.Zero
-                    MokaGlassMotion.onScroll()
                     // Negative y is the content moving up under the finger, which is the reader
                     // going down the list: that shrinks the bar. Positive y is going back up, and
                     // that brings it back.
