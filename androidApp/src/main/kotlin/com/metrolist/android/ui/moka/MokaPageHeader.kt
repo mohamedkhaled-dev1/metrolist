@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.sp
 import com.metrolist.shared.ui.haptics.MokaPressable
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.MokaTokens
 
 /**
  * The MOKA page header: the page's own title as the top line, one avatar on the right holding the
@@ -86,7 +87,7 @@ fun MokaSearchEntry(
     modifier: Modifier = Modifier,
     label: String = "Search songs, artists and albums",
 ) {
-    Box(
+    Row(
         modifier =
             modifier
                 .fillMaxWidth()
@@ -94,11 +95,17 @@ fun MokaSearchEntry(
                 .padding(top = 4.dp, bottom = 8.dp)
                 .height(44.dp)
                 .clip(RoundedCornerShape(100.dp))
-                .background(Color.White.copy(alpha = 0.08f))
+                .background(
+                    if (MokaTokens.colors.light) {
+                        MokaTokens.colors.chip
+                    } else {
+                        Color.White.copy(alpha = 0.08f)
+                    },
+                )
                 .clickable(onClick = onClick)
                 .semantics { contentDescription = label }
                 .padding(horizontal = 16.dp),
-        contentAlignment = Alignment.CenterStart,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
             imageVector = MetrolistIcons.Outlined.Search,
