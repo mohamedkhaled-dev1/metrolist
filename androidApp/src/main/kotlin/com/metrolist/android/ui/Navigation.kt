@@ -21,7 +21,12 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -390,12 +395,22 @@ internal fun OndaBottomBar(
     // The bar's own node stays the outermost node of this composable, so the scaffold's
     // align(BottomCenter) still lands where it did. The transition lives inside that node: it swaps
     // the two rows in place instead of wrapping them in a container, which is what moved the bar.
-    Box(modifier = modifier.fillMaxWidth()) {
+    // Clipped: a row in motion can only paint inside the bar's own bounds, so nothing can appear
+    // above the bar while it travels.
+    Box(modifier = modifier.fillMaxWidth().clipToBounds()) {
     AnimatedContent(
         targetState = collapsed,
         transitionSpec = {
-            (fadeIn(tween(200)) + scaleIn(initialScale = 0.94f, animationSpec = tween(200)))
-                .togetherWith(fadeOut(tween(120)))
+            // A directional move, not a crossfade. The row that is leaving slides down out of the bar
+            // over the first 120ms; the incoming row only starts moving once that has finished, and
+            // slides up into the space over the next 120ms. Sequenced rather than simultaneous, so
+            // the two layouts are never drawn in the same place at the same time: the tab labels can
+            // no longer show through the pill.
+            val leaving = tween<IntOffset>(durationMillis = 120, easing = LinearOutSlowInEasing)
+            val arriving =
+                tween<IntOffset>(durationMillis = 120, delayMillis = 120, easing = LinearOutSlowInEasing)
+            slideInVertically(animationSpec = arriving, initialOffsetY = { it })
+                .togetherWith(slideOutVertically(animationSpec = leaving, targetOffsetY = { it }))
                 .using(SizeTransform(clip = true))
         },
         label = "ondaBottomBar",
