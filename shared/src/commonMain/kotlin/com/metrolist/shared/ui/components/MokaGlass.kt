@@ -106,10 +106,14 @@ fun Modifier.mokaGlass(shape: Shape): Modifier {
     // Light gets a bright rim and a soft wide shadow, as the reference has it. Pure Black and Dark
     // keep the hairline they were approved with.
     val rim =
-        if (colors.light) {
-            Modifier.border(1.dp, colors.glassBorder, shape)
-        } else {
-            Modifier.border(1.dp, Color.White.copy(alpha = 0.08f), shape)
+        when {
+            // Pure Black: no stroke at all. On a true black page the 8% white hairline reads as a
+            // drawn line around the Home circle, the pill and the Search circle, not as glass.
+            colors.pureBlack -> Modifier
+            // Light keeps its white 60% rim, which is what makes the glass read on the pale page.
+            colors.light -> Modifier.border(1.dp, colors.glassBorder, shape)
+            // Dark is untouched: the same 1dp white 8% hairline it was approved with.
+            else -> Modifier.border(1.dp, Color.White.copy(alpha = 0.08f), shape)
         }
     val lift =
         if (colors.light) {
