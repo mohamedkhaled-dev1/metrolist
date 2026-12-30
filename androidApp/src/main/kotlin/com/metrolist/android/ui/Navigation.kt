@@ -390,6 +390,10 @@ internal fun OndaBottomBar(
     // One animated transition between the two shapes, not a swap: AnimatedContent cross-fades the
     // two rows on the same spring and SizeTransform animates the bar's own height between them, so
     // nothing cuts and the row is not re-measured by a branch mid-transition.
+    // The scaffold hands this bar a modifier that carries its alignment. That modifier has to stay on
+    // the outermost node: inside AnimatedContent it was applied to the branch content, which left the
+    // whole bar top-aligned over the page. The Box holds the position, the animation happens inside.
+    Box(modifier = modifier.fillMaxWidth()) {
     AnimatedContent(
         targetState = collapsed,
         transitionSpec = {
@@ -409,7 +413,7 @@ internal fun OndaBottomBar(
         // surface reading it.
         Row(
             modifier =
-                modifier
+                Modifier
                     .fillMaxWidth()
                     .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
                     .padding(horizontal = 12.dp)
@@ -505,7 +509,7 @@ internal fun OndaBottomBar(
     }
     Column(
         modifier =
-            modifier
+            Modifier
                 .fillMaxWidth()
                 .then(if (floating) Modifier else Modifier.background(Onda.Background))
                 .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
@@ -633,6 +637,7 @@ internal fun OndaBottomBar(
         }
     }
         }
+    }
     }
 }
 
