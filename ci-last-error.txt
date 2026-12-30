@@ -1,67 +1,69 @@
 == matches ==
 12:To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
-191:FAILURE: Build failed with an exception.
-193:* What went wrong:
-194:Execution failed for task ':androidApp:compileMokaKotlin' (registered by plugin 'com.android.internal.application').
+150:    Unresolved reference 'muted' on receiver of type 'MokaColors'.
+157:FAILURE: Build failed with an exception.
+159:* What went wrong:
+160:Execution failed for task ':shared:compileAndroidMain' (registered by plugin 'com.android.internal.kotlin.multiplatform.library').
+164:         Unresolved reference 'muted' on receiver of type 'MokaColors'.
 == context around the first kotlin error ==
 == last 60 lines ==
-  Kotlin compiler warning
-    'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
-    Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/components/CastDeviceDialog.kt:129
-Problem found: Kotlin compiler: ERROR_SUPPRESSION (id: ERROR_SUPPRESSION, in kotlin > compiler:warning)
-  Kotlin compiler warning
-    Suppression of error 'INVISIBLE_REFERENCE' might compile and work, but the compiler behavior is UNSPECIFIED and WILL NOT BE PRESERVED. Please report your use case to the Kotlin issue tracker instead: https://kotl.in/issue
-    Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/components/DesktopHorizontalScrollControls.kt:88
-Problem found: Kotlin compiler: UNNECESSARY_NOT_NULL_ASSERTION (id: UNNECESSARY_NOT_NULL_ASSERTION, in kotlin > compiler:warning)
-  Kotlin compiler warning
-    Unnecessary non-null assertion (!!) on a non-null receiver of type 'HazeState'.
-    Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/components/MokaGlass.kt:107
-Problem found: Kotlin compiler: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS (id: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS, in kotlin > compiler:warning)
-  Kotlin compiler warning
-    Java type mismatch: inferred type is 'String?', but 'String' was expected.
-    Location: /home/runner/work/metrolist/metrolist/shared/src/jvmSharedMain/kotlin/com/metrolist/shared/cast/JvmFcastSession.kt:11
-Problem found: Kotlin compiler: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS (id: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS, in kotlin > compiler:warning)
-  Kotlin compiler warning
-    Java type mismatch: inferred type is 'String?', but 'String' was expected.
-    Location: /home/runner/work/metrolist/metrolist/shared/src/jvmSharedMain/kotlin/com/metrolist/shared/cast/JvmGoogleCastSession.kt:10
+> Task :shared:extractAndroidMainAnnotations FROM-CACHE
+> Task :opusDecoder:lintVitalAnalyzeRelease FROM-CACHE
+> Task :opusDecoder:writeReleaseLintModelMetadata
+> Task :opusDecoder:mergeReleaseJavaResource
+> Task :opusDecoder:generateReleaseLintVitalModel
+> Task :opusDecoder:syncReleaseLibJars FROM-CACHE
+> Task :opusDecoder:bundleReleaseLocalLintAar
 
-> Task :shared:mergeAndroidMainGeneratedProguardFiles
-> Task :shared:exportAndroidMainConsumerProguardFiles
-> Task :shared:compressAndroidMainJavaRes
-> Task :shared:mergeAndroidMainJavaResource
-> Task :shared:bundleAndroidMainClassesToRuntimeJar
-> Task :shared:bundleAndroidMainClassesToCompileJar
-> Task :shared:createFullJarAndroidMain
-> Task :shared:syncAndroidMainLibJars
-> Task :shared:bundleAndroidMainLocalLintAar
+> Task :androidApp:generateAndroidStrings
+Generated Android catalog: 181 keys in 61 resource directories
 
-> Task :androidApp:compileMokaKotlin FAILED
-Problem found: Kotlin compiler: COMPOSABLE_INVOCATION (id: COMPOSABLE_INVOCATION, in kotlin > compiler:error)
+> Task :androidApp:collectMokaDependencies
+> Task :androidApp:mapMokaSourceSetPaths
+> Task :androidApp:compileMokaNavigationResources FROM-CACHE
+> Task :androidApp:packageMokaResources FROM-CACHE
+> Task :androidApp:parseMokaLocalResources FROM-CACHE
+> Task :androidApp:generateMokaRFile FROM-CACHE
+> Task :androidApp:extractDeepLinksMoka FROM-CACHE
+> Task :androidApp:mergeMokaResources FROM-CACHE
+> Task :androidApp:sdkMokaDependencyData
+> Task :androidApp:writeMokaAppMetadata
+> Task :androidApp:writeMokaSigningConfigVersions
+> Task :androidApp:validateSigningMoka
+> Task :androidApp:processMokaMainManifest
+> Task :androidApp:processMokaManifest
+> Task :androidApp:processMokaManifestForPackage
+> Task :androidApp:processMokaResources
+> Task :shared:kspAndroidMain
+> Task :shared:compileAndroidMain
+Problem found: Kotlin compiler: UNRESOLVED_REFERENCE (id: UNRESOLVED_REFERENCE, in kotlin > compiler:error)
   Kotlin compiler error
-    @Composable invocations can only happen from the context of a @Composable function
-    Location: /home/runner/work/metrolist/metrolist/androidApp/src/main/kotlin/com/metrolist/android/ui/moka/MokaAlbumScreen.kt:226
+    Unresolved reference 'muted' on receiver of type 'MokaColors'.
+    Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/screens/SearchScreen.kt:557
+
+> Task :shared:compileAndroidMain FAILED
 
 [Incubating] Problems report is available at: file:///home/runner/work/metrolist/metrolist/build/reports/problems/problems-report.html
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':androidApp:compileMokaKotlin' (registered by plugin 'com.android.internal.application').
+Execution failed for task ':shared:compileAndroidMain' (registered by plugin 'com.android.internal.kotlin.multiplatform.library').
 > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-   > Kotlin compiler: COMPOSABLE_INVOCATION
+   > Kotlin compiler: UNRESOLVED_REFERENCE
        Kotlin compiler error
-         @Composable invocations can only happen from the context of a @Composable function
-         Location: /home/runner/work/metrolist/metrolist/androidApp/src/main/kotlin/com/metrolist/android/ui/moka/MokaAlbumScreen.kt:226
+         Unresolved reference 'muted' on receiver of type 'MokaColors'.
+         Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/screens/SearchScreen.kt:557
 
 * Try:
 > Run with --stacktrace option to get the stack trace.
 > Run with --info or --debug option to get more log output.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 5m 28s
-117 actionable tasks: 80 executed, 37 from cache
+BUILD FAILED in 2m 4s
+107 actionable tasks: 70 executed, 37 from cache
 
 Publishing Build Scan to Develocity...
-https://gradle.com/s/tmeami75rklmg
+https://gradle.com/s/o2upmdl5iipd4
 
 Configuration cache entry stored.
