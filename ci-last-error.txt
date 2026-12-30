@@ -1,10 +1,8 @@
 == matches ==
 12:To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
-186:    Unresolved reference 'navigationCollapsed'.
 191:FAILURE: Build failed with an exception.
 193:* What went wrong:
 194:Execution failed for task ':androidApp:compileMokaKotlin' (registered by plugin 'com.android.internal.application').
-198:         Unresolved reference 'navigationCollapsed'.
 == context around the first kotlin error ==
 == last 60 lines ==
   Kotlin compiler warning
@@ -31,17 +29,17 @@ Problem found: Kotlin compiler: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS (id: TYP
 > Task :shared:exportAndroidMainConsumerProguardFiles
 > Task :shared:compressAndroidMainJavaRes
 > Task :shared:mergeAndroidMainJavaResource
-> Task :shared:bundleAndroidMainClassesToCompileJar
 > Task :shared:bundleAndroidMainClassesToRuntimeJar
+> Task :shared:bundleAndroidMainClassesToCompileJar
 > Task :shared:createFullJarAndroidMain
 > Task :shared:syncAndroidMainLibJars
 > Task :shared:bundleAndroidMainLocalLintAar
 
 > Task :androidApp:compileMokaKotlin FAILED
-Problem found: Kotlin compiler: UNRESOLVED_REFERENCE (id: UNRESOLVED_REFERENCE, in kotlin > compiler:error)
+Problem found: Kotlin compiler: NAMED_PARAMETER_NOT_FOUND (id: NAMED_PARAMETER_NOT_FOUND, in kotlin > compiler:error)
   Kotlin compiler error
-    Unresolved reference 'navigationCollapsed'.
-    Location: /home/runner/work/metrolist/metrolist/androidApp/src/main/kotlin/com/metrolist/android/ui/MetrolistApp.kt:1981
+    No parameter with name 'onMiniPlayerClick' found.
+    Location: /home/runner/work/metrolist/metrolist/androidApp/src/main/kotlin/com/metrolist/android/ui/MetrolistApp.kt:1492
 
 [Incubating] Problems report is available at: file:///home/runner/work/metrolist/metrolist/build/reports/problems/problems-report.html
 
@@ -50,20 +48,20 @@ FAILURE: Build failed with an exception.
 * What went wrong:
 Execution failed for task ':androidApp:compileMokaKotlin' (registered by plugin 'com.android.internal.application').
 > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-   > Kotlin compiler: UNRESOLVED_REFERENCE
+   > Kotlin compiler: NAMED_PARAMETER_NOT_FOUND
        Kotlin compiler error
-         Unresolved reference 'navigationCollapsed'.
-         Location: /home/runner/work/metrolist/metrolist/androidApp/src/main/kotlin/com/metrolist/android/ui/MetrolistApp.kt:1981
+         No parameter with name 'onMiniPlayerClick' found.
+         Location: /home/runner/work/metrolist/metrolist/androidApp/src/main/kotlin/com/metrolist/android/ui/MetrolistApp.kt:1492
 
 * Try:
 > Run with --stacktrace option to get the stack trace.
 > Run with --info or --debug option to get more log output.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 5m 7s
+BUILD FAILED in 3m 48s
 117 actionable tasks: 80 executed, 37 from cache
 
 Publishing Build Scan to Develocity...
-https://gradle.com/s/vp6anyqrclfti
+https://gradle.com/s/hrkry7pojdp7c
 
 Configuration cache entry stored.
