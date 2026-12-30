@@ -49,6 +49,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.metrolist.shared.ui.theme.MokaTokens
 import coil3.compose.AsyncImage
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -553,10 +554,12 @@ data class MokaMiniPlayerState(
     val isPlaying: Boolean = false,
 )
 
-val MokaInk = Color(0xFFFFFFFF)
-val MokaMuted = Color(0xFF8C8C8E)
-val MokaChip = Color(0xFF1C1C1E)
-val MokaHairline = Color(0xFF232325)
+// The MOKA screens read their colours from the token set; these names are kept so the screens
+// themselves do not have to change while the rest of the app moves onto tokens.
+val MokaInk = MokaTokens.colors.text
+val MokaMuted = MokaTokens.colors.textMuted
+val MokaChip = MokaTokens.colors.chip
+val MokaHairline = MokaTokens.colors.hairline
 
 /**
  * Covers often carry "<title> - <artist>" while the artist is already shown on its own line under
@@ -575,6 +578,7 @@ private fun titleWithoutArtist(title: String, artist: String): String {
     }
     return title
 }
+
 
 
 
