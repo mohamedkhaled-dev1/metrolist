@@ -7,16 +7,12 @@ package com.metrolist.shared.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
@@ -55,32 +51,10 @@ private fun mokaGlassStyle(): HazeBlurStyle {
     }
 }
 
-/**
- * Temporary: what the diagnostic overlay reads. Removed once the blur is confirmed on the device.
- */
-/** Bounds only feed the log line now: no UI reads these, so writing them costs no recomposition. */
-object MokaGlassDiagnostics {
-    var sourceSize by mutableStateOf("-")
-    var path by mutableStateOf("-")
-    var native by mutableStateOf("-")
-    var pillBounds by mutableStateOf(Rect.Zero)
-    var barBounds by mutableStateOf(Rect.Zero)
-}
-
 @Composable
 fun Modifier.mokaGlass(shape: Shape): Modifier {
     val state = LocalMokaHaze.current
     val glass = state != null && supportsNativeBlur()
-    // One line per surface: which path this device took. Read it with
-    //   adb logcat | grep MokaGlass
-    // path=blur means the effect ran, path=fallback means the near-opaque surface was painted.
-    val logged = remember { mutableStateOf(false) }
-    if (!logged.value) {
-        logged.value = true
-        MokaGlassDiagnostics.path = if (glass) "blur" else "fallback"
-        MokaGlassDiagnostics.native = supportsNativeBlur().toString()
-        println("MokaGlass path=${if (glass) "blur" else "fallback"} state=${state != null} native=${supportsNativeBlur()}")
-    }
     val colors = MokaTokens.colors
     val base = this.clip(shape)
     // Light gets a bright rim and a soft wide shadow, as the reference has it. Pure Black and Dark
