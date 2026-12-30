@@ -413,6 +413,41 @@ import com.metrolist.android.ui.screens.settings.IntegrationsScreen as SettingsI
 
 private const val NAVIGATION_ROUTE_METADATA_KEY = "metrolist:route"
 
+/**
+ * Routes where the tab row never expands: the bar is the collapsed row for the whole screen, in both
+ * scroll directions, with the inline mini player. Every one of these is pushed with its own back
+ * arrow and is not one of the four tabs. Settings and its sub-pages are handled separately because
+ * they are data classes.
+ */
+private val barAlwaysCollapsedScreens =
+    setOf(
+        Screen.Settings,
+        Screen.Statistics,
+        Screen.Wrapped,
+        Screen.Storage,
+        Screen.Downloads,
+        Screen.History,
+        Screen.Updates,
+        Screen.UpdateDetails,
+        Screen.About,
+        Screen.Devtools,
+        Screen.PlaybackBenchmark,
+        Screen.AndroidAuto,
+        Screen.BackupRestore,
+        Screen.PlaylistImport,
+        Screen.Integrations,
+        Screen.Discord,
+        Screen.LastFm,
+        Screen.ListenBrainz,
+        Screen.ListenTogether,
+        Screen.ListenTogetherSettings,
+        Screen.ListenTogetherServer,
+        Screen.ListenTogetherBlockedUsers,
+        Screen.ListenTogetherLogs,
+        Screen.RecognitionHistory,
+    )
+
+
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class)
 @Composable
 fun MetrolistApp(
@@ -854,11 +889,15 @@ fun MetrolistApp(
         // duplicated. Declared here, at function scope, because both the scaffold and the player
         // host read it.
         var navigationCollapsed by remember { mutableStateOf(false) }
-        // Settings and every page under it is pushed with its own back arrow and is not one of the
-        // four tabs, so the tab row has no business expanding there: the bar is collapsed for the
-        // whole route, in both scroll directions, and the inline mini player is what he sees.
+        // Screens pushed with their own back arrow are not one of the four tabs, so the tab row has no
+        // business expanding there: the bar stays collapsed for the whole route, in both scroll
+        // directions, and the inline mini player is what he sees. Album, Artist, AboutArtist,
+        // Playlist, Podcast, HomeSection, Browse and AutoPlaylist are deliberately NOT in this list:
+        // they are music surfaces, and the tab row is how he jumps between tabs while browsing.
         val barAlwaysCollapsed =
-            currentRoute == Screen.Settings || currentRoute is Screen.SettingsPage
+            currentRoute is Screen.SettingsPage ||
+                currentRoute is Screen.StatisticsDetail ||
+                currentRoute in barAlwaysCollapsedScreens
         LaunchedEffect(currentRoute) { navigationCollapsed = barAlwaysCollapsed }
         val usesDirectionalNavigation = isAndroidTv || isAutomotive
         val navigationSuiteType = adaptiveLayout.navigationSuiteType
