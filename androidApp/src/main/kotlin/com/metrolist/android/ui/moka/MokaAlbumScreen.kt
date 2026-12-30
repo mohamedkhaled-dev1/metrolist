@@ -70,6 +70,9 @@ fun MokaAlbumScreen(
     // itself black while the ink tokens followed the theme, so in Light every title was dark grey on
     // near-black. Now the surface and the ink come from the same place on every theme.
     val pageColor = MokaTokens.colors.background
+    // Measured from the artwork itself, then clamped: a light cover in Dark gets pushed dark, a dark
+    // one in Light gets pushed light, so the ink stays one colour per theme on every album.
+    val washAlpha = artworkWashAlpha(rememberArtworkLuminance(artwork), MokaTokens.colors.light)
     Column(
         modifier =
             modifier
@@ -87,8 +90,8 @@ fun MokaAlbumScreen(
                         // that keeps the page light so the dark ink stays readable, on Dark and Pure
                         // Black it lands on the same near-black it always did.
                         Brush.verticalGradient(
-                            0f to pageColor.copy(alpha = 0.35f),
-                            0.45f to pageColor.copy(alpha = 0.45f),
+                            0f to pageColor.copy(alpha = washAlpha),
+                            0.55f to pageColor.copy(alpha = washAlpha),
                             1f to pageColor,
                         ),
                     ),
