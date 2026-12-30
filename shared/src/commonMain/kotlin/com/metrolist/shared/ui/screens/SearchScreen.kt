@@ -554,7 +554,7 @@ fun SearchBar(
                             MetrolistIcons.Outlined.History,
                             contentDescription = null,
                             modifier = Modifier.size(20.dp),
-                            tint = if (MokaTokens.colors.light) MokaTokens.colors.muted else Color(0xFFA0A0A6),
+                            tint = if (MokaTokens.colors.light) MokaTokens.colors.textMuted else Color(0xFFA0A0A6),
                         )
                         Text(
                             text = historyItem,
@@ -573,7 +573,7 @@ fun SearchBar(
                                 MetrolistIcons.Default.Close,
                                 contentDescription = stringResource(Res.string.remove_recent_search_action),
                                 modifier = Modifier.size(16.dp),
-                                tint = if (MokaTokens.colors.light) MokaTokens.colors.muted else Color(0xFFA0A0A6),
+                                tint = if (MokaTokens.colors.light) MokaTokens.colors.textMuted else Color(0xFFA0A0A6),
                             )
                         }
                     }
