@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.ui.text.bidiIsolated
 import com.metrolist.shared.ui.haptics.MokaHapticIntent
 import com.metrolist.shared.ui.haptics.MokaMotion
 import com.metrolist.shared.ui.haptics.MokaPressable
@@ -209,7 +210,7 @@ fun MokaDownloadsScreen(
                     Spacer(Modifier.width(13.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
-                            text = item.title,
+                            text = bidiIsolated(item.title),
                             color = MokaInk,
                             fontSize = 17.sp,
                             lineHeight = 21.sp,
@@ -219,7 +220,7 @@ fun MokaDownloadsScreen(
                         )
                         Spacer(Modifier.height(2.dp))
                         Text(
-                            text = item.subtitle,
+                            text = bidiIsolated(item.subtitle),
                             color = MokaMuted,
                             fontSize = 13.sp,
                             maxLines = 1,
@@ -333,6 +334,7 @@ private fun MokaCheckMark() {
         )
     }
 }
+
 
 
 
