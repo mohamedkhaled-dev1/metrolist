@@ -84,6 +84,17 @@ import com.metrolist.shared.ui.navigation.Navigator
 import com.metrolist.shared.ui.navigation.Screen
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.ContentScale
+import com.metrolist.android.playback.LocalPlayerConnection
+import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.ui.components.images.AsyncImage
 
 val Screen.labelRes: StringResource?
     get() =
@@ -162,6 +173,8 @@ fun MetrolistNavigationScaffold(
     adaptiveLayout: AdaptiveLayout,
     navigationSuiteType: NavigationSuiteType,
     navigationVisible: Boolean,
+    navigationCollapsed: Boolean = false,
+    onNavigationCollapsedChange: (Boolean) -> Unit = {},
     containerColor: Color,
     onSearchLongClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -176,6 +189,36 @@ fun MetrolistNavigationScaffold(
     val isTv = LocalIsTv.current
     val useDesktopUi = LocalUseDesktopUi.current
     var showMenu by remember { mutableStateOf(false) }
+    val density = LocalDensity.current
+    var scrollAccumPx by remember { mutableStateOf(0f) }
+    // Vertical deltas only: a horizontal carousel or a seekbar drag moves no y here, so neither can
+    // collapse the bar. 24dp down collapses, 16dp up expands, and the accumulator resets whenever
+    // the direction flips, which is the hysteresis that keeps it from flickering.
+    val collapseConnection =
+        remember(navigationCollapsed) {
+            object : NestedScrollConnection {
+                override fun onPostScroll(
+                    consumed: Offset,
+                    available: Offset,
+                    source: NestedScrollSource,
+                ): Offset {
+                    val dy = consumed.y
+                    if (dy == 0f) return Offset.Zero
+                    val down = dy > 0f
+                    if ((down && scrollAccumPx < 0f) || (!down && scrollAccumPx > 0f)) scrollAccumPx = 0f
+                    scrollAccumPx += dy
+                    val threshold = with(density) { (if (down) 24.dp else 16.dp).toPx() }
+                    if (down && !navigationCollapsed && scrollAccumPx > threshold) {
+                        scrollAccumPx = 0f
+                        onNavigationCollapsedChange(true)
+                    } else if (!down && navigationCollapsed && -scrollAccumPx > threshold) {
+                        scrollAccumPx = 0f
+                        onNavigationCollapsedChange(false)
+                    }
+                    return Offset.Zero
+                }
+            }
+        }
 
     val selected =
         ondaTabFor(navigationState.currentRoute)
@@ -196,6 +239,9 @@ fun MetrolistNavigationScaffold(
             modifier = barModifier,
             floating = floatingNavigation,
             onOccupiedHeightChanged = onFloatingNavigationOccupiedHeightChanged,
+            collapsed = navigationCollapsed,
+            onSearchClick = { navigator.navigate(Screen.Search) },
+            onExpandRequest = { onNavigationCollapsedChange(false) },
         )
     }
     val showBar = !useDesktopUi && !isTv && navigationVisible
@@ -216,6 +262,7 @@ fun MetrolistNavigationScaffold(
             Box(
                 Modifier
                     .fillMaxSize()
+                    .nestedScroll(collapseConnection)
                     .then(if (haze != null) Modifier.hazeSource(haze) else Modifier)
                     .background(MokaTokens.colors.background)
                     .onSizeChanged { size ->
@@ -307,7 +354,60 @@ internal fun OndaBottomBar(
     modifier: Modifier = Modifier,
     floating: Boolean = false,
     onOccupiedHeightChanged: (Dp) -> Unit = {},
+    collapsed: Boolean = false,
+    onSearchClick: () -> Unit = {},
+    onExpandRequest: () -> Unit = {},
 ) {
+    if (collapsed) {
+        // Minimized: the selected tab becomes a circle, the mini player sits inline beside it, and
+        // Search stays reachable on the opposite side. Same player, same connection, one extra
+        // surface reading it.
+        Row(
+            modifier =
+                modifier
+                    .fillMaxWidth()
+                    .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
+                    .padding(horizontal = 12.dp)
+                    .padding(top = OndaBottomBarTopPadding, bottom = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val current = selected ?: OndaTab.Home
+            Box(
+                modifier =
+                    Modifier
+                        .size(56.dp)
+                        .mokaGlass(CircleShape)
+                        .clickable(onClick = onExpandRequest),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = current.selectedIcon,
+                    contentDescription = current.label,
+                    tint = MokaTokens.colors.accent,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
+            Spacer(Modifier.width(8.dp))
+            CollapsedMiniPlayer(modifier = Modifier.weight(1f).height(56.dp))
+            Spacer(Modifier.width(8.dp))
+            Box(
+                modifier =
+                    Modifier
+                        .size(56.dp)
+                        .mokaGlass(CircleShape)
+                        .clickable(onClick = onSearchClick),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = MetrolistIcons.Outlined.Search,
+                    contentDescription = "Search",
+                    tint = MokaTokens.colors.accent,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
+        }
+        return
+    }
     // Floating: 16dp of air at each side so the page shows beside the capsule, 10dp under it, and
     // the strip itself paints nothing, so the page also shows under it.
     val horizontalAir = if (floating) 16.dp else 12.dp
@@ -537,10 +637,58 @@ private fun OndaMenuSheet(
     }
 }
 
-
-
-
-
-
-
-
+/**
+ * The mini player as it appears while the bar is minimized: artwork, title, artist and one control.
+ * It reads the same LocalPlayerConnection the sheet uses and never constructs anything, so there is
+ * still exactly one player and one queue behind both surfaces.
+ */
+@Composable
+private fun CollapsedMiniPlayer(modifier: Modifier = Modifier) {
+    val connection = LocalPlayerConnection.current
+    val song by connection?.currentSong?.collectAsState() ?: remember { mutableStateOf<SongItem?>(null) }
+    val isPlaying by connection?.isPlaying?.collectAsState() ?: remember { mutableStateOf(false) }
+    Row(
+        modifier = modifier.mokaGlass(RoundedCornerShape(28.dp)).padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val current = song
+        if (current == null) {
+            Spacer(Modifier.weight(1f))
+        } else {
+            AsyncImage(
+                url = current.thumbnail,
+                contentDescription = null,
+                modifier = Modifier.size(40.dp).clip(RoundedCornerShape(8.dp)),
+                contentScale = ContentScale.Crop,
+            )
+            Spacer(Modifier.width(10.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = current.title,
+                    color = MokaTokens.colors.text,
+                    fontSize = 12.sp,
+                    lineHeight = 15.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = current.artists.firstOrNull()?.name.orEmpty(),
+                    color = MokaTokens.colors.textMuted,
+                    fontSize = 10.sp,
+                    lineHeight = 13.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            IconButton(onClick = { connection?.togglePlayPause() }, modifier = Modifier.size(36.dp)) {
+                Icon(
+                    imageVector = if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
+                    contentDescription = if (isPlaying) "Pause" else "Play",
+                    tint = MokaTokens.colors.accent,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+    }
+}
