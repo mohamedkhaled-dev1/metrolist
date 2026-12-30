@@ -18,7 +18,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.using
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Arrangement
@@ -380,13 +388,26 @@ internal fun OndaBottomBar(
     onExpandRequest: () -> Unit = {},
     onMiniPlayerClick: () -> Unit = {},
 ) {
-    if (collapsed) {
+    // The bar's own node stays the outermost node of this composable, so the scaffold's
+    // align(BottomCenter) still lands where it did. The transition lives inside that node: it swaps
+    // the two rows in place instead of wrapping them in a container, which is what moved the bar.
+    Box(modifier = modifier.fillMaxWidth()) {
+    AnimatedContent(
+        targetState = collapsed,
+        transitionSpec = {
+            (fadeIn(tween(200)) + scaleIn(initialScale = 0.94f, animationSpec = tween(200)))
+                .togetherWith(fadeOut(tween(120)))
+                .using(SizeTransform(clip = true))
+        },
+        label = "ondaBottomBar",
+    ) { isCollapsed ->
+    if (isCollapsed) {
         // Minimized: the selected tab becomes a circle, the mini player sits inline beside it, and
         // Search stays reachable on the opposite side. Same player, same connection, one extra
         // surface reading it.
         Row(
             modifier =
-                modifier
+                Modifier
                     .fillMaxWidth()
                     .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
                     .padding(horizontal = 12.dp)
@@ -428,8 +449,7 @@ internal fun OndaBottomBar(
                 )
             }
         }
-        return
-    }
+    } else {
     // Floating: 16dp of air at each side so the page shows beside the capsule, 10dp under it, and
     // the strip itself paints nothing, so the page also shows under it.
     val horizontalAir = if (floating) 16.dp else 12.dp
@@ -460,7 +480,7 @@ internal fun OndaBottomBar(
     }
     Column(
         modifier =
-            modifier
+            Modifier
                 .fillMaxWidth()
                 .then(if (floating) Modifier else Modifier.background(Onda.Background))
                 .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
@@ -586,6 +606,9 @@ internal fun OndaBottomBar(
                 }
             }
         }
+    }
+    }
+    }
     }
 }
 
