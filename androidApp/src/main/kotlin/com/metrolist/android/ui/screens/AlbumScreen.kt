@@ -403,6 +403,10 @@ fun AlbumScreen(
                             description = albumPage?.description,
                             bottomContentPadding = miniPlayerInset,
                             modifier = Modifier.fillMaxSize(),
+                            // The page's own lazy state, so pagination and the top bar read the list
+                            // that is actually on screen. Before this, both were watching a state
+                            // nothing fed: no next page ever loaded and the bar never collapsed.
+                            listState = listState,
                         )
                     }
                 }
