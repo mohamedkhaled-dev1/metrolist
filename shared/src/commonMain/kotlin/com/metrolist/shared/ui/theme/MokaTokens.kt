@@ -168,8 +168,10 @@ val MokaLightScheme: androidx.compose.material3.ColorScheme =
     androidx.compose.material3.lightColorScheme(
         primary = MokaLightColors.accent,
         onPrimary = Color.White,
-        primaryContainer = MokaLightColors.accent,
-        onPrimaryContainer = Color.White,
+        // A container, not the accent: anything that draws on primaryContainer (the recognition
+        // button, chips, the search surfaces) was rendering near-black blocks on the light page.
+        primaryContainer = MokaLightColors.chip,
+        onPrimaryContainer = MokaLightColors.text,
         secondary = MokaLightColors.chip,
         onSecondary = MokaLightColors.text,
         secondaryContainer = MokaLightColors.chip,
@@ -194,4 +196,5 @@ val MokaLightScheme: androidx.compose.material3.ColorScheme =
         outlineVariant = MokaLightColors.hairline,
         scrim = Color.Black,
     )
+
 
