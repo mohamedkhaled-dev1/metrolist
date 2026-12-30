@@ -1489,6 +1489,7 @@ fun MetrolistApp(
                                 navigationVisible = shouldShowNavigationBar,
                                 navigationCollapsed = navigationCollapsed,
                                 onNavigationCollapsedChange = { navigationCollapsed = it },
+                                onMiniPlayerClick = { playerBottomSheetState.expandSoft() },
                                 containerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface,
                                 onSearchLongClick = { navigator.navigate(Screen.Recognition) },
                                 floatingNavigation = useFloatingNavBar,
