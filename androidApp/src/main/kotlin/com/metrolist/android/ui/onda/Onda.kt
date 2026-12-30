@@ -177,7 +177,7 @@ fun OndaHeroCard(
         Column(
             modifier = Modifier.align(Alignment.BottomStart).padding(18.dp),
         ) {
-            OndaOverline(text = overline, color = Color(0xFFD9D9DE))
+            OndaOverline(text = overline, color = MokaTokens.colors.chromeOverline)
             Spacer(Modifier.height(8.dp))
             Text(
                 text = title,
@@ -192,7 +192,7 @@ fun OndaHeroCard(
             Spacer(Modifier.height(8.dp))
             Text(
                 text = description,
-                color = Color(0xFFC9C9CF),
+                color = MokaTokens.colors.chromeText,
                 fontSize = 14.sp,
                 lineHeight = 20.sp,
                 maxLines = 3,
@@ -437,7 +437,7 @@ fun OndaChip(
     ) {
         Text(
             text = label,
-            color = if (selected) Onda.Text else Color(0xFFC9C9CF),
+            color = if (selected) Onda.Text else MokaTokens.colors.chromeText,
             fontSize = 14.sp,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
         )
