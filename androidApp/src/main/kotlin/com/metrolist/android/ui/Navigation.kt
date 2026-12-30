@@ -16,6 +16,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.spring
@@ -84,7 +85,6 @@ import com.metrolist.shared.ui.navigation.Navigator
 import com.metrolist.shared.ui.navigation.Screen
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.foundation.clickable
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.geometry.Offset
@@ -204,14 +204,19 @@ fun MetrolistNavigationScaffold(
                 ): Offset {
                     val dy = consumed.y
                     if (dy == 0f) return Offset.Zero
-                    val down = dy > 0f
-                    if ((down && scrollAccumPx < 0f) || (!down && scrollAccumPx > 0f)) scrollAccumPx = 0f
+                    // Negative y is the content moving up under the finger, which is the reader
+                    // going down the list: that shrinks the bar. Positive y is going back up, and
+                    // that brings it back.
+                    val scrollingDown = dy < 0f
+                    if ((scrollingDown && scrollAccumPx > 0f) || (!scrollingDown && scrollAccumPx < 0f)) {
+                        scrollAccumPx = 0f
+                    }
                     scrollAccumPx += dy
-                    val threshold = with(density) { (if (down) 24.dp else 16.dp).toPx() }
-                    if (down && !navigationCollapsed && scrollAccumPx > threshold) {
+                    val threshold = with(density) { (if (scrollingDown) 24.dp else 16.dp).toPx() }
+                    if (scrollingDown && !navigationCollapsed && -scrollAccumPx > threshold) {
                         scrollAccumPx = 0f
                         onNavigationCollapsedChange(true)
-                    } else if (!down && navigationCollapsed && -scrollAccumPx > threshold) {
+                    } else if (!scrollingDown && navigationCollapsed && scrollAccumPx > threshold) {
                         scrollAccumPx = 0f
                         onNavigationCollapsedChange(false)
                     }
@@ -487,7 +492,7 @@ internal fun OndaBottomBar(
                                     height = with(density) { (barHeightPx - edgePx * 2).toDp() },
                                 )
                                 .clip(CircleShape)
-                                .background(Color.White.copy(alpha = 0.50f)),
+                                .background(MokaTokens.colors.text.copy(alpha = 0.07f)),
                     )
                 }
                 Row(
@@ -507,6 +512,10 @@ internal fun OndaBottomBar(
                                 Modifier
                                     .weight(1f)
                                     .combinedClickable(
+                                        interactionSource = remember { MutableInteractionSource() },
+                                        // No ripple: it reads as a shadow flashing across the capsule
+                                        // the moment a tab is tapped. The capsule is the feedback.
+                                        indication = null,
                                         onClick = { onSelect(tab) },
                                         onLongClick = if (tab == OndaTab.Library) onLongPressLibrary else null,
                                     ),
