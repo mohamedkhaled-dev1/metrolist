@@ -175,6 +175,7 @@ fun MetrolistNavigationScaffold(
     navigationVisible: Boolean,
     navigationCollapsed: Boolean = false,
     onNavigationCollapsedChange: (Boolean) -> Unit = {},
+    onMiniPlayerClick: () -> Unit = {},
     containerColor: Color,
     onSearchLongClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -247,6 +248,7 @@ fun MetrolistNavigationScaffold(
             collapsed = navigationCollapsed,
             onSearchClick = { navigator.navigate(Screen.Search) },
             onExpandRequest = { onNavigationCollapsedChange(false) },
+            onMiniPlayerClick = onMiniPlayerClick,
         )
     }
     val showBar = !useDesktopUi && !isTv && navigationVisible
