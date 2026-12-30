@@ -419,6 +419,15 @@ private const val NAVIGATION_ROUTE_METADATA_KEY = "metrolist:route"
  * arrow and is not one of the four tabs. Settings and its sub-pages are handled separately because
  * they are data classes.
  */
+/** Routes with no bar at all: full-screen tasks, not browsing surfaces. */
+private val barHiddenScreens =
+    setOf(
+        Screen.Login,
+        Screen.TokenLogin,
+        Screen.SwitchChannel,
+        Screen.Recognition,
+    )
+
 private val barAlwaysCollapsedScreens =
     setOf(
         Screen.Settings,
@@ -882,8 +891,13 @@ fun MetrolistApp(
         // MOKA: the bar stays on every route, not just the top-level tabs, so it does not vanish
         // when an album, a playlist or an artist is opened. The full player is an overlay rather
         // than a route, so nothing needs excluding for it.
+        // Login, token login, channel switching and the listen-and-identify screen are full-screen
+        // tasks with one action and their own way out. The bar is not collapsed there, it is gone:
+        // a tab row on those screens only invites leaving the task halfway. Everything that pads for
+        // the bar keys off this same flag, so the space it used closes with it.
         val shouldShowNavigationBar =
-            !(currentRoute == Screen.Search && searchResultsVisible)
+            !(currentRoute == Screen.Search && searchResultsVisible) &&
+                currentRoute !in barHiddenScreens
         // One flag for the whole shell: the bar collapses on a downward scroll and the sheet's own
         // mini player steps aside while the bar draws the inline one, so the player state is never
         // duplicated. Declared here, at function scope, because both the scaffold and the player
