@@ -336,20 +336,20 @@ fun BottomSheet(
                     ) {
                         val top = collapsedBottomInRoot - backgroundTopInRoot
                         val fadePx = collapsedBottomFade.toPx()
-                        // Opaque where it meets the pill, clear 24dp below: content dissolves into the
-                        // page instead of being cut by the pill's rounded edge. If the measurement is
-                        // not there yet, nothing is drawn, which fails safe.
+                        // Clear at its top edge, opaque where it meets the pill: the content fades into
+                        // the band instead of being cut by a hard line. The other way round put the
+                        // opaque end on top, which drew a black bar with a razor edge across the page.
                         if (top > 0f && top + fadePx <= size.height) {
                             drawRect(
                                 brush =
                                     Brush.verticalGradient(
-                                        0f to
+                                        0f to Color.Transparent,
+                                        1f to
                                             if (MokaTokens.colors.light) {
                                                 MokaTokens.colors.background
                                             } else {
                                                 Color.Black
                                             },
-                                        1f to Color.Transparent,
                                         startY = top,
                                         endY = top + fadePx,
                                     ),
