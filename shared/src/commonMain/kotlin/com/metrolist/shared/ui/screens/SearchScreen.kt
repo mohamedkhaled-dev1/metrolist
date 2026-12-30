@@ -161,7 +161,7 @@ fun SearchScreen(
                     // ONDA_CHROME_PATCH: the search page leads with the big Onda page title.
                     Text(
                         text = "Search",
-                        color = Color.White,
+                        color = if (MokaTokens.colors.light) MokaTokens.colors.text else Color.White,
                         fontSize = 34.sp,
                         lineHeight = 40.sp,
                         fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
@@ -508,8 +508,15 @@ fun SearchBar(
             modifier =
                 Modifier
                     .width(maxWidth)
-                    .background(Color(0xFF121215), RoundedCornerShape(14.dp))
-                    .border(1.dp, Color(0xFF232325), RoundedCornerShape(14.dp)),
+                    .background(
+                        if (MokaTokens.colors.light) MokaTokens.colors.chip else Color(0xFF121215),
+                        RoundedCornerShape(14.dp),
+                    )
+                    .border(
+                        1.dp,
+                        if (MokaTokens.colors.light) MokaTokens.colors.hairline else Color(0xFF232325),
+                        RoundedCornerShape(14.dp),
+                    ),
         ) {
             Column(modifier = Modifier.padding(vertical = 4.dp)) {
                 // ONDA_CHROME_PATCH: the recent searches list carries the reference header.
@@ -519,7 +526,7 @@ fun SearchBar(
                 ) {
                     Text(
                         text = "Recent Searches",
-                        color = Color.White,
+                        color = if (MokaTokens.colors.light) MokaTokens.colors.text else Color.White,
                         fontSize = 15.sp,
                         fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                         modifier = Modifier.weight(1f),
@@ -547,12 +554,12 @@ fun SearchBar(
                             MetrolistIcons.Outlined.History,
                             contentDescription = null,
                             modifier = Modifier.size(20.dp),
-                            tint = Color(0xFFA0A0A6),
+                            tint = if (MokaTokens.colors.light) MokaTokens.colors.muted else Color(0xFFA0A0A6),
                         )
                         Text(
                             text = historyItem,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Color.White,
+                            color = if (MokaTokens.colors.light) MokaTokens.colors.text else Color.White,
                             modifier = Modifier.weight(1f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -566,7 +573,7 @@ fun SearchBar(
                                 MetrolistIcons.Default.Close,
                                 contentDescription = stringResource(Res.string.remove_recent_search_action),
                                 modifier = Modifier.size(16.dp),
-                                tint = Color(0xFFA0A0A6),
+                                tint = if (MokaTokens.colors.light) MokaTokens.colors.muted else Color(0xFFA0A0A6),
                             )
                         }
                     }
