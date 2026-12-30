@@ -252,6 +252,10 @@ internal suspend fun <T> homeRequestResult(
 // scroll reaches them, without turning a single flick into a long data pull.
 private const val HomePrefetchPages = 2
 
+/** Retry backoff for a page that failed: 1.5s, 3s, 6s, then stop asking. */
+private const val PAGINATION_RETRY_BASE_MS = 1_500L
+private const val PAGINATION_RETRY_LIMIT = 3
+
 class HomeViewModel(
     private val database: MusicDatabase,
     private val scope: CoroutineScope,
@@ -325,6 +329,15 @@ class HomeViewModel(
      * enough to cover the next screenful and a half without turning one flick into a data pull.
      */
     private var prefetchPagesRemaining = 0
+
+    /**
+     * Identifies the page request that currently owns [paginationInProgress]. Only that request may
+     * release it, so a superseded or cancelled one can never leave the latch set and the feed dead.
+     */
+    private var paginationTicket = 0L
+
+    /** How many times the last page request has retried itself. Reset on every page that lands. */
+    private var paginationRetryAttempt = 0
     private var allContentReloadRequired = false
     private val chipFeedPager =
         HomeChipFeedPager(
@@ -1284,6 +1297,7 @@ class HomeViewModel(
             return
         }
         val generation = contentLoadGeneration
+        val ticket = ++paginationTicket
         _uiState.update { it.copy(isLoadingMore = true, loadMoreError = false) }
 
         paginationJob =
@@ -1320,6 +1334,7 @@ class HomeViewModel(
                         }
                     }
                     appendMissingMainFeedMoods(generation)
+                    paginationRetryAttempt = 0
                     if (generation == contentLoadGeneration &&
                         _uiState.value.continuation != null &&
                         prefetchPagesRemaining > 0
@@ -1333,14 +1348,40 @@ class HomeViewModel(
                     if (generation == contentLoadGeneration) {
                         _uiState.update { it.copy(isLoadingMore = false, loadMoreError = true) }
                     }
+                    // A failed page used to sit there until he scrolled again, and if he was already
+                    // at the end of the feed nothing asked again. It now asks again by itself.
+                    schedulePaginationRetry(generation)
                 } finally {
-                    if (generation == contentLoadGeneration) {
+                    // Released by whoever holds the latch, not by whoever happens to be the current
+                    // generation: a superseded request used to leave this true forever, which made
+                    // every later request return early and froze the feed until the app restarted.
+                    if (ticket == paginationTicket) {
                         paginationInProgress.value = false
+                    }
+                    if (generation == contentLoadGeneration) {
                         _uiState.update { it.copy(isLoadingMore = false) }
                     }
                 }
                 if (chainNextPage) requestNextSectionPage()
             }
+    }
+
+    /**
+     * Asks for the same page again after a failure, backing off each time and giving up after
+     * [PAGINATION_RETRY_LIMIT] attempts. It only runs if the feed still has somewhere to go, so a
+     * finished feed does not keep polling.
+     */
+    private fun schedulePaginationRetry(generation: Long) {
+        if (paginationRetryAttempt >= PAGINATION_RETRY_LIMIT) return
+        val waitMs = PAGINATION_RETRY_BASE_MS shl paginationRetryAttempt
+        paginationRetryAttempt += 1
+        scope.launch(Dispatchers.Default) {
+            delay(waitMs)
+            if (generation != contentLoadGeneration) return@launch
+            if (_uiState.value.continuation == null) return@launch
+            if (paginationInProgress.value) return@launch
+            requestNextSectionPage()
+        }
     }
 
     private fun loadMoreChipSections() {
