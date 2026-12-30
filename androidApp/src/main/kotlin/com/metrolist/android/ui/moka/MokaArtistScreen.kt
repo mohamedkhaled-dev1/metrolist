@@ -55,8 +55,9 @@ fun MokaArtistScreen(
     onShare: () -> Unit = {},
     onFeaturedClick: () -> Unit = {},
 ) {
-    val ink = Color(0xFF14100C)
-    val muted = ink.copy(alpha = 0.62f)
+    // MOKA is a dark surface: white ink on black, the same pair the album and home pages use.
+    val ink = Color.White
+    val muted = Color.White.copy(alpha = 0.62f)
     Column(modifier = modifier.fillMaxWidth().background(pageColor)) {
         Box(modifier = Modifier.fillMaxWidth().height(300.dp)) {
             MokaArtwork(model = artwork, modifier = Modifier.fillMaxSize())
@@ -64,8 +65,8 @@ fun MokaArtistScreen(
                 modifier =
                     Modifier.fillMaxSize().background(
                         Brush.verticalGradient(
-                            0f to pageColor.copy(alpha = 0.05f),
-                            0.62f to pageColor.copy(alpha = 0.35f),
+                            0f to Color.Black.copy(alpha = 0.25f),
+                            0.55f to Color.Black.copy(alpha = 0.55f),
                             1f to pageColor,
                         ),
                     ),
@@ -74,11 +75,11 @@ fun MokaArtistScreen(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                MokaLightCircle(onClick = onBack, tint = Color.White.copy(alpha = 0.85f)) { MokaBackGlyph(ink) }
+                MokaLightCircle(onClick = onBack, tint = Color.Black.copy(alpha = 0.45f)) { MokaBackGlyph(ink) }
                 Spacer(Modifier.weight(1f))
-                MokaLightCircle(onClick = onShare, tint = Color.White.copy(alpha = 0.85f)) { MokaShareGlyph(ink) }
+                MokaLightCircle(onClick = onShare, tint = Color.Black.copy(alpha = 0.45f)) { MokaShareGlyph(ink) }
                 Spacer(Modifier.width(10.dp))
-                MokaLightCircle(onClick = onMore, tint = Color.White.copy(alpha = 0.85f)) { MokaDotsGlyph(ink) }
+                MokaLightCircle(onClick = onMore, tint = Color.Black.copy(alpha = 0.45f)) { MokaDotsGlyph(ink) }
             }
         }
 
@@ -97,14 +98,14 @@ fun MokaArtistScreen(
             Spacer(Modifier.height(18.dp))
 
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                MokaLightCircle(onClick = onStar, size = 52, tint = pageColor.copy(alpha = 0.9f)) { MokaStarGlyph(ink) }
+                MokaLightCircle(onClick = onStar, size = 52, tint = Color.White.copy(alpha = 0.12f)) { MokaStarGlyph(ink) }
                 Box(
-                    modifier = Modifier.size(62.dp).clip(CircleShape).background(Color.Black).clickable { onPlay() },
+                    modifier = Modifier.size(62.dp).clip(CircleShape).background(Color.White).clickable { onPlay() },
                     contentAlignment = Alignment.Center,
                 ) {
-                    MokaPlayGlyph(Color.White)
+                    MokaPlayGlyph(Color.Black)
                 }
-                MokaLightCircle(onClick = onFollow, size = 52, tint = pageColor.copy(alpha = 0.9f)) { MokaFollowGlyph(ink) }
+                MokaLightCircle(onClick = onFollow, size = 52, tint = Color.White.copy(alpha = 0.12f)) { MokaFollowGlyph(ink) }
             }
 
             Spacer(Modifier.height(20.dp))
@@ -114,7 +115,7 @@ fun MokaArtistScreen(
                         Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(14.dp))
-                            .background(Color.White.copy(alpha = 0.55f))
+                            .background(Color.White.copy(alpha = 0.08f))
                             .clickable { onFeaturedClick() }
                             .padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -305,3 +306,4 @@ private fun MokaFollowGlyph(tint: Color) {
         drawLine(tint, Offset(size.width * 0.64f, size.height * 0.42f), Offset(size.width * 0.92f, size.height * 0.42f), w, StrokeCap.Round)
     }
 }
+
