@@ -79,6 +79,7 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.player.LocalPlayerArtworkHandoff
 import com.metrolist.shared.ui.player.PlayerArtworkHandoff
+import com.metrolist.shared.ui.theme.MokaTokens
 import com.metrolist.shared.ui.theme.uiEnhanced
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -337,7 +338,12 @@ fun BottomSheet(
                             drawRect(
                                 brush =
                                     Brush.verticalGradient(
-                                        0f to Color.Black,
+                                        0f to
+                                            if (MokaTokens.colors.light) {
+                                                MokaTokens.colors.background
+                                            } else {
+                                                Color.Black
+                                            },
                                         1f to Color.Transparent,
                                         startY = top,
                                         endY = top + fadePx,
