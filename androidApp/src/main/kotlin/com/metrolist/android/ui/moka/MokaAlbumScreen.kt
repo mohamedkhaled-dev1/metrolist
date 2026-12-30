@@ -36,6 +36,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.metrolist.shared.ui.theme.MokaTokens
 
 data class MokaTrack(
     val id: String,
@@ -65,11 +66,15 @@ fun MokaAlbumScreen(
     description: String? = null,
     bottomContentPadding: Dp = 0.dp,
 ) {
+    // The page colour comes from the theme, not from a hardcoded black. This screen used to paint
+    // itself black while the ink tokens followed the theme, so in Light every title was dark grey on
+    // near-black. Now the surface and the ink come from the same place on every theme.
+    val pageColor = MokaTokens.colors.background
     Column(
         modifier =
             modifier
                 .fillMaxWidth()
-                .background(Color.Black)
+                .background(pageColor)
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = bottomContentPadding),
     ) {
@@ -78,10 +83,13 @@ fun MokaAlbumScreen(
             Box(
                 modifier =
                     Modifier.fillMaxSize().background(
+                        // The artwork wash fades into the page colour instead of into black: on Light
+                        // that keeps the page light so the dark ink stays readable, on Dark and Pure
+                        // Black it lands on the same near-black it always did.
                         Brush.verticalGradient(
-                            0f to Color.Black.copy(alpha = 0.35f),
-                            0.45f to Color.Black.copy(alpha = 0.45f),
-                            1f to Color.Black,
+                            0f to pageColor.copy(alpha = 0.35f),
+                            0.45f to pageColor.copy(alpha = 0.45f),
+                            1f to pageColor,
                         ),
                     ),
             )
@@ -101,7 +109,7 @@ fun MokaAlbumScreen(
             ) {
                 Text(
                     text = kind.uppercase(),
-                    color = Color.White.copy(alpha = 0.7f),
+                    color = MokaMuted,
                     fontSize = 12.sp,
                     letterSpacing = 1.6.sp,
                     fontWeight = FontWeight.Medium,
@@ -117,7 +125,7 @@ fun MokaAlbumScreen(
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(8.dp))
-                Text(text = artist, color = Color.White.copy(alpha = 0.8f), fontSize = 19.sp)
+                Text(text = artist, color = MokaMuted, fontSize = 19.sp)
                 Spacer(Modifier.height(4.dp))
                 Text(text = meta, color = Color.White.copy(alpha = 0.55f), fontSize = 14.sp)
             }
@@ -152,9 +160,9 @@ fun MokaAlbumScreen(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                MokaPlayGlyph(dark = true)
+                MokaPlayGlyph(tint = pageColor)
                 Spacer(Modifier.width(10.dp))
-                Text(text = "Play", color = Color.Black, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                Text(text = "Play", color = pageColor, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
             }
             MokaCircleButton(onClick = onShuffle, size = 52) { MokaShuffleGlyph() }
             MokaCircleButton(onClick = onDownload, size = 52) { MokaDownloadGlyph() }
@@ -212,7 +220,7 @@ private fun MokaCircleButton(
     content: @Composable () -> Unit,
 ) {
     Box(
-        modifier = Modifier.size(size.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.45f)).clickable { onClick() },
+        modifier = Modifier.size(size.dp).clip(CircleShape).background(MokaTokens.colors.background.copy(alpha = 0.55f)).clickable { onClick() },
         contentAlignment = Alignment.Center,
     ) {
         content()
@@ -274,8 +282,7 @@ private fun MokaShareGlyph() {
 }
 
 @Composable
-private fun MokaPlayGlyph(dark: Boolean = false) {
-    val tint = if (dark) Color.Black else MokaInk
+private fun MokaPlayGlyph(tint: Color = MokaInk) {
     Canvas(modifier = Modifier.size(16.dp)) {
         val path = Path()
         path.moveTo(size.width * 0.16f, size.height * 0.06f)
