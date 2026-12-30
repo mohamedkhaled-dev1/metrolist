@@ -38,6 +38,11 @@ data class MokaColors(
     val glassFallback: Color,
     /** True for the light theme: the glass gets a bright border, a shadow and no dark scrim. */
     val light: Boolean = false,
+    /**
+     * True for the pure-black theme. The glass draws no stroke there: an 8% white hairline on a true
+     * black page reads as a drawn line around the circles instead of the edge of a material.
+     */
+    val pureBlack: Boolean = false,
 )
 
 /** Today's app: black page, near-black surfaces, white as the only accent. */
@@ -60,6 +65,7 @@ val PureBlackColors =
         // 70% black over the blurred backdrop, the tint that keeps bright artwork dark.
         glassTint = Color(0xB2000000),
         glassFallback = Color(0xF50A0A0C),
+        pureBlack = true,
     )
 
 /** Dark: the same roles on a dark grey page instead of black. */
