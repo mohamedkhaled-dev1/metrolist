@@ -275,13 +275,15 @@ private fun MokaCoverRow(
                             path.lineTo(size.width, size.height * 0.5f)
                             path.lineTo(size.width * 0.16f, size.height)
                             path.close()
-                            drawPath(path, color = MokaInk)
+                            drawPath(path, color = Color.White)
                         }
                     }
                     Spacer(Modifier.height(4.dp))
+                    // White, not the text token: this caption is drawn on the cover, and anything on
+                    // artwork stays white in every theme.
                     Text(
                         text = displayTitle,
-                        color = MokaInk,
+                        color = Color.White,
                         fontSize = 14.sp,
                         // Explicit lineHeight keeps Arabic diacritics and descenders inside the line.
                         lineHeight = 18.sp,
