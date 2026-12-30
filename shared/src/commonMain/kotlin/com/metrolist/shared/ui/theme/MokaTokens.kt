@@ -57,7 +57,7 @@ val PureBlackColors =
     )
 
 /** Dark: the same roles on a dark grey page instead of black. */
-val DarkColors =
+val MokaDarkColors =
     MokaColors(
         background = Color(0xFF121212),
         surface = Color(0xFF1C1C1E),
@@ -85,7 +85,7 @@ object MokaTokens {
         private set
 
     fun apply(pureBlack: Boolean) {
-        colors = if (pureBlack) PureBlackColors else DarkColors
+        colors = if (pureBlack) PureBlackColors else MokaDarkColors
     }
 }
 
@@ -95,33 +95,33 @@ object MokaTokens {
  */
 val MokaDarkGreyScheme: androidx.compose.material3.ColorScheme =
     androidx.compose.material3.darkColorScheme(
-        primary = DarkColors.accent,
+        primary = MokaDarkColors.accent,
         onPrimary = Color.Black,
-        primaryContainer = DarkColors.accent,
+        primaryContainer = MokaDarkColors.accent,
         onPrimaryContainer = Color.Black,
-        inversePrimary = DarkColors.accent,
-        secondary = DarkColors.surfaceRaised,
-        onSecondary = DarkColors.text,
-        secondaryContainer = DarkColors.surfaceRaised,
-        onSecondaryContainer = DarkColors.text,
-        tertiary = DarkColors.surfaceRaised,
-        onTertiary = DarkColors.text,
-        tertiaryContainer = DarkColors.surfaceRaised,
-        onTertiaryContainer = DarkColors.text,
-        background = DarkColors.background,
-        onBackground = DarkColors.text,
-        surface = DarkColors.background,
-        onSurface = DarkColors.text,
-        surfaceVariant = DarkColors.surfaceRaised,
-        onSurfaceVariant = DarkColors.textMuted,
-        surfaceTint = DarkColors.accent,
-        surfaceBright = DarkColors.surfaceHighest,
-        surfaceDim = DarkColors.background,
-        surfaceContainerLowest = DarkColors.background,
-        surfaceContainerLow = DarkColors.surface,
-        surfaceContainer = DarkColors.surface,
-        surfaceContainerHigh = DarkColors.surfaceRaised,
-        surfaceContainerHighest = DarkColors.surfaceHighest,
+        inversePrimary = MokaDarkColors.accent,
+        secondary = MokaDarkColors.surfaceRaised,
+        onSecondary = MokaDarkColors.text,
+        secondaryContainer = MokaDarkColors.surfaceRaised,
+        onSecondaryContainer = MokaDarkColors.text,
+        tertiary = MokaDarkColors.surfaceRaised,
+        onTertiary = MokaDarkColors.text,
+        tertiaryContainer = MokaDarkColors.surfaceRaised,
+        onTertiaryContainer = MokaDarkColors.text,
+        background = MokaDarkColors.background,
+        onBackground = MokaDarkColors.text,
+        surface = MokaDarkColors.background,
+        onSurface = MokaDarkColors.text,
+        surfaceVariant = MokaDarkColors.surfaceRaised,
+        onSurfaceVariant = MokaDarkColors.textMuted,
+        surfaceTint = MokaDarkColors.accent,
+        surfaceBright = MokaDarkColors.surfaceHighest,
+        surfaceDim = MokaDarkColors.background,
+        surfaceContainerLowest = MokaDarkColors.background,
+        surfaceContainerLow = MokaDarkColors.surface,
+        surfaceContainer = MokaDarkColors.surface,
+        surfaceContainerHigh = MokaDarkColors.surfaceRaised,
+        surfaceContainerHighest = MokaDarkColors.surfaceHighest,
         outline = Color(0xFF5A5A5E),
         outlineVariant = Color(0xFF3A3A3C),
         scrim = Color.Black,
