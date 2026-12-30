@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import com.metrolist.shared.ui.theme.MokaTokens
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -48,16 +49,16 @@ const val OndaLayoutMarker = "metrolist-onda-layout-v4"
 
 object Onda {
     // MOKA: black chrome, white ink, no colour of its own anywhere in the chrome.
-    val Background = Color(0xFF000000)
-    val Card = Color(0xFF0C0C0D)
-    val Raised = Color(0xFF141416)
+    val Background = MokaTokens.colors.background
+    val Card = MokaTokens.colors.surface
+    val Raised = MokaTokens.colors.surfaceRaised
 
     /** The one glass for floating chrome: the tab capsule and the mini player both use it. */
-    val Glass = Color(0xD91A1A1E)
-    val Border = Color(0xFF1E1E20)
-    val Accent = Color(0xFFFFFFFF)
-    val Text = Color(0xFFFFFFFF)
-    val Muted = Color(0xFF8E8E93)
+    val Glass = MokaTokens.colors.glass
+    val Border = MokaTokens.colors.surfaceHighest
+    val Accent = MokaTokens.colors.accent
+    val Text = MokaTokens.colors.text
+    val Muted = MokaTokens.colors.chromeMuted
 
     val PagePadding = 20.dp
     val CardRadius = 18.dp
@@ -482,4 +483,5 @@ fun formatOndaDuration(millis: Long): String {
     val seconds = totalSeconds % 60
     return "$minutes:${seconds.toString().padStart(2, '0')}"
 }
+
 
