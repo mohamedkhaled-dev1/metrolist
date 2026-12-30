@@ -51,23 +51,23 @@ object Onda {
     // MOKA chrome. Composable getters, not vals: a val would freeze whichever theme was active
     // when the object was first touched.
     val Background: Color
-        @Composable get() = MokaTokens.colors.background
+        get() = MokaTokens.colors.background
     val Card: Color
-        @Composable get() = MokaTokens.colors.surface
+        get() = MokaTokens.colors.surface
     val Raised: Color
-        @Composable get() = MokaTokens.colors.surfaceRaised
+        get() = MokaTokens.colors.surfaceRaised
 
     /** The one glass for floating chrome: the tab capsule and the mini player both use it. */
     val Glass: Color
-        @Composable get() = MokaTokens.colors.glass
+        get() = MokaTokens.colors.glass
     val Border: Color
-        @Composable get() = MokaTokens.colors.surfaceHighest
+        get() = MokaTokens.colors.surfaceHighest
     val Accent: Color
-        @Composable get() = MokaTokens.colors.accent
+        get() = MokaTokens.colors.accent
     val Text: Color
-        @Composable get() = MokaTokens.colors.text
+        get() = MokaTokens.colors.text
     val Muted: Color
-        @Composable get() = MokaTokens.colors.chromeMuted
+        get() = MokaTokens.colors.chromeMuted
 
     val PagePadding = 20.dp
     val CardRadius = 18.dp
@@ -492,5 +492,6 @@ fun formatOndaDuration(millis: Long): String {
     val seconds = totalSeconds % 60
     return "$minutes:${seconds.toString().padStart(2, '0')}"
 }
+
 
 
