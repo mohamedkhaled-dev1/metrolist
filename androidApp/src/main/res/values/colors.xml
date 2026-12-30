@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="startup_background">@android:color/background_light</color>
+    <!-- MOKA: the window behind Compose. This used to be the platform's light background, which is
+         what showed as a white flash for the frame before an incoming screen had painted. It is black
+         like the splash, and MainActivity re-binds it to the active theme's page colour at runtime. -->
+    <color name="startup_background">#FF000000</color>
     <color name="teal_200">#FF03DAC5</color>
     <color name="teal_700">#FF018786</color>
     <color name="ic_launcher_background">#FF000000</color>
