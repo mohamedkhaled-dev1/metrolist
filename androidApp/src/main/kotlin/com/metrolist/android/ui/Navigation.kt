@@ -240,9 +240,10 @@ fun MetrolistNavigationScaffold(
                     ),
             )
             // Status bar scrim: the top of the page scrolls under the clock and the icons, so it
-            // gets the same treatment as the bottom, mirrored. Light has none.
+            // always gets a scrim, fading to the page colour. Light keeps this one (content must
+            // not collide with the status bar) and drops only the bottom one.
             val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-            if (!MokaTokens.colors.light) Box(
+            Box(
                 Modifier
                     .align(Alignment.TopCenter)
                     .fillMaxWidth()
