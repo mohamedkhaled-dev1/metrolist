@@ -274,12 +274,11 @@ import kotlin.uuid.Uuid
 import com.russhwolf.settings.Settings as KmpSettings
 
 /**
- * MOKA: the app is black only for now. While this is true the theme controls are not offered in
- * Settings and the theme resolves to pure black whatever is stored, so a saved light value, a
- * restored backup or a light system theme cannot leave the Material surfaces light behind the black
- * chrome. Flip it to false to bring the three themes back; the stored keys are untouched.
+ * MOKA: the three themes are live (Pure Black, Dark, Light) and the mode control is offered again.
+ * This flag stays because it is the one place to force pure black if a theme ever has to be taken
+ * back out; while it is true the theme resolves to pure black whatever is stored.
  */
-const val MokaBlackOnly = true
+const val MokaBlackOnly = false
 
 class Settings(
     private val settings: KmpSettings,
@@ -398,6 +397,20 @@ class Settings(
     var uiEnhancements by preference(true)
     var dynamicTheme by preference(true)
     var themeMode by preference(ThemeMode.AUTO)
+
+    /** Set once, the first time this build runs, so the migration cannot fire twice. */
+    private var mokaThemeMigrated by preference(false)
+
+    /**
+     * Everyone lands on Pure Black exactly once when the three themes arrive, whatever was stored,
+     * and after that the stored value is the user's own choice. A restore does not carry this flag,
+     * so restoring settings restores the mode too instead of resetting it.
+     */
+    fun migrateMokaThemeOnce() {
+        if (mokaThemeMigrated) return
+        themeMode = ThemeMode.PURE_BLACK
+        mokaThemeMigrated = true
+    }
     var autoPureBlack by preference(AutoPureBlackKey, false)
     var selectedThemeColor by preference(0L)
     var themePaletteStyle by preference(ThemePaletteStyle.DYNAMIC)
@@ -1291,9 +1304,8 @@ class Settings(
                     combinedAnimatedArtworkCacheLimit(legacyCanvasLimit, legacyCoverLimit).toString(),
                 )
         }
-        if (backup.entries.any { it.key == "pureBlack" && it.value == "true" }) {
-            entries["themeMode"] = PortableSetting("themeMode", SettingType.INT, ThemeMode.PURE_BLACK.ordinal.toString())
-        }
+        // A restore carries the mode the user chose. It must not be forced back to pure black, or
+        // every restore would silently undo a theme choice.
         settings.applyBatch(entries.values.toList(), removedKeys)
         flush()
         preferenceRefreshers.values.forEach { it() }
@@ -1354,9 +1366,8 @@ class Settings(
                         if (AnimatedArtworkCacheSizeKey !in legacy && (canvasLimit != null || coverLimit != null)) {
                             legacy[AnimatedArtworkCacheSizeKey] = combinedAnimatedArtworkCacheLimit(canvasLimit, coverLimit)
                         }
-                        if (legacy.remove("pureBlack")?.let(::legacyBoolean) == true) {
-                            legacy["themeMode"] = ThemeMode.PURE_BLACK.name
-                        }
+                        // Legacy pure-black flag is only a hint; keep it out of the way of themeMode.
+                        legacy.remove("pureBlack")
                         if (!legacy.containsKey("sliderStyle")) {
                             legacy["squigglySlider"]?.let(::legacyBoolean)?.let { enabled ->
                                 legacy["sliderStyle"] = if (enabled) SliderStyle.SQUIGGLY.name else SliderStyle.DEFAULT.name
@@ -1653,5 +1664,6 @@ private fun legacyValue(
     }
 
 private fun legacyBoolean(value: Any): Boolean? = value as? Boolean ?: (value as? String)?.toBooleanStrictOrNull()
+
 
 
