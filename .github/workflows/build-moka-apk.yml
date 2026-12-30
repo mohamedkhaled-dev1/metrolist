@@ -98,7 +98,10 @@ jobs:
           VERSION_NAME="14.2.${BUILD_NUMBER}"
           echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
           echo "VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
-          echo "APK_NAME=metrolist-moka-b${BUILD_NUMBER}.apk" >> "$GITHUB_ENV"
+          # Zero-padded to three digits: the release page sorts assets by filename, so b10/b100/b11
+          # scrambled once the counter passed ninety-nine. b061 keeps alphabetical order numeric.
+          PADDED_BUILD=$(printf '%03d' "$BUILD_NUMBER")
+          echo "APK_NAME=metrolist-moka-b${PADDED_BUILD}.apk" >> "$GITHUB_ENV"
           set -o pipefail
           ./gradlew :androidApp:assembleMoka --no-daemon --max-workers=4 --build-cache -Dorg.gradle.caching=true \
             "-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
