@@ -49,6 +49,8 @@ import com.metrolist.shared.ui.theme.orIfIllegible
 import com.metrolist.shared.ui.theme.pureBlack
 import com.metrolist.shared.ui.theme.shouldUseSystemDynamicColors
 import com.metrolist.shared.ui.theme.themeColorScheme
+import com.metrolist.shared.ui.theme.MokaDarkGreyScheme
+import com.metrolist.shared.ui.theme.MokaTokens
 import com.metrolist.shared.ui.theme.RestyleColorScheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -106,10 +108,10 @@ fun MetrolistTheme(
             }
         }
 
-    // MOKA has one theme. Every MOKA surface paints itself black, so a light Material scheme leaked
-    // its seeded accent into those surfaces: pink pills on the queue, dark-on-dark text on rows.
-    // The fixed restyle scheme is therefore the scheme in both modes.
-    val colorScheme = RestyleColorScheme
+    // MOKA schemes are fixed, never derived from wallpaper or artwork: pure black, or dark grey.
+    // The tokens follow the same choice, so a screen that reads MokaTokens follows the theme too.
+    val colorScheme = if (pureBlack) RestyleColorScheme else MokaDarkGreyScheme
+    MokaTokens.apply(pureBlack)
 
     val motionScheme = remember { MotionScheme.expressive() }
     val animatedColorScheme = animateColorScheme(colorScheme, motionScheme)
@@ -155,4 +157,5 @@ internal object SystemBarAppearance {
     var imageOwners by mutableIntStateOf(0)
     var playerLightStatusBars by mutableStateOf<Boolean?>(null)
 }
+
 
