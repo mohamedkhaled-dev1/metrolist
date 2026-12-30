@@ -1475,12 +1475,19 @@ fun MetrolistApp(
                             LocalPlayerExpandedOrExpanding provides isPlayerExpandedOrExpanding,
                             LocalImmersiveContent provides immersiveContent,
                         ) {
+                            // One flag for the whole shell: the bar collapses on a downward scroll
+                            // and the sheet's own mini player steps aside while the bar draws the
+                            // inline one, so the player state is never duplicated.
+                            var navigationCollapsed by remember { mutableStateOf(false) }
+                            LaunchedEffect(navigationState.currentRoute) { navigationCollapsed = false }
                             MetrolistNavigationScaffold(
                                 navigator = navigator,
                                 navigationState = navigationState,
                                 adaptiveLayout = adaptiveLayout,
                                 navigationSuiteType = navigationSuiteType,
                                 navigationVisible = shouldShowNavigationBar,
+                                navigationCollapsed = navigationCollapsed,
+                                onNavigationCollapsedChange = { navigationCollapsed = it },
                                 containerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface,
                                 onSearchLongClick = { navigator.navigate(Screen.Recognition) },
                                 floatingNavigation = useFloatingNavBar,
@@ -1971,7 +1978,7 @@ fun MetrolistApp(
                             preserveContentWhenCollapsed = true,
                             morphCollapsedContainer = true,
                             collapsedContent = {
-                                if (shouldRenderMiniPlayer) {
+                                if (shouldRenderMiniPlayer && !navigationCollapsed) {
                                     MiniPlayer(
                                         useDesktopLayout = useDesktopMiniPlayer,
                                         isVisible = !immersiveContent.value && !playerBottomSheetState.isDismissed,
