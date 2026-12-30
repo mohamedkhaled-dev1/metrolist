@@ -1,69 +1,67 @@
 == matches ==
 12:To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
-150:    Conflicting declarations:
-158:FAILURE: Build failed with an exception.
-160:* What went wrong:
-161:Execution failed for task ':shared:compileAndroidMain' (registered by plugin 'com.android.internal.kotlin.multiplatform.library').
-165:         Conflicting declarations:
+191:FAILURE: Build failed with an exception.
+193:* What went wrong:
+194:Execution failed for task ':androidApp:compileMokaKotlin' (registered by plugin 'com.android.internal.application').
 == context around the first kotlin error ==
 == last 60 lines ==
-> Task :opusDecoder:generateReleaseLintModel
-> Task :opusDecoder:prepareLintJarForPublish
-> Task :shared:prepareLintJarForPublish
-> Task :shared:checkAndroidMainAarMetadata
-> Task :shared:extractAndroidMainAnnotations FROM-CACHE
-> Task :opusDecoder:checkReleaseAarMetadata
-> Task :opusDecoder:extractDeepLinksForAarRelease FROM-CACHE
-> Task :androidApp:mergeMokaResources FROM-CACHE
-> Task :opusDecoder:mergeReleaseConsumerProguardFiles
-> Task :opusDecoder:extractReleaseAnnotations FROM-CACHE
-> Task :opusDecoder:lintVitalAnalyzeRelease FROM-CACHE
-> Task :opusDecoder:writeReleaseLintModelMetadata
-> Task :opusDecoder:mergeReleaseJavaResource
-> Task :opusDecoder:generateReleaseLintVitalModel
-> Task :opusDecoder:syncReleaseLibJars FROM-CACHE
-> Task :opusDecoder:bundleReleaseLocalLintAar
-> Task :androidApp:processMokaMainManifest
-> Task :androidApp:collectMokaDependencies
-> Task :androidApp:processMokaManifest
-> Task :androidApp:sdkMokaDependencyData
-> Task :androidApp:processMokaManifestForPackage
-> Task :androidApp:writeMokaAppMetadata
-> Task :androidApp:writeMokaSigningConfigVersions
-> Task :androidApp:validateSigningMoka
-> Task :androidApp:processMokaResources
-> Task :shared:kspAndroidMain
-> Task :shared:compileAndroidMain
-Problem found: Kotlin compiler: REDECLARATION (id: REDECLARATION, in kotlin > compiler:error)
-  Kotlin compiler error
-    Conflicting declarations:
-    val DarkColors: MokaColors
-    Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/theme/Theme.kt:28
+  Kotlin compiler warning
+    'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+    Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/components/CastDeviceDialog.kt:129
+Problem found: Kotlin compiler: ERROR_SUPPRESSION (id: ERROR_SUPPRESSION, in kotlin > compiler:warning)
+  Kotlin compiler warning
+    Suppression of error 'INVISIBLE_REFERENCE' might compile and work, but the compiler behavior is UNSPECIFIED and WILL NOT BE PRESERVED. Please report your use case to the Kotlin issue tracker instead: https://kotl.in/issue
+    Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/components/DesktopHorizontalScrollControls.kt:88
+Problem found: Kotlin compiler: UNNECESSARY_NOT_NULL_ASSERTION (id: UNNECESSARY_NOT_NULL_ASSERTION, in kotlin > compiler:warning)
+  Kotlin compiler warning
+    Unnecessary non-null assertion (!!) on a non-null receiver of type 'HazeState'.
+    Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/components/MokaGlass.kt:107
+Problem found: Kotlin compiler: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS (id: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS, in kotlin > compiler:warning)
+  Kotlin compiler warning
+    Java type mismatch: inferred type is 'String?', but 'String' was expected.
+    Location: /home/runner/work/metrolist/metrolist/shared/src/jvmSharedMain/kotlin/com/metrolist/shared/cast/JvmFcastSession.kt:11
+Problem found: Kotlin compiler: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS (id: TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS, in kotlin > compiler:warning)
+  Kotlin compiler warning
+    Java type mismatch: inferred type is 'String?', but 'String' was expected.
+    Location: /home/runner/work/metrolist/metrolist/shared/src/jvmSharedMain/kotlin/com/metrolist/shared/cast/JvmGoogleCastSession.kt:10
 
-> Task :shared:compileAndroidMain FAILED
+> Task :shared:mergeAndroidMainGeneratedProguardFiles
+> Task :shared:exportAndroidMainConsumerProguardFiles
+> Task :shared:compressAndroidMainJavaRes
+> Task :shared:mergeAndroidMainJavaResource
+> Task :shared:bundleAndroidMainClassesToRuntimeJar
+> Task :shared:bundleAndroidMainClassesToCompileJar
+> Task :shared:createFullJarAndroidMain
+> Task :shared:syncAndroidMainLibJars
+> Task :shared:bundleAndroidMainLocalLintAar
+
+> Task :androidApp:compileMokaKotlin FAILED
+Problem found: Kotlin compiler: COMPOSABLE_INVOCATION (id: COMPOSABLE_INVOCATION, in kotlin > compiler:error)
+  Kotlin compiler error
+    @Composable invocations can only happen from the context of a @Composable function
+    Location: /home/runner/work/metrolist/metrolist/androidApp/src/main/kotlin/com/metrolist/android/ui/moka/MokaAlbumScreen.kt:226
 
 [Incubating] Problems report is available at: file:///home/runner/work/metrolist/metrolist/build/reports/problems/problems-report.html
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':shared:compileAndroidMain' (registered by plugin 'com.android.internal.kotlin.multiplatform.library').
+Execution failed for task ':androidApp:compileMokaKotlin' (registered by plugin 'com.android.internal.application').
 > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-   > Kotlin compiler: REDECLARATION
+   > Kotlin compiler: COMPOSABLE_INVOCATION
        Kotlin compiler error
-         Conflicting declarations:
-         val DarkColors: MokaColors
-         Location: /home/runner/work/metrolist/metrolist/shared/src/commonMain/kotlin/com/metrolist/shared/ui/theme/Theme.kt:28
+         @Composable invocations can only happen from the context of a @Composable function
+         Location: /home/runner/work/metrolist/metrolist/androidApp/src/main/kotlin/com/metrolist/android/ui/moka/MokaAlbumScreen.kt:226
 
 * Try:
 > Run with --stacktrace option to get the stack trace.
 > Run with --info or --debug option to get more log output.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 1m 49s
-107 actionable tasks: 70 executed, 37 from cache
+BUILD FAILED in 5m 28s
+117 actionable tasks: 80 executed, 37 from cache
 
 Publishing Build Scan to Develocity...
-https://gradle.com/s/n7d6ne4cijjos
+https://gradle.com/s/tmeami75rklmg
 
 Configuration cache entry stored.
