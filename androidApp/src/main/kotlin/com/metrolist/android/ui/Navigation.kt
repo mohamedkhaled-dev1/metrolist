@@ -198,7 +198,9 @@ fun MetrolistNavigationScaffold(
     val useDesktopUi = LocalUseDesktopUi.current
     var showMenu by remember { mutableStateOf(false) }
     val density = LocalDensity.current
-    var scrollAccumPx by remember { mutableStateOf(0f) }
+    // A plain holder, not Compose state. This is written on every scroll delta, and a state write
+    // here would recompose the scaffold, the bar and the page chrome on every frame of a scroll.
+    val scrollAccum = remember { FloatArray(1) }
     // Vertical deltas only: a horizontal carousel or a seekbar drag moves no y here, so neither can
     // collapse the bar. 24dp down collapses, 16dp up expands, and the accumulator resets whenever
     // the direction flips, which is the hysteresis that keeps it from flickering.
@@ -216,16 +218,16 @@ fun MetrolistNavigationScaffold(
                     // going down the list: that shrinks the bar. Positive y is going back up, and
                     // that brings it back.
                     val scrollingDown = dy < 0f
-                    if ((scrollingDown && scrollAccumPx > 0f) || (!scrollingDown && scrollAccumPx < 0f)) {
-                        scrollAccumPx = 0f
+                    if ((scrollingDown && scrollAccum[0] > 0f) || (!scrollingDown && scrollAccum[0] < 0f)) {
+                        scrollAccum[0] = 0f
                     }
-                    scrollAccumPx += dy
+                    scrollAccum[0] += dy
                     val threshold = with(density) { (if (scrollingDown) 24.dp else 16.dp).toPx() }
-                    if (scrollingDown && !navigationCollapsed && -scrollAccumPx > threshold) {
-                        scrollAccumPx = 0f
+                    if (scrollingDown && !navigationCollapsed && -scrollAccum[0] > threshold) {
+                        scrollAccum[0] = 0f
                         onNavigationCollapsedChange(true)
-                    } else if (!scrollingDown && navigationCollapsed && scrollAccumPx > threshold) {
-                        scrollAccumPx = 0f
+                    } else if (!scrollingDown && navigationCollapsed && scrollAccum[0] > threshold) {
+                        scrollAccum[0] = 0f
                         onNavigationCollapsedChange(false)
                     }
                     return Offset.Zero
