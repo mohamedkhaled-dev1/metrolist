@@ -557,16 +557,16 @@ data class MokaMiniPlayerState(
 // Composable getters, not top-level vals: a val captured the Pure Black value once at class load,
 // which is why the app stayed black and white after switching to Light or Dark.
 val MokaInk: Color
-    @Composable get() = MokaTokens.colors.text
+    get() = MokaTokens.colors.text
 
 val MokaMuted: Color
-    @Composable get() = MokaTokens.colors.textMuted
+    get() = MokaTokens.colors.textMuted
 
 val MokaChip: Color
-    @Composable get() = MokaTokens.colors.chip
+    get() = MokaTokens.colors.chip
 
 val MokaHairline: Color
-    @Composable get() = MokaTokens.colors.hairline
+    get() = MokaTokens.colors.hairline
 
 /**
  * Covers often carry "<title> - <artist>" while the artist is already shown on its own line under
@@ -585,6 +585,7 @@ private fun titleWithoutArtist(title: String, artist: String): String {
     }
     return title
 }
+
 
 
 
