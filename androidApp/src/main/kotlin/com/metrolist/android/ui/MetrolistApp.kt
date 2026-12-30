@@ -854,7 +854,12 @@ fun MetrolistApp(
         // duplicated. Declared here, at function scope, because both the scaffold and the player
         // host read it.
         var navigationCollapsed by remember { mutableStateOf(false) }
-        LaunchedEffect(currentRoute) { navigationCollapsed = false }
+        // Settings and every page under it is pushed with its own back arrow and is not one of the
+        // four tabs, so the tab row has no business expanding there: the bar is collapsed for the
+        // whole route, in both scroll directions, and the inline mini player is what he sees.
+        val barAlwaysCollapsed =
+            currentRoute == Screen.Settings || currentRoute is Screen.SettingsPage
+        LaunchedEffect(currentRoute) { navigationCollapsed = barAlwaysCollapsed }
         val usesDirectionalNavigation = isAndroidTv || isAutomotive
         val navigationSuiteType = adaptiveLayout.navigationSuiteType
         val useNavigationRail = !navigationSuiteType.isNavigationBar
@@ -1488,7 +1493,9 @@ fun MetrolistApp(
                                 navigationSuiteType = navigationSuiteType,
                                 navigationVisible = shouldShowNavigationBar,
                                 navigationCollapsed = navigationCollapsed,
-                                onNavigationCollapsedChange = { navigationCollapsed = it },
+                                onNavigationCollapsedChange = {
+                                    if (!barAlwaysCollapsed) navigationCollapsed = it
+                                },
                                 onMiniPlayerClick = { playerBottomSheetState.expandSoft() },
                                 containerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface,
                                 onSearchLongClick = { navigator.navigate(Screen.Recognition) },
