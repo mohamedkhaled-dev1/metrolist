@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
@@ -36,6 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.zIndex
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -81,6 +83,7 @@ import com.metrolist.shared.ui.LocalIsInPipMode
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.LocalDecorativeAnimationInterval
 import com.metrolist.shared.ui.components.LocalVisualWorkActive
+import com.metrolist.shared.ui.theme.MokaTokens
 import com.metrolist.shared.ui.theme.appearanceDensity
 import com.metrolist.shared.youtube.playback.AndroidTokenProvider
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
@@ -320,6 +323,13 @@ class MainActivity : ComponentActivity() {
             val visualWorkActive = remember { MutableStateFlow(lifecycleState.isAtLeast(Lifecycle.State.STARTED)) }
             SideEffect {
                 visualWorkActive.value = lifecycleState.isAtLeast(Lifecycle.State.STARTED)
+            }
+            // MOKA: the window behind Compose used to be a static white resource, so the frame before
+            // an incoming screen painted showed white in every theme. It now follows the page colour
+            // of the theme that is actually on, and re-binds when the theme changes.
+            val windowPageColor = MokaTokens.colors.background
+            SideEffect {
+                window.setBackgroundDrawable(ColorDrawable(windowPageColor.toArgb()))
             }
             CompositionLocalProvider(
                 LocalStartupPresentation provides startupPresentation,
