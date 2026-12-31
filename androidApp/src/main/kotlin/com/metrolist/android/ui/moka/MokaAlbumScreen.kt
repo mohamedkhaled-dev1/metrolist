@@ -85,6 +85,7 @@ fun MokaAlbumScreen(
     LazyColumn(
         modifier = modifier.fillMaxWidth().background(pageColor),
         state = listState,
+        flingBehavior = rememberMokaFlingBehavior(),
         contentPadding = PaddingValues(bottom = bottomContentPadding),
     ) {
         item(key = "moka_album_header") {
@@ -380,4 +381,5 @@ private fun MokaDownloadGlyph() {
         )
     }
 }
+
 
