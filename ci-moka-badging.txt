@@ -1,5 +1,5 @@
 == badging ==
-package: name='com.moka.music.debug' versionCode='2060' versionName='14.2.60' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+package: name='com.moka.music.debug' versionCode='2065' versionName='14.2.65' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
 sdkVersion:'24'
 targetSdkVersion:'37'
 uses-permission: name='android.permission.INTERNET'
@@ -44,5 +44,5 @@ NO io.sentry ENTRIES AT ALL
 == sentry auto-init in the merged manifest ==
 NO io.sentry.auto-init ENTRY
 == size ==
--rw-r--r-- 1 runner runner 15100788 Dec 30 21:56 androidApp/build/outputs/apk/moka/androidApp-moka.apk
-a2dd8e79e61a73297e954ff0056b4270d694142607021d177306be26aed3e466  androidApp/build/outputs/apk/moka/androidApp-moka.apk
+-rw-r--r-- 1 runner runner 15113076 Dec 31 00:11 androidApp/build/outputs/apk/moka/androidApp-moka.apk
+1fe137cd61770f339c5815639fcde2dc0bbc67e7553ae338cebd2fe760484238  androidApp/build/outputs/apk/moka/androidApp-moka.apk
