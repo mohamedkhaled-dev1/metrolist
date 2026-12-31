@@ -87,8 +87,6 @@ import com.metrolist.android.ui.components.ErrorBox
 import com.metrolist.android.ui.components.handleItemClick
 import com.metrolist.android.ui.utils.playSong
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import com.metrolist.android.ui.moka.MokaHomeScreen
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.PlaylistItem
@@ -199,15 +197,13 @@ fun HomeScreen(
     }
 
     val listState = rememberLazyListState()
-    val mokaScrollState = rememberScrollState()
 
     var lastScrollToTopEvent by rememberSaveable { mutableLongStateOf(-1L) }
     LaunchedEffect(scrollToTopEvents) {
         scrollToTopEvents.collect { event ->
             if (event != lastScrollToTopEvent) {
                 lastScrollToTopEvent = event
-                listState.scrollToItem(0)
-                mokaScrollState.animateScrollTo(0)
+                listState.animateScrollToItem(0)
             }
         }
     }
@@ -410,62 +406,71 @@ fun HomeScreen(
                     remember(mokaShelves, currentSongIdNow, isPlayingNow) {
                         mokaShelves.mapNotNull { it.toMokaShelf(currentSongIdNow, isPlayingNow) }
                     }
-                Column(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .verticalScroll(mokaScrollState)
-                            .padding(top = mokaTopPadding, bottom = floatingActionsBottomInset.value + FloatingActionClearance),
-                ) {
-                    var lastLoadMoreAt by remember { mutableStateOf(0) }
-                    // Keying the effect on the scroll value restarted a coroutine on every pixel of
-                    // every scroll. Observe the value from inside one effect instead.
-                    LaunchedEffect(mokaScrollState) {
-                        snapshotFlow { mokaScrollState.value }.collect { scroll ->
-                            // Two screenfuls of lead instead of one: the next page is asked for while
-                            // there is still content to read, so it lands before he reaches the gap.
-                            if (mokaScrollState.maxValue > 0 &&
-                                scroll >= mokaScrollState.maxValue - 2400 &&
-                                scroll > lastLoadMoreAt + 400
-                            ) {
-                                lastLoadMoreAt = scroll
-                                viewModel.shared.loadMoreSections()
-                            }
+                // The feed is a LazyColumn now, so the lead is measured from the lazy layout: how
+                // much content is left below the viewport, in pixels, estimated from the items on
+                // screen. It keeps the old 2400px of lead and still only fires once the feed has
+                // actually moved.
+                var remainingAtLastLoad by remember { mutableStateOf(Int.MAX_VALUE) }
+                LaunchedEffect(listState) {
+                    snapshotFlow {
+                        val info = listState.layoutInfo
+                        val last = info.visibleItemsInfo.lastOrNull()
+                        if (last == null) {
+                            Int.MAX_VALUE
+                        } else {
+                            val visible = info.visibleItemsInfo
+                            val average = (visible.sumOf { it.size } / visible.size).coerceAtLeast(1)
+                            val below = (info.totalItemsCount - last.index - 1).coerceAtLeast(0) * average
+                            (info.viewportEndOffset - (last.offset + last.size)).coerceAtLeast(0) + below
+                        }
+                    }.collect { remaining ->
+                        // A feed shorter than the screen cannot scroll, and the old trigger waited
+                        // for scroll before it asked for a page, so in that state it never asked at
+                        // all: the list sat at whatever arrived first. "Nothing left below" is the
+                        // trigger now, and the 400px guard below still stops it repeating.
+                        if (remaining <= 2400 && remaining < remainingAtLastLoad - 400) {
+                            remainingAtLastLoad = remaining
+                            viewModel.shared.loadMoreSections()
                         }
                     }
-                    MokaHomeScreen(
-                        shelves = mokaShelfItems,
-                        // The floating bar and the mini player both come through the mini player inset,
-                        // which already carries the system insets. 16dp of air is the rest.
-                        contentPadding = PaddingValues(bottom = miniPlayerInset + 16.dp),
-                        onHistoryClick = onNavigateToHistory,
-                        onSearchClick = onNavigateToSearch,
-                        onListenTogetherClick = onListenTogether,
-                        onAccountClick = onAccountClick,
-                        onItemClick = { id ->
-                            itemsById[id]?.let { item ->
-                                if (isHomeItemEnabled(item)) onHomeItemClick(item)
-                            }
-                        },
-                        onItemLongClick = { id -> itemsById[id]?.let { selectedMenuItem = it } },
-                        onSeeAll = { key ->
-                            val shelf = mokaShelves.firstOrNull { it.key == key }
-                            if (shelf != null) {
-                                when (shelf.headerAction) {
-                                    HomeShelfHeaderAction.SHUFFLE -> {
-                                        val songs = shelf.items.filterIsInstance<SongItem>()
-                                        if (songs.isNotEmpty()) playerConnection?.shuffleQueue(songs, queueTitle = shelf.title)
-                                    }
-                                    HomeShelfHeaderAction.PLAY_ALL -> {
-                                        val songs = shelf.items.filterIsInstance<SongItem>()
-                                        if (songs.isNotEmpty()) playerConnection?.playQueue(songs, queueTitle = shelf.title)
-                                    }
-                                    else -> onNavigateToHomeSection(shelf)
-                                }
-                            }
-                        },
-                    )
                 }
+                MokaHomeScreen(
+                    shelves = mokaShelfItems,
+                    listState = listState,
+                    // The top inset and the space under the floating bar live in the list's own
+                    // padding now, so they scroll away exactly as the container padding did.
+                    contentPadding =
+                        PaddingValues(
+                            top = mokaTopPadding,
+                            bottom = floatingActionsBottomInset.value + FloatingActionClearance + miniPlayerInset + 16.dp,
+                        ),
+                    onHistoryClick = onNavigateToHistory,
+                    onSearchClick = onNavigateToSearch,
+                    onListenTogetherClick = onListenTogether,
+                    onAccountClick = onAccountClick,
+                    onItemClick = { id ->
+                        itemsById[id]?.let { item ->
+                            if (isHomeItemEnabled(item)) onHomeItemClick(item)
+                        }
+                    },
+                    onItemLongClick = { id -> itemsById[id]?.let { selectedMenuItem = it } },
+                    onSeeAll = { key ->
+                        val shelf = mokaShelves.firstOrNull { it.key == key }
+                        if (shelf != null) {
+                            when (shelf.headerAction) {
+                                HomeShelfHeaderAction.SHUFFLE -> {
+                                    val songs = shelf.items.filterIsInstance<SongItem>()
+                                    if (songs.isNotEmpty()) playerConnection?.shuffleQueue(songs, queueTitle = shelf.title)
+                                }
+                                HomeShelfHeaderAction.PLAY_ALL -> {
+                                    val songs = shelf.items.filterIsInstance<SongItem>()
+                                    if (songs.isNotEmpty()) playerConnection?.playQueue(songs, queueTitle = shelf.title)
+                                }
+                                else -> onNavigateToHomeSection(shelf)
+                            }
+                        }
+                    },
+                )
             }
         }
     }
@@ -626,6 +631,7 @@ private fun HomeShelf.toMokaShelf(
             },
     )
 }
+
 
 
 
