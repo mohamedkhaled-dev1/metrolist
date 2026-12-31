@@ -1,0 +1,48 @@
+== badging ==
+package: name='com.moka.music.debug.signin' versionCode='2001' versionName='14.2.1' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+sdkVersion:'24'
+targetSdkVersion:'37'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.DETECT_SCREEN_CAPTURE'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='android.permission.ACCESS_WIFI_STATE'
+uses-permission: name='android.permission.CHANGE_WIFI_MULTICAST_STATE'
+uses-permission: name='android.permission.ACCESS_LOCAL_NETWORK'
+uses-permission: name='android.permission.FOREGROUND_SERVICE'
+uses-permission: name='android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK'
+uses-permission: name='androidx.car.app.MEDIA_TEMPLATES'
+uses-permission: name='android.permission.FOREGROUND_SERVICE_DATA_SYNC'
+uses-permission: name='android.permission.FOREGROUND_SERVICE_MICROPHONE'
+uses-permission: name='android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION'
+uses-permission: name='android.permission.POST_NOTIFICATIONS'
+uses-permission: name='android.permission.POST_PROMOTED_NOTIFICATIONS'
+uses-permission: name='android.permission.WAKE_LOCK'
+uses-permission: name='android.permission.BLUETOOTH' maxSdkVersion='30'
+uses-permission: name='android.permission.BLUETOOTH_CONNECT'
+uses-permission: name='android.permission.BLUETOOTH_ADMIN' maxSdkVersion='30'
+uses-permission: name='android.permission.BLUETOOTH_SCAN'
+uses-permission: name='android.permission.ACCESS_FINE_LOCATION' maxSdkVersion='30'
+uses-permission: name='android.permission.VIBRATE'
+uses-permission: name='android.permission.WRITE_EXTERNAL_STORAGE' maxSdkVersion='28'
+uses-permission: name='android.permission.RECORD_AUDIO'
+uses-permission: name='android.permission.REQUEST_INSTALL_PACKAGES'
+uses-permission: name='android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION'
+uses-permission: name='android.permission.RECEIVE_BOOT_COMPLETED'
+uses-permission: name='com.moka.music.debug.signin.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+uses-permission: name='moe.shizuku.manager.permission.API_V23'
+application-label:'MOKA Sign-In'
+application-label-af:'MOKA Sign-In'
+application-label-am:'MOKA Sign-In'
+application-label-ar:'MOKA Sign-In'
+application-label-as:'MOKA Sign-In'
+application-label-az:'MOKA Sign-In'
+application-label-be:'MOKA Sign-In'
+application-label-bg:'MOKA Sign-In'
+application-label-bn:'MOKA Sign-In'
+== every io.sentry entry in the merged manifest ==
+NO io.sentry ENTRIES AT ALL
+== sentry auto-init in the merged manifest ==
+NO io.sentry.auto-init ENTRY
+== size ==
+-rw-r--r-- 1 runner runner 15113237 Dec 31 12:29 androidApp/build/outputs/apk/signin/androidApp-signin.apk
+512575456160a3f282f7b8fb06a0aa98e807501b691fae12ac98ead09575c045  androidApp/build/outputs/apk/signin/androidApp-signin.apk
