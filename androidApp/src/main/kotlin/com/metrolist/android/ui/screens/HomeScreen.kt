@@ -408,28 +408,26 @@ fun HomeScreen(
                     }
                 // The feed is a LazyColumn now, so the lead is measured from the lazy layout: how
                 // much content is left below the viewport, in pixels, estimated from the items on
-                // screen. It keeps the old 2400px of lead and still only fires once the feed has
-                // actually moved.
-                var remainingAtLastLoad by remember { mutableStateOf(Int.MAX_VALUE) }
+                // screen. The item count at the last ask is the latch, so it can never ask twice for
+                // the same state, it asks again as soon as a page has actually arrived, and it asks
+                // when the feed is too short to scroll at all, which the old maxValue gate refused.
+                var itemsAtLastAsk by remember { mutableStateOf(-1) }
                 LaunchedEffect(listState) {
                     snapshotFlow {
                         val info = listState.layoutInfo
                         val last = info.visibleItemsInfo.lastOrNull()
                         if (last == null) {
-                            Int.MAX_VALUE
+                            Int.MAX_VALUE to info.totalItemsCount
                         } else {
                             val visible = info.visibleItemsInfo
                             val average = (visible.sumOf { it.size } / visible.size).coerceAtLeast(1)
                             val below = (info.totalItemsCount - last.index - 1).coerceAtLeast(0) * average
-                            (info.viewportEndOffset - (last.offset + last.size)).coerceAtLeast(0) + below
+                            ((info.viewportEndOffset - (last.offset + last.size)).coerceAtLeast(0) + below) to
+                                info.totalItemsCount
                         }
-                    }.collect { remaining ->
-                        // A feed shorter than the screen cannot scroll, and the old trigger waited
-                        // for scroll before it asked for a page, so in that state it never asked at
-                        // all: the list sat at whatever arrived first. "Nothing left below" is the
-                        // trigger now, and the 400px guard below still stops it repeating.
-                        if (remaining <= 2400 && remaining < remainingAtLastLoad - 400) {
-                            remainingAtLastLoad = remaining
+                    }.collect { (remaining, count) ->
+                        if (remaining <= 2400 && count != itemsAtLastAsk) {
+                            itemsAtLastAsk = count
                             viewModel.shared.loadMoreSections()
                         }
                     }
