@@ -5,8 +5,6 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import dev.chrisbanes.haze.hazeSource
 import com.metrolist.shared.ui.components.mokaGlass
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import com.metrolist.shared.ui.components.LocalMokaHaze
@@ -209,11 +207,6 @@ fun MetrolistNavigationScaffold(
     // A plain holder, not Compose state: this is written on every scroll delta, and a state write
     // here would recompose the scaffold, the bar and the page chrome on every frame of a scroll.
     val scrollAccum = remember { FloatArray(1) }
-    // Where this drag started, and where the bar begins. The collapse connection must only expand
-    // the bar for a drag that began on the bar: scrolling the page upward was reopening the
-    // collapsed mini player from anywhere on screen.
-    val dragStartY = remember { FloatArray(1) }
-    val barTopPx = remember { FloatArray(1) }
     // Vertical deltas only: a horizontal carousel or a seekbar drag moves no y here, so neither can
     // collapse the bar. 24dp down collapses, 16dp up expands, and the accumulator resets whenever
     // the direction flips, which is the hysteresis that keeps it from flickering.
@@ -239,9 +232,7 @@ fun MetrolistNavigationScaffold(
                     if (scrollingDown && !navigationCollapsed && -scrollAccum[0] > threshold) {
                         scrollAccum[0] = 0f
                         onNavigationCollapsedChange(true)
-                    } else if (!scrollingDown && navigationCollapsed && scrollAccum[0] > threshold &&
-                        dragStartY[0] >= barTopPx[0]
-                    ) {
+                    } else if (!scrollingDown && navigationCollapsed && scrollAccum[0] > threshold) {
                         scrollAccum[0] = 0f
                         onNavigationCollapsedChange(false)
                     }
@@ -293,17 +284,6 @@ fun MetrolistNavigationScaffold(
             Box(
                 Modifier
                     .fillMaxSize()
-                    .pointerInput(Unit) {
-                        awaitPointerEventScope {
-                            while (true) {
-                                val event = awaitPointerEvent(PointerEventPass.Initial)
-                                val change = event.changes.firstOrNull() ?: continue
-                                if (change.pressed && !change.previousPressed) {
-                                    dragStartY[0] = change.position.y
-                                }
-                            }
-                        }
-                    }
                     .nestedScroll(collapseConnection)
                     .then(if (haze != null) Modifier.hazeSource(haze) else Modifier)
                     .background(MokaTokens.colors.background)
@@ -330,13 +310,7 @@ fun MetrolistNavigationScaffold(
                         ),
                     ),
             )
-            if (showBar) {
-                bar(
-                    Modifier
-                        .align(Alignment.BottomCenter)
-                        .onGloballyPositioned { barTopPx[0] = it.boundsInRoot().top },
-                )
-            }
+            if (showBar) bar(Modifier.align(Alignment.BottomCenter))
         }
     } else {
         Column(modifier.fillMaxSize().background(Onda.Background)) {
