@@ -173,9 +173,6 @@ class App :
     override fun onCreate() {
         super.onCreate()
         Timber.plant(AppFailureTree())
-        // The crash log screen lists stored reports, not the in-memory playback buffer, so the
-        // Home diagnostics are saved as a report or they are never visible.
-        Timber.plant(HomeDiagnosticTree(this))
         instance = this
         AndroidContextProvider.applicationContext = applicationContext
         val processName = currentProcessName()
@@ -529,52 +526,6 @@ class App :
     override fun newImageLoader(context: Context): ImageLoader = createAppImageLoader(context)
 }
 
-private class HomeDiagnosticTree(
-    private val context: Context,
-) : Timber.Tree() {
-    private val buffer = StringBuilder()
-    private val handler = Handler(Looper.getMainLooper())
-    private var pending = false
-
-    override fun isLoggable(
-        tag: String?,
-        priority: Int,
-    ): Boolean =
-        (priority == Log.WARN || priority == Log.ERROR) && (tag == "HomeShelves" || tag == "HomeViewModel")
-
-    override fun log(
-        priority: Int,
-        tag: String?,
-        message: String,
-        t: Throwable?,
-    ) {
-        synchronized(buffer) {
-            if (buffer.length > 12000) buffer.setLength(0)
-            buffer.append(tag).append(": ").append(message).append('\n')
-        }
-        if (pending) return
-        pending = true
-        // One report per burst of Home logging, not one per line.
-        handler.postDelayed(
-            {
-                pending = false
-                val text = synchronized(buffer) { buffer.toString().also { buffer.setLength(0) } }
-                if (text.isNotBlank()) {
-                    // A plain file in the crashes folder, the same way the frame meter reports: the
-                    // Crash logs screen lists it, and nothing pretends the app crashed.
-                    runCatching {
-                        val dir = java.io.File(context.filesDir, "crashes").apply { mkdirs() }
-                        val target = java.io.File(dir, "home-shelves.txt")
-                        if (target.length() > 200_000) target.delete()
-                        target.appendText(text)
-                    }
-                }
-            },
-            2000,
-        )
-    }
-}
-
 private class AppFailureTree : Timber.Tree() {
     override fun isLoggable(
         tag: String?,
@@ -613,6 +564,7 @@ private fun currentProcessName(): String =
     } else {
         File("/proc/self/cmdline").readText().substringBefore('\u0000')
     }
+
 
 
 
