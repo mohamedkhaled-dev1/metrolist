@@ -32,6 +32,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -89,7 +90,7 @@ fun MokaHomeScreen(
         modifier = modifier.fillMaxWidth(),
         contentPadding = contentPadding,
     ) {
-        item(key = "home_title") {
+        item(key = "home_title", contentType = "title") {
             // The page title is the top line: no wordmark above it. One avatar on the right carries the
             // chrome actions that used to sit beside the wordmark, so nothing that was reachable is lost.
             Row(
@@ -119,7 +120,7 @@ fun MokaHomeScreen(
             // One rhythm for every shelf: 8dp after the header, 24dp between sections.
             // A header and its cover row travel as one item; song rows are their own items,
             // so a shelf costs the screen only what is visible, not everything it holds.
-            item(key = "shelf_${shelf.key}_$index") {
+            item(key = "shelf_${shelf.key}_$index", contentType = "shelf_header") {
                 Column {
                     Spacer(Modifier.height(if (index == 0) 8.dp else 24.dp))
                     MokaSectionHeader(
@@ -137,6 +138,7 @@ fun MokaHomeScreen(
                 itemsIndexed(
                     items = shelf.items,
                     key = { row, item -> "row_${shelf.key}_${index}_${row}_${item.id}" },
+                    contentType = { _, _ -> "song_row" },
                 ) { _, item ->
                     MokaListRow(item, onItemClick, onItemLongClick)
                 }
@@ -144,7 +146,7 @@ fun MokaHomeScreen(
         }
 
         if (miniPlayer != null) {
-            item(key = "mini_player") {
+            item(key = "mini_player", contentType = "mini_player") {
                 MokaMiniPlayer(
                     state = miniPlayer,
                     onToggle = onMiniPlayerToggle,
@@ -222,7 +224,7 @@ private fun MokaCoverRow(
         contentPadding = PaddingValues(horizontal = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(8.5.dp),
     ) {
-        items(items, key = { it.id }) { item ->
+        items(items, key = { it.id }, contentType = { "cover" }) { item ->
             val displayTitle = remember(item.title, item.subtitle) { titleWithoutArtist(item.title, item.subtitle) }
             MokaPressable(
                 onClick = { onItemClick(item.id) },
@@ -554,14 +556,16 @@ private fun DrawScope.bar(fromX: Float, toX: Float) {
     )
 }
 
+@Immutable
 data class MokaShelfItem(
     val id: String,
     val title: String,
     val subtitle: String,
-    val artwork: Any? = null,
+    val artwork: String? = null,
     val isPlaying: Boolean = false,
 )
 
+@Immutable
 data class MokaShelf(
     val key: String,
     val title: String,
@@ -572,6 +576,7 @@ data class MokaShelf(
 
 enum class MokaShelfStyle { COVERS, ROWS }
 
+@Immutable
 data class MokaMiniPlayerState(
     val title: String,
     val subtitle: String,
@@ -610,6 +615,7 @@ private fun titleWithoutArtist(title: String, artist: String): String {
     }
     return title
 }
+
 
 
 
