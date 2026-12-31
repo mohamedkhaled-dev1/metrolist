@@ -5,6 +5,8 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import dev.chrisbanes.haze.hazeSource
 import com.metrolist.shared.ui.components.mokaGlass
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import com.metrolist.shared.ui.components.LocalMokaHaze
@@ -232,10 +234,11 @@ fun MetrolistNavigationScaffold(
                     if (scrollingDown && !navigationCollapsed && -scrollAccum[0] > threshold) {
                         scrollAccum[0] = 0f
                         onNavigationCollapsedChange(true)
-                    } else if (!scrollingDown && navigationCollapsed && scrollAccum[0] > threshold) {
-                        scrollAccum[0] = 0f
-                        onNavigationCollapsedChange(false)
                     }
+                    // Expansion is not a page-scroll effect. A scroll in the page must move the page,
+                    // including in the empty space above the collapsed bar, which is where it used to
+                    // open the player from. The bar expands from a drag that starts on the bar itself
+                    // (see the collapsed row below) or from a tap.
                     return Offset.Zero
                 }
             }
@@ -387,13 +390,32 @@ internal fun OndaBottomBar(
         // Minimized: the selected tab becomes a circle, the mini player sits inline beside it, and
         // Search stays reachable on the opposite side. Same player, same connection, one extra
         // surface reading it.
+        // The collapsed bar is the whole hit area for expanding it: a drag that starts anywhere on
+        // this row and travels 16dp upward brings the full bar back, and a drag that starts above it
+        // belongs to the page. It used to be a scroll listener on the page container, which is why
+        // scrolling the empty space above the collapsed bar opened the player.
+        val expandThreshold = with(LocalDensity.current) { 16.dp.toPx() }
         Row(
             modifier =
                 Modifier
                     .fillMaxWidth()
                     .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
                     .padding(horizontal = 12.dp)
-                    .padding(top = OndaBottomBarTopPadding, bottom = 10.dp),
+                    .padding(top = OndaBottomBarTopPadding, bottom = 10.dp)
+                    .pointerInput(Unit) {
+                        var travelled = 0f
+                        detectVerticalDragGestures(
+                            onDragStart = { travelled = 0f },
+                            onDragCancel = { travelled = 0f },
+                            onDragEnd = {
+                                if (travelled > expandThreshold) onExpandRequest()
+                                travelled = 0f
+                            },
+                        ) { change, dragAmount ->
+                            change.consume()
+                            travelled += -dragAmount
+                        }
+                    },
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val current = selected ?: OndaTab.Home
@@ -725,4 +747,5 @@ private fun CollapsedMiniPlayer(onExpand: () -> Unit, modifier: Modifier = Modif
         }
     }
 }
+
 
