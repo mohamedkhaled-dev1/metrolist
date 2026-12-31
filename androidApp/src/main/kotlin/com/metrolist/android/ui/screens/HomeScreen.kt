@@ -434,6 +434,24 @@ fun HomeScreen(
                         }
                     }
                 }
+                // What the list actually holds versus what is on screen, on every layout change.
+                // This is the number that decides whether the feed is short or merely not drawn.
+                LaunchedEffect(listState) {
+                    val startedAt = System.currentTimeMillis()
+                    snapshotFlow {
+                        val info = listState.layoutInfo
+                        Triple(
+                            info.totalItemsCount,
+                            info.visibleItemsInfo.firstOrNull()?.index ?: -1,
+                            info.visibleItemsInfo.lastOrNull()?.index ?: -1,
+                        )
+                    }.collect { (total, first, last) ->
+                        Logger.w(
+                            "HomeShelves",
+                            "list items=$total first=$first last=$last t=${System.currentTimeMillis() - startedAt}ms",
+                        )
+                    }
+                }
                 MokaHomeScreen(
                     shelves = mokaShelfItems,
                     listState = listState,
@@ -637,6 +655,7 @@ private fun HomeShelf.toMokaShelf(
             },
     )
 }
+
 
 
 
