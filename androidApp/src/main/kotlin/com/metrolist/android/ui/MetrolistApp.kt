@@ -2015,7 +2015,12 @@ fun MetrolistApp(
                                             1f
                                         },
                                     ),
-                            collapsedHeaderHeight = miniPlayerHeight,
+                            // The collapsed container's height IS its content's height. When the MOKA bar
+                            // is collapsed it draws the pill itself and this sheet composes no collapsed
+                            // content, so a header height here left a full-width empty glass panel above
+                            // the bar: painted by the sheet's own drawOutline, and draggable, which is why
+                            // dragging that blank space opened the player.
+                            collapsedHeaderHeight = if (navigationCollapsed) 0.dp else miniPlayerHeight,
                             // A 22dp fade under the pill: content dissolves into the page instead of
                             // being cut by the pill's rounded bottom edge. Sized to the gap between the
                             // pill and the tab bar so the bar itself is never dimmed.
@@ -3218,6 +3223,7 @@ val LocalImmersiveContent = staticCompositionLocalOf<MutableState<Boolean>> { mu
 // The local intent stays true while buffering, and a Cast session holds the install even while paused because installing ends it.
 private fun PlayerConnection.playbackActive() =
     combine(wantsPlaybackState, isPlaying, castState) { wants, playing, cast -> wants || playing || cast.isConnected }
+
 
 
 
