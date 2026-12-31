@@ -2,7 +2,9 @@
 
 package com.metrolist.android.ui.screens
 
+import android.accounts.AccountManager
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
@@ -17,6 +19,8 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,6 +56,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,6 +67,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.net.toUri
+import com.metrolist.android.BuildConfig
 import com.metrolist.android.utils.startActivitySafely
 import com.metrolist.innertubex.models.response.AccountsListResponse
 import com.metrolist.shared.auth.AccountDiscoveryAction
@@ -222,6 +228,33 @@ fun LoginScreen(
     val popupWebViews = remember { mutableSetOf<WebView>() }
     var pendingAccounts by remember { mutableStateOf<List<AccountsListResponse.Account>?>(null) }
     var selectedAccount by remember { mutableStateOf<AccountsListResponse.Account?>(null) }
+    // MOKA sign-in build: the Android account picker hands us the address, and the sign-in page is
+    // loaded with it as login_hint so he does not type an email. The cookie still comes out of the
+    // same WebView session, so nothing about playback changes.
+    var accountHint by rememberSaveable { mutableStateOf<String?>(null) }
+    var hintResolved by rememberSaveable { mutableStateOf(!BuildConfig.MOKA_ACCOUNT_PICKER) }
+    val accountPicker =
+        rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == Activity.RESULT_OK) {
+                accountHint = result.data?.getStringExtra(AccountManager.KEY_ACCOUNT_NAME)
+            }
+            hintResolved = true
+        }
+    LaunchedEffect(Unit) {
+        if (BuildConfig.MOKA_ACCOUNT_PICKER && !isSwitchingChannel && !hintResolved) {
+            val pickerIntent =
+                AccountManager.newChooseAccountIntent(
+                    null,
+                    null,
+                    arrayOf("com.google"),
+                    null,
+                    null,
+                    null,
+                    null,
+                )
+            runCatching { accountPicker.launch(pickerIntent) }.onFailure { hintResolved = true }
+        }
+    }
 
     fun navigateToSignInUrl(signinUrl: String?) {
         val url = signinUrl ?: return
@@ -603,16 +636,24 @@ fun LoginScreen(
                                     }
                                 }
                             isLoading = true
-                            loadUrl(
-                                if (isSwitchingChannel) {
-                                    "https://music.youtube.com"
-                                } else {
-                                    "https://accounts.google.com/ServiceLogin?continue=https%3A%2F%2Fmusic.youtube.com"
-                                },
-                            )
                         }
                     },
                 )
+                // The first load waits for the account picker, so the sign-in page opens already
+                // pointed at his address instead of loading twice.
+                LaunchedEffect(hintResolved, accountHint, webViewRef) {
+                    val view = webViewRef ?: return@LaunchedEffect
+                    if (!hintResolved || view.url != null) return@LaunchedEffect
+                    val hint = accountHint
+                    val plain = "https://accounts.google.com/ServiceLogin?continue=https%3A%2F%2Fmusic.youtube.com"
+                    view.loadUrl(
+                        when {
+                            isSwitchingChannel -> "https://music.youtube.com"
+                            hint.isNullOrBlank() -> plain
+                            else -> plain + "&login_hint=" + Uri.encode(hint)
+                        },
+                    )
+                }
                 if (isTv) {
                     LaunchedEffect(tvWarningAccepted) {
                         delay(100.milliseconds)
@@ -760,3 +801,4 @@ fun LoginScreen(
         webViewRef?.goBack()
     }
 }
+
