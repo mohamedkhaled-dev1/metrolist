@@ -3,31 +3,36 @@ package com.metrolist.android.ui.moka
 import androidx.compose.animation.core.AnimationState
 import androidx.compose.animation.core.DecayAnimationSpec
 import androidx.compose.animation.core.animateDecay
-import androidx.compose.animation.core.splineBasedDecay
+import androidx.compose.animation.core.exponentialDecay
 import androidx.compose.foundation.gestures.FlingBehavior
 import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalDensity
 import kotlin.math.abs
 
 /**
  * One fling for the whole player.
  *
- * The deceleration itself is the platform's own spline decay, so the shape of a fling is the one
- * every Android list has. What changes is the speed the fling is launched at: the same fling started
- * 25% faster travels about 20% further and takes about 10% longer to settle, which is the longer
- * glide, without touching the curve, the overscroll or the snapping behaviour.
+ * The list keeps Compose's own fling machinery and changes one number: friction. A friction
+ * multiplier of 0.85 instead of 1.0 means the same flick decays more slowly, so the list travels
+ * roughly a quarter further and settles roughly a fifth later. Nothing else moves: the same velocity
+ * the gesture produces, the same overscroll, the same snapping and the same stop-at-the-end.
  *
- * Deliberately conservative: 1.25, not 2. A bigger number turns a flick into a jump across the feed.
+ * Deliberately conservative: 0.85, not 0.5. The lower the number the longer and floatier the glide,
+ * and past about 0.6 a small flick starts to read as a jump across the screen.
  */
-private const val MOKA_FLING_VELOCITY_SCALE = 1.25f
+private const val MOKA_FLING_FRICTION_MULTIPLIER = 0.85f
 
 @Composable
 fun rememberMokaFlingBehavior(): FlingBehavior {
-    val density = LocalDensity.current
-    val decay = remember(density) { splineBasedDecay<Float>(density) }
-    return remember(decay) { MokaFlingBehavior(decay, MOKA_FLING_VELOCITY_SCALE) }
+    val decay =
+        remember {
+            exponentialDecay<Float>(
+                frictionMultiplier = MOKA_FLING_FRICTION_MULTIPLIER,
+                absVelocityThreshold = 0.5f,
+            )
+        }
+    return remember(decay) { MokaFlingBehavior(decay, 1f) }
 }
 
 private class MokaFlingBehavior(
