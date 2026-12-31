@@ -560,7 +560,14 @@ private class HomeDiagnosticTree(
                 pending = false
                 val text = synchronized(buffer) { buffer.toString().also { buffer.setLength(0) } }
                 if (text.isNotBlank()) {
-                    runCatching { CrashHandler.record(context, RuntimeException("Home diagnostics\n$text")) }
+                    // A plain file in the crashes folder, the same way the frame meter reports: the
+                    // Crash logs screen lists it, and nothing pretends the app crashed.
+                    runCatching {
+                        val dir = java.io.File(context.filesDir, "crashes").apply { mkdirs() }
+                        val target = java.io.File(dir, "home-shelves.txt")
+                        if (target.length() > 200_000) target.delete()
+                        target.appendText(text)
+                    }
                 }
             },
             2000,
@@ -606,6 +613,7 @@ private fun currentProcessName(): String =
     } else {
         File("/proc/self/cmdline").readText().substringBefore('\u0000')
     }
+
 
 
 
