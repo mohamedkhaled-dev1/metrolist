@@ -97,7 +97,7 @@ class OndaRenderTest {
     fun mokaHome() {
         compose.setContent {
             MaterialTheme(colorScheme = RestyleColorScheme) {
-                Column(Modifier.fillMaxSize().background(Color.Black).verticalScroll(rememberScrollState())) {
+                Box(Modifier.fillMaxSize().background(Color.Black)) {
                     MokaHomeScreen(
                         shelves =
                             listOf(
@@ -512,3 +512,4 @@ private fun cover(
         )
     }
 }
+
