@@ -234,11 +234,14 @@ fun MetrolistNavigationScaffold(
                     if (scrollingDown && !navigationCollapsed && -scrollAccum[0] > threshold) {
                         scrollAccum[0] = 0f
                         onNavigationCollapsedChange(true)
+                    } else if (!scrollingDown && navigationCollapsed && scrollAccum[0] > threshold) {
+                        // Both halves of the gesture live here, as they did before b072. The upward
+                        // branch was removed then because scrolling above the bar opened the player
+                        // from far away; that turned out to be the player sheet's collapsed drag band,
+                        // which is now zero height, so the page owns this delta again.
+                        scrollAccum[0] = 0f
+                        onNavigationCollapsedChange(false)
                     }
-                    // Expansion is not a page-scroll effect. A scroll in the page must move the page,
-                    // including in the empty space above the collapsed bar, which is where it used to
-                    // open the player from. The bar expands from a drag that starts on the bar itself
-                    // (see the collapsed row below) or from a tap.
                     return Offset.Zero
                 }
             }
@@ -747,5 +750,6 @@ private fun CollapsedMiniPlayer(onExpand: () -> Unit, modifier: Modifier = Modif
         }
     }
 }
+
 
 
