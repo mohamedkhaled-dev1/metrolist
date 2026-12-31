@@ -15,6 +15,7 @@ import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isQuickPicksSection
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.viewmodels.HomeViewModel.HomeUiState
+import com.metrolist.shared.utils.Logger
 
 internal class HomeShelfTitles(
     val keepListening: String,
@@ -62,6 +63,22 @@ object HomeShelfBuilder {
             title: String,
             legacyKey: String? = null,
         ) = includeHidden || Settings.shared.shouldShowHomeSection(key, title, legacyKey)
+        Logger.w(
+            "HomeShelves",
+            "build: sections=${state.sections.size} data=${state.data?.size ?: 0} " +
+                "keepListening=${state.keepListening.size} quickPicks=${state.quickPicks.size} " +
+                "forgotten=${state.forgottenFavorites.size} newReleases=${state.newReleases.size} " +
+                "trending=${state.trending.size} albumCharts=${state.albumCharts.size} " +
+                "community=${state.communityPlaylist.size} recap=${state.recapPlaylists.size} " +
+                "podcasts=${state.podcasts.size} moods=${state.moodsAndGenres.size} chips=${state.chipFeeds.size}",
+        )
+        state.sections.forEach { section ->
+            Logger.w(
+                "HomeShelves",
+                "source: '${section.title}' browseId=${section.browseId} items=${section.items.size} " +
+                    "hasTitle=${section.hasTitle} hidden=${!isVisible(section.visibilityKey, section.title, section.legacyVisibilityKey)}",
+            )
+        }
         val sourceSections = state.data.orEmpty().ifEmpty { state.sections }
 
         fun sourceFor(shelf: HomeShelf): HomeSection? {
@@ -366,6 +383,7 @@ object HomeShelfBuilder {
                 }
             }
 
+            Logger.w("HomeShelves", "raw sections considered=${state.sections.size}")
             state.sections
                 .filter {
                     it.hasTitle && it.browseId?.startsWith("FEmusic_listen_again") != true &&
@@ -387,6 +405,9 @@ object HomeShelfBuilder {
                                 .distinctBy(::canonicalHomeItemId)
                                 .filterNot { isQuickPicksSection && canonicalHomeItemId(it) in heardInShortsIds }
                                 .filter { seenItemKeys.add(canonicalHomeItemId(it)) }
+                        if (uniqueItems.isEmpty()) {
+                            Logger.w("HomeShelves", "raw section dropped '${section.title}': no items left after dedupe")
+                        }
                         if (uniqueItems.isNotEmpty()) {
                             if (existingIndex >= 0) {
                                 val existing = get(existingIndex)
@@ -554,6 +575,10 @@ class HomeShelfCache {
         val visibility = Settings.shared.homeSectionVisibility
         if (this.state != content || this.text != text || this.visibility != visibility) {
             shelves = HomeShelfBuilder.build(content, text, pageWidth)
+            Logger.w(
+                "HomeShelves",
+                "built shelves=${shelves.size} titles=${shelves.joinToString(" | ") { it.key }}",
+            )
             this.state = content
             this.text = text
             this.visibility = visibility
@@ -659,3 +684,4 @@ private fun HomeSection.toHomeShelf(
         excludedItemIds = excludedItemIds,
     )
 }
+
