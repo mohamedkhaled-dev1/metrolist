@@ -19,8 +19,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
@@ -67,6 +71,7 @@ fun MokaHomeScreen(
     onItemClick: (String) -> Unit,
     onSeeAll: (String) -> Unit,
     modifier: Modifier = Modifier,
+    listState: LazyListState = rememberLazyListState(),
     onItemLongClick: (String) -> Unit = {},
     onHistoryClick: () -> Unit = {},
     onListenTogetherClick: () -> Unit = {},
@@ -78,55 +83,74 @@ fun MokaHomeScreen(
     onMiniPlayerNext: () -> Unit = {},
     onMiniPlayerClick: () -> Unit = {},
 ) {
-    Column(modifier = modifier.fillMaxWidth()) {
-        // The page title is the top line: no wordmark above it. One avatar on the right carries the
-        // chrome actions that used to sit beside the wordmark, so nothing that was reachable is lost.
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 16.dp, top = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = "Home",
-                color = MokaInk,
-                fontSize = 36.sp,
-                lineHeight = 43.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = (-0.6).sp,
-                modifier = Modifier.weight(1f),
-            )
-            // The three actions stay out in the open, as they were before the wordmark went: the
-            // title is the top line, the actions are the right edge.
-            Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                MokaHeaderAction(onClick = onHistoryClick, label = "History") { MetrolistIcons.Outlined.MusicHistory }
-                MokaHeaderAction(onClick = onListenTogetherClick, label = "Listen together") { MetrolistIcons.Outlined.Group }
-                MokaHeaderAction(onClick = onAccountClick, label = "Account") { MetrolistIcons.Outlined.AccountCircle }
+    LazyColumn(
+        state = listState,
+        modifier = modifier.fillMaxWidth(),
+        contentPadding = contentPadding,
+    ) {
+        item(key = "home_title") {
+            // The page title is the top line: no wordmark above it. One avatar on the right carries the
+            // chrome actions that used to sit beside the wordmark, so nothing that was reachable is lost.
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 16.dp, top = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "Home",
+                    color = MokaInk,
+                    fontSize = 36.sp,
+                    lineHeight = 43.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = (-0.6).sp,
+                    modifier = Modifier.weight(1f),
+                )
+                // The three actions stay out in the open, as they were before the wordmark went: the
+                // title is the top line, the actions are the right edge.
+                Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                    MokaHeaderAction(onClick = onHistoryClick, label = "History") { MetrolistIcons.Outlined.MusicHistory }
+                    MokaHeaderAction(onClick = onListenTogetherClick, label = "Listen together") { MetrolistIcons.Outlined.Group }
+                    MokaHeaderAction(onClick = onAccountClick, label = "Account") { MetrolistIcons.Outlined.AccountCircle }
+                }
             }
         }
 
         shelves.forEachIndexed { index, shelf ->
             // One rhythm for every shelf: 8dp after the header, 24dp between sections.
-            Spacer(Modifier.height(if (index == 0) 8.dp else 24.dp))
-            MokaSectionHeader(
-                title = shelf.title,
-                actionLabel = shelf.actionLabel,
-                onSeeAll = { onSeeAll(shelf.key) },
-            )
-            Spacer(Modifier.height(10.dp))
-            when (shelf.style) {
-                MokaShelfStyle.COVERS -> MokaCoverRow(shelf.items, onItemClick, onItemLongClick)
-                MokaShelfStyle.ROWS -> MokaListRows(shelf.items, onItemClick, onItemLongClick)
+            // A header and its cover row travel as one item; song rows are their own items,
+            // so a shelf costs the screen only what is visible, not everything it holds.
+            item(key = "shelf_${shelf.key}_$index") {
+                Column {
+                    Spacer(Modifier.height(if (index == 0) 8.dp else 24.dp))
+                    MokaSectionHeader(
+                        title = shelf.title,
+                        actionLabel = shelf.actionLabel,
+                        onSeeAll = { onSeeAll(shelf.key) },
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    if (shelf.style == MokaShelfStyle.COVERS) {
+                        MokaCoverRow(shelf.items, onItemClick, onItemLongClick)
+                    }
+                }
+            }
+            if (shelf.style == MokaShelfStyle.ROWS) {
+                itemsIndexed(
+                    items = shelf.items,
+                    key = { row, item -> "row_${shelf.key}_${index}_${row}_${item.id}" },
+                ) { _, item ->
+                    MokaListRow(item, onItemClick, onItemLongClick)
+                }
             }
         }
 
-        Spacer(Modifier.height(contentPadding.calculateBottomPadding()))
-
         if (miniPlayer != null) {
-            MokaMiniPlayer(
-                state = miniPlayer,
-                onToggle = onMiniPlayerToggle,
-                onNext = onMiniPlayerNext,
-                onClick = onMiniPlayerClick,
-            )
+            item(key = "mini_player") {
+                MokaMiniPlayer(
+                    state = miniPlayer,
+                    onToggle = onMiniPlayerToggle,
+                    onNext = onMiniPlayerNext,
+                    onClick = onMiniPlayerClick,
+                )
+            }
         }
     }
 }
@@ -347,55 +371,53 @@ private fun MokaWordmark() {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun MokaListRows(
-    items: List<MokaShelfItem>,
+private fun MokaListRow(
+    item: MokaShelfItem,
     onItemClick: (String) -> Unit,
     onItemLongClick: (String) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
-        items.forEach { item ->
-            Row(
-                modifier =
-                    Modifier.fillMaxWidth().combinedClickable(
-                        onClick = { onItemClick(item.id) },
-                        onLongClick = { onItemLongClick(item.id) },
-                    ).padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                MokaArtwork(
-                    model = item.artwork,
-                    modifier = Modifier.size(52.dp).clip(RoundedCornerShape(3.dp)),
+        Row(
+            modifier =
+                Modifier.fillMaxWidth().combinedClickable(
+                    onClick = { onItemClick(item.id) },
+                    onLongClick = { onItemLongClick(item.id) },
+                ).padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            MokaArtwork(
+                model = item.artwork,
+                modifier = Modifier.size(52.dp).clip(RoundedCornerShape(3.dp)),
+            )
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = item.title,
+                    color = MokaInk,
+                    fontSize = 17.sp,
+                    lineHeight = 21.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = if (Settings.shared.multilineSongTitles) 3 else 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
-                Spacer(Modifier.width(14.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        text = item.title,
-                        color = MokaInk,
-                        fontSize = 17.sp,
-                        lineHeight = 21.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = if (Settings.shared.multilineSongTitles) 3 else 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        text = item.subtitle,
-                        color = MokaMuted,
-                        fontSize = 14.sp,
-                        lineHeight = 18.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                Spacer(Modifier.width(10.dp))
-                if (item.isPlaying) {
-                    MokaPlayingBars()
-                    Spacer(Modifier.width(12.dp))
-                }
-                Text(text = "\u203A", color = MokaMuted, fontSize = 20.sp)
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = item.subtitle,
+                    color = MokaMuted,
+                    fontSize = 14.sp,
+                    lineHeight = 18.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
-            Box(Modifier.fillMaxWidth().padding(start = 66.dp).height(0.5.dp).background(MokaHairline))
+            Spacer(Modifier.width(10.dp))
+            if (item.isPlaying) {
+                MokaPlayingBars()
+                Spacer(Modifier.width(12.dp))
+            }
+            Text(text = "\u203A", color = MokaMuted, fontSize = 20.sp)
         }
+        Box(Modifier.fillMaxWidth().padding(start = 66.dp).height(0.5.dp).background(MokaHairline))
     }
 }
 
@@ -587,6 +609,7 @@ private fun titleWithoutArtist(title: String, artist: String): String {
     }
     return title
 }
+
 
 
 
