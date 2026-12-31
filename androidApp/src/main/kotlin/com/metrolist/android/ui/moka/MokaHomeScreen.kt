@@ -85,6 +85,7 @@ fun MokaHomeScreen(
 ) {
     LazyColumn(
         state = listState,
+        flingBehavior = rememberMokaFlingBehavior(),
         modifier = modifier.fillMaxWidth(),
         contentPadding = contentPadding,
     ) {
@@ -609,6 +610,7 @@ private fun titleWithoutArtist(title: String, artist: String): String {
     }
     return title
 }
+
 
 
 
