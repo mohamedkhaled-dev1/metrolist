@@ -437,6 +437,25 @@ fun HomeScreen(
                 // What the list actually holds versus what is on screen, on every layout change.
                 // This is the number that decides whether the feed is short or merely not drawn.
                 LaunchedEffect(listState) {
+                    // The app requests no frame rate anywhere, so the panel runs at whatever mode the
+                    // system gave the window. Log that once, then beside every layout change, so the
+                    // scroll burst carries both the frame budget and the rate it is being missed at.
+                    val display =
+                        runCatching {
+                            (context.getSystemService(android.content.Context.WINDOW_SERVICE) as android.view.WindowManager)
+                                .defaultDisplay
+                        }.getOrNull()
+                    val hz = display?.refreshRate ?: 0f
+                    if (display != null) {
+                        val modes =
+                            display.supportedModes.joinToString(",") {
+                                "${it.physicalWidth}x${it.physicalHeight}@${it.refreshRate}"
+                            }
+                        Logger.w(
+                            "HomeShelves",
+                            "display hz=$hz mode=${display.mode.refreshRate} budgetMs=${(1000.0 / hz)} modes=$modes",
+                        )
+                    }
                     val startedAt = System.currentTimeMillis()
                     snapshotFlow {
                         val info = listState.layoutInfo
@@ -448,7 +467,7 @@ fun HomeScreen(
                     }.collect { (total, first, last) ->
                         Logger.w(
                             "HomeShelves",
-                            "list items=$total first=$first last=$last t=${System.currentTimeMillis() - startedAt}ms",
+                            "list items=$total first=$first last=$last hz=$hz t=${System.currentTimeMillis() - startedAt}ms",
                         )
                     }
                 }
@@ -655,6 +674,7 @@ private fun HomeShelf.toMokaShelf(
             },
     )
 }
+
 
 
 
