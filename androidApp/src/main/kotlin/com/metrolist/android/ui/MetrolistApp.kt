@@ -2015,12 +2015,7 @@ fun MetrolistApp(
                                             1f
                                         },
                                     ),
-                            // The collapsed container's height IS its content's height. When the MOKA bar
-                            // is collapsed it draws the pill itself and this sheet composes no collapsed
-                            // content, so a header height here left a full-width empty glass panel above
-                            // the bar: painted by the sheet's own drawOutline, and draggable, which is why
-                            // dragging that blank space opened the player.
-                            collapsedHeaderHeight = if (navigationCollapsed) 0.dp else miniPlayerHeight,
+                            collapsedHeaderHeight = miniPlayerHeight,
                             // A 22dp fade under the pill: content dissolves into the page instead of
                             // being cut by the pill's rounded bottom edge. Sized to the gap between the
                             // pill and the tab bar so the bar itself is never dimmed.
@@ -2050,7 +2045,10 @@ fun MetrolistApp(
                             },
                             isCollapsedContentClickable = false,
                             isExpandable = true,
-                            isDraggableWhenCollapsed = true,
+                            // While the MOKA bar is collapsed this sheet draws nothing and holds no
+                            // content, so it must not hold a gesture either: its drag band sits exactly
+                            // in the strip above the bar and swallows scrolls that belong to the page.
+                            isDraggableWhenCollapsed = !navigationCollapsed,
                             preserveContentWhenCollapsed = true,
                             morphCollapsedContainer = true,
                             collapsedContent = {
