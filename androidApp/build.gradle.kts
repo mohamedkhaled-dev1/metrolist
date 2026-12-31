@@ -283,6 +283,8 @@ android {
         // ONDA_CHROME_PATCH: no update check in any build type we ship.
         buildConfigField("Boolean", "UPDATER_ENABLED", "false")
         buildConfigField("String", "BUNDLED_LANGUAGE_TAGS", "\"${bundledLanguageTags.joinToString(",")}\"")
+        // Only the sign-in test build shows the Android account picker.
+        buildConfigField("Boolean", "MOKA_ACCOUNT_PICKER", "false")
     }
 
     val keystorePath = System.getenv("KEYSTORE_PATH") ?: ""
@@ -341,6 +343,15 @@ android {
             buildConfigField(type = "Boolean", name = "UPDATER_ENABLED", value = "true")
             matchingFallbacks += "release"
         }
+        // MOKA: the sign-in test build. The same code as the daily build, with a different
+        // application id and label so it installs beside it and a failure costs him nothing.
+        create("signin") {
+            initWith(getByName("moka"))
+            applicationIdSuffix = ".debug.signin"
+            manifestPlaceholders["appLabel"] = "MOKA Sign-In"
+            buildConfigField(type = "Boolean", name = "MOKA_ACCOUNT_PICKER", value = "true")
+            matchingFallbacks += "release"
+        }
         // IzzyOnDroid ships updates itself and must not carry Sentry or Lyprio credentials.
         create("izzy") {
             initWith(getByName("release"))
@@ -362,6 +373,10 @@ android {
     sourceSets {
         getByName("moka") {
             // The debug sources hold the no-op Sentry reporter and the no-op playback reporter.
+            kotlin.srcDir("src/debug/kotlin")
+        }
+        getByName("signin") {
+            // Same reason as moka: initWith copies properties, not source sets.
             kotlin.srcDir("src/debug/kotlin")
         }
     }
@@ -579,6 +594,7 @@ tasks.withType<Test>().configureEach {
 tasks.withType<Test>().configureEach {
     systemProperty("roborazzi.test.record", "true")
 }
+
 
 
 
