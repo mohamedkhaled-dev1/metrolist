@@ -88,6 +88,7 @@ import com.metrolist.android.ui.components.handleItemClick
 import com.metrolist.android.ui.utils.playSong
 import androidx.compose.foundation.layout.BoxWithConstraints
 import com.metrolist.android.ui.moka.MokaHomeScreen
+import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.ui.screens.HomeShelfHeaderAction
@@ -406,6 +407,7 @@ fun HomeScreen(
                     remember(mokaShelves, currentSongIdNow, isPlayingNow) {
                         mokaShelves.mapNotNull { it.toMokaShelf(currentSongIdNow, isPlayingNow) }
                     }
+                Logger.w("HomeShelves", "moka shelves=${mokaShelves.size} drawn=${mokaShelfItems.size}")
                 // The feed is a LazyColumn now, so the lead is measured from the lazy layout: how
                 // much content is left below the viewport, in pixels, estimated from the items on
                 // screen. The item count at the last ask is the latch, so it can never ask twice for
@@ -594,10 +596,16 @@ private fun HomeShelf.toMokaShelf(
     isPlaying: Boolean,
 ): MokaShelf? {
     val usable = items.filter { it.thumbnail != null }
-    if (usable.isEmpty()) return null
+    if (usable.isEmpty()) {
+        Logger.w("HomeShelves", "moka dropped '$title': no items with a thumbnail")
+        return null
+    }
     val shelfStyle =
         when (style) {
-            HomeShelfStyle.SPEED_DIAL, HomeShelfStyle.MOOD_AND_GENRES -> return null
+            HomeShelfStyle.SPEED_DIAL, HomeShelfStyle.MOOD_AND_GENRES -> {
+                Logger.w("HomeShelves", "moka dropped '$title': style $style is not drawn on Home")
+                return null
+            }
             HomeShelfStyle.SONG_LIST -> MokaShelfStyle.ROWS
             else -> MokaShelfStyle.COVERS
         }
@@ -629,6 +637,7 @@ private fun HomeShelf.toMokaShelf(
             },
     )
 }
+
 
 
 
