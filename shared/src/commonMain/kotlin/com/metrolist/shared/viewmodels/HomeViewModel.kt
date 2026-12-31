@@ -960,6 +960,11 @@ class HomeViewModel(
                                 .withoutNonMusicalVideos()
                         val userPlaylistIds = userPlaylists.map { it.id.removePrefix("VL") }.toSet()
                         val sections = mergeAndDeduplicateHomeSections(rawCombined, userPlaylistIds)
+                        Logger.w(
+                            HOME_LOG_TAG,
+                            "page 1 received raw=${rawCombined.size} kept=${sections.size} " +
+                                "titles=${sections.joinToString(" | ") { it.title + "(" + it.items.size + ")" }}",
+                        )
 
                         val heardInShortsIds = sections.heardInShortsItemIds()
                         val apiQuickPicks = findQuickPickSongs(sections)
@@ -1082,7 +1087,14 @@ class HomeViewModel(
                                         .flatMap { it.items.filterIsInstance<PlaylistItem>() }
                                         .distinctBy(::canonicalHomeItemId),
                                 userPlaylists = userPlaylists,
-                                sections = uncategorizedHomeSections(sections),
+                                sections =
+                                    uncategorizedHomeSections(sections).also { published ->
+                                        Logger.w(
+                                            HOME_LOG_TAG,
+                                            "published raw sections=${published.size} " +
+                                                "titles=${published.joinToString(" | ") { it.title + "(" + it.items.size + ")" }}",
+                                        )
+                                    },
                                 recentlyPlayed = emptyList(),
                             )
                         val pinnedSpeedDial = if (isFiltered) emptyList() else localSpeedDial
@@ -1102,7 +1114,6 @@ class HomeViewModel(
                                         .distinctBy(::canonicalHomeItemId),
                                 speedDialPinnedIds = pinnedSpeedDial.map { it.id },
                             )
-                        var moodsTicket = -1L
                         try {
                             quickPicksRebuildMutex.withLock {
                                 if (generation != contentLoadGeneration ||
@@ -1114,10 +1125,7 @@ class HomeViewModel(
                                     throw HomeLibraryRevisionChangedException()
                                 }
                                 if (isFiltered) cachedSelectedChipContent = null
-                                if (loadingMoods) {
-                                    paginationInProgress.value = true
-                                    moodsTicket = ++paginationTicket
-                                }
+                                if (loadingMoods) paginationInProgress.value = true
                                 val publishedState = loadedState.copy(speedDialSurprisePinned = _uiState.value.speedDialSurprisePinned)
                                 _uiState.value = publishedState.withoutBlockedContent()
                                 primaryContentSnapshot = publishedState
@@ -1137,13 +1145,9 @@ class HomeViewModel(
                             }
                             if (!isFiltered) appendMissingMainFeedMoods(generation)
                         } finally {
-                            if (loadingMoods) {
-                                if (moodsTicket != -1L && moodsTicket == paginationTicket) {
-                                    paginationInProgress.value = false
-                                }
-                                if (generation == contentLoadGeneration) {
-                                    _uiState.update { it.copy(isLoadingMore = false) }
-                                }
+                            if (loadingMoods && generation == contentLoadGeneration) {
+                                paginationInProgress.value = false
+                                _uiState.update { it.copy(isLoadingMore = false) }
                             }
                         }
                         if (!isFiltered) preloadMoreSections()
@@ -1294,20 +1298,18 @@ class HomeViewModel(
     private fun requestNextSectionPage() {
         val continuation = _uiState.value.continuation
         if (!paginationInProgress.compareAndSet(false, true)) return
-        // The ticket is taken the moment the latch is taken, not later in this function: the chip
-        // path below releases the latch too, and it has to release the same owner that took it.
-        val ticket = ++paginationTicket
         if (continuation == null) {
             prefetchPagesRemaining = 0
             val state = _uiState.value
             if (shouldLoadMoreHomeContent(state)) {
-                loadMoreChipSections(ticket)
+                loadMoreChipSections()
             } else {
                 paginationInProgress.value = false
             }
             return
         }
         val generation = contentLoadGeneration
+        val ticket = ++paginationTicket
         _uiState.update { it.copy(isLoadingMore = true, loadMoreError = false) }
 
         paginationJob =
@@ -1394,7 +1396,7 @@ class HomeViewModel(
         }
     }
 
-    private fun loadMoreChipSections(ticket: Long) {
+    private fun loadMoreChipSections() {
         val generation = contentLoadGeneration
         _uiState.update { it.copy(isLoadingMore = true, loadMoreError = false) }
         paginationJob =
@@ -1431,13 +1433,8 @@ class HomeViewModel(
                         _uiState.update { it.copy(loadMoreError = true) }
                     }
                 } finally {
-                    // Released by the request that took the latch, never by whoever happens to be
-                    // the current generation: a superseded request used to leave this true for good,
-                    // which froze the feed until the app restarted.
-                    if (ticket == paginationTicket) {
-                        paginationInProgress.value = false
-                    }
                     if (generation == contentLoadGeneration) {
+                        paginationInProgress.value = false
                         _uiState.update { it.copy(isLoadingMore = false) }
                     }
                 }
@@ -1454,7 +1451,6 @@ class HomeViewModel(
         val selectedChip = _uiState.value.selectedChip
         if (isFilteredHome(selectedChip?.params, selectedChip?.browseId ?: "FEmusic_home")) return
         if (!paginationInProgress.compareAndSet(false, true)) return
-        val ticket = ++paginationTicket
         val generation = contentLoadGeneration
         val continuation =
             _uiState.value.continuation ?: run {
@@ -1488,10 +1484,8 @@ class HomeViewModel(
                     throw error
                 } catch (_: Exception) {
                 } finally {
-                    if (ticket == paginationTicket) {
-                        paginationInProgress.value = false
-                    }
                     if (generation == contentLoadGeneration) {
+                        paginationInProgress.value = false
                         _uiState.update { it.copy(isLoadingMore = false) }
                     }
                 }
@@ -1633,6 +1627,11 @@ class HomeViewModel(
     ): HomeUiState {
         val requested = consumedContinuation?.let { requestedHomeContinuations + it } ?: requestedHomeContinuations
         val userPlaylistIds = userPlaylists.map { it.id.removePrefix("VL") }.toSet()
+        Logger.w(
+            HOME_LOG_TAG,
+            "page merged incoming=${newSections.size} " +
+                "titles=${newSections.joinToString(" | ") { it.title + "(" + it.items.size + ")" }}",
+        )
         val allSections =
             mergeAndDeduplicateHomeSections(
                 data.orEmpty() + newSections.withoutRegionalCharts(AuthManager().isLoggedIn).withoutNonMusicalVideos(),
