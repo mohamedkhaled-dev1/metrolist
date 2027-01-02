@@ -1,0 +1,48 @@
+== badging ==
+package: name='com.moka.music.trial' versionCode='3001' versionName='14.3.1' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+sdkVersion:'24'
+targetSdkVersion:'37'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.DETECT_SCREEN_CAPTURE'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='android.permission.ACCESS_WIFI_STATE'
+uses-permission: name='android.permission.CHANGE_WIFI_MULTICAST_STATE'
+uses-permission: name='android.permission.ACCESS_LOCAL_NETWORK'
+uses-permission: name='android.permission.FOREGROUND_SERVICE'
+uses-permission: name='android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK'
+uses-permission: name='androidx.car.app.MEDIA_TEMPLATES'
+uses-permission: name='android.permission.FOREGROUND_SERVICE_DATA_SYNC'
+uses-permission: name='android.permission.FOREGROUND_SERVICE_MICROPHONE'
+uses-permission: name='android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION'
+uses-permission: name='android.permission.POST_NOTIFICATIONS'
+uses-permission: name='android.permission.POST_PROMOTED_NOTIFICATIONS'
+uses-permission: name='android.permission.WAKE_LOCK'
+uses-permission: name='android.permission.BLUETOOTH' maxSdkVersion='30'
+uses-permission: name='android.permission.BLUETOOTH_CONNECT'
+uses-permission: name='android.permission.BLUETOOTH_ADMIN' maxSdkVersion='30'
+uses-permission: name='android.permission.BLUETOOTH_SCAN'
+uses-permission: name='android.permission.ACCESS_FINE_LOCATION' maxSdkVersion='30'
+uses-permission: name='android.permission.VIBRATE'
+uses-permission: name='android.permission.WRITE_EXTERNAL_STORAGE' maxSdkVersion='28'
+uses-permission: name='android.permission.RECORD_AUDIO'
+uses-permission: name='android.permission.REQUEST_INSTALL_PACKAGES'
+uses-permission: name='android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION'
+uses-permission: name='android.permission.RECEIVE_BOOT_COMPLETED'
+uses-permission: name='com.moka.music.trial.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+uses-permission: name='moe.shizuku.manager.permission.API_V23'
+application-label:'MOKA Trial'
+application-label-af:'MOKA Trial'
+application-label-am:'MOKA Trial'
+application-label-ar:'MOKA Trial'
+application-label-as:'MOKA Trial'
+application-label-az:'MOKA Trial'
+application-label-be:'MOKA Trial'
+application-label-bg:'MOKA Trial'
+application-label-bn:'MOKA Trial'
+== every io.sentry entry in the merged manifest ==
+NO io.sentry ENTRIES AT ALL
+== sentry auto-init in the merged manifest ==
+NO io.sentry.auto-init ENTRY
+== size ==
+-rw-r--r-- 1 runner runner 15113237 Jan  2 02:09 androidApp/build/outputs/apk/trial/androidApp-trial.apk
+e479ea1aa06d84d8ce66f47be78fc199b440fd5e1839dbbd2c3bcf2303d81b03  androidApp/build/outputs/apk/trial/androidApp-trial.apk
