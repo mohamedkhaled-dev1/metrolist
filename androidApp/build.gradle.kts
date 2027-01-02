@@ -285,6 +285,9 @@ android {
         buildConfigField("String", "BUNDLED_LANGUAGE_TAGS", "\"${bundledLanguageTags.joinToString(",")}\"")
         // Only the sign-in test build shows the Android account picker.
         buildConfigField("Boolean", "MOKA_ACCOUNT_PICKER", "false")
+        // False everywhere except the trial build, so one reference in MainActivity compiles in
+        // every variant and only the trial APK ever expires.
+        buildConfigField("Boolean", "MOKA_TRIAL", "false")
     }
 
     val keystorePath = System.getenv("KEYSTORE_PATH") ?: ""
@@ -352,6 +355,15 @@ android {
             buildConfigField(type = "Boolean", name = "MOKA_ACCOUNT_PICKER", value = "true")
             matchingFallbacks += "release"
         }
+        // MOKA: the two-hour trial build he hands to friends. Same code as the daily build, its
+        // own application id and label so it installs beside his copy and never touches it.
+        create("trial") {
+            initWith(getByName("moka"))
+            applicationIdSuffix = ".trial"
+            manifestPlaceholders["appLabel"] = "MOKA Trial"
+            buildConfigField(type = "Boolean", name = "MOKA_TRIAL", value = "true")
+            matchingFallbacks += "release"
+        }
         // IzzyOnDroid ships updates itself and must not carry Sentry or Lyprio credentials.
         create("izzy") {
             initWith(getByName("release"))
@@ -377,6 +389,10 @@ android {
         }
         getByName("signin") {
             // Same reason as moka: initWith copies properties, not source sets.
+            kotlin.srcDir("src/debug/kotlin")
+        }
+        getByName("trial") {
+            // Same reason again.
             kotlin.srcDir("src/debug/kotlin")
         }
     }
@@ -594,6 +610,7 @@ tasks.withType<Test>().configureEach {
 tasks.withType<Test>().configureEach {
     systemProperty("roborazzi.test.record", "true")
 }
+
 
 
 
