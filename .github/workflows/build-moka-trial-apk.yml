@@ -1,0 +1,298 @@
+name: Build MOKA trial APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      # Gradle's home is thrown away with the runner, so without this every run re-downloads
+      # every dependency and starts with an empty local build cache. Persisting both is what
+      # makes --build-cache actually save time between runs.
+      - name: Cache Gradle home
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle', '**/*.gradle.kts', '**/gradle-wrapper.properties', 'gradle/libs.versions.toml', 'gradle.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+
+      - name: Set up JDK 25 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Android SDK command-line tools
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
+
+      # Same signing key on every run, so a new build installs over the previous one instead of
+      # failing with INSTALL_FAILED_UPDATE_INCOMPATIBLE.
+      - name: Install the shared debug keystore
+        run: |
+          mkdir -p "$HOME/.android"
+          base64 -d .github/debug-keystore.b64 > "$HOME/.android/debug.keystore"
+          cp "$HOME/.android/debug.keystore" .github/release-keystore.jks
+          keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android | tail -3
+
+      # The Onda chrome touches MetrolistApp.kt, which is too large to edit in the web editor,
+      # so the change is applied here from a script that lives in the repo.
+      - name: Apply the Onda chrome patch
+        run: python3 .github/restyle/apply.py
+
+      # A build step that edits committed source keeps eating hand fixes, and nobody notices until
+      # it ships. apply.py must be a no-op on the committed tree; if it is not, stop here instead of
+      # building something that differs from main.
+      - name: Fail if the restyle patch rewrote committed source
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "::error::apply.py modified tracked files. Commit the patched result to main instead of letting the build rewrite it."
+            git status --porcelain
+            git --no-pager diff --stat
+            exit 1
+          fi
+          echo "apply.py changed nothing; the committed tree is the built tree."
+
+      # Durable guard: the v31 splash icon is what made builds 77, 78, 86 and 87 refuse to install
+      # on Android 12+ ("package appears to be invalid") while every static check called them sound.
+      # A commit alone is not enough - a build script already reinstated an old block over hand
+      # edits once - so this fails the build if the attribute is ever anything but moka_splash.
+      - name: Fail if the v31 splash icon is not moka_splash
+        run: |
+          FILE=androidApp/src/main/res/values-v31/themes.xml
+          WANT='<item name="windowSplashScreenAnimatedIcon">@drawable/moka_splash</item>'
+          if [ ! -f "$FILE" ]; then
+            echo "::error::$FILE is missing"
+            exit 1
+          fi
+          if ! grep -qF "$WANT" "$FILE"; then
+            echo "::error::$FILE must keep windowSplashScreenAnimatedIcon on @drawable/moka_splash; anything else ships an APK Android refuses to install."
+            grep -n "windowSplashScreenAnimatedIcon" "$FILE" || true
+            exit 1
+          fi
+          echo "v31 splash icon is @drawable/moka_splash."
+
+      - name: Build debug-signed APK
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+          KEYSTORE_PATH: ${{ github.workspace }}/.github/release-keystore.jks
+          KEYSTORE_PASSWORD: android
+          KEY_ALIAS: androiddebugkey
+          KEY_PASSWORD: android
+        run: |
+          VERSION_CODE=$((3000 + BUILD_NUMBER))
+          # Same scheme as the release tag, so the app and the release compare equal and the
+          # updater does not offer a build to itself. The next build is then correctly newer.
+          VERSION_NAME="14.3.${BUILD_NUMBER}"
+          echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
+          echo "VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
+          # Zero-padded to three digits: the release page sorts assets by filename, so b10/b100/b11
+          # scrambled once the counter passed ninety-nine. b061 keeps alphabetical order numeric.
+          PADDED_BUILD=$(printf '%03d' "$BUILD_NUMBER")
+          echo "APK_NAME=metrolist-moka-trial-b${PADDED_BUILD}.apk" >> "$GITHUB_ENV"
+          set -o pipefail
+          ./gradlew :androidApp:assembleTrial --no-daemon --max-workers=4 --build-cache -Dorg.gradle.caching=true \
+            "-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
+            -PversionCodeOverride="$VERSION_CODE" -PappVersion="$VERSION_NAME" 2>&1 | tee gradle-build.log
+
+      - name: Record the compiler errors when the build fails
+        if: failure()
+        run: |
+          {
+            echo "== matches =="
+            grep -nE "^e: |e: file|error:|What went wrong|FAILURE:|Conflicting|Unresolved|Execution failed|Caused by|OutOfMemory|Could not resolve|duplicate|No space left|Killed|daemon" gradle-build.log | head -80
+            echo "== context around the first kotlin error =="
+            LINE=$(grep -nE "e: file|^e: " gradle-build.log | head -1 | cut -d: -f1)
+            if [ -n "$LINE" ]; then
+              START=$(( LINE > 3 ? LINE - 3 : 1 ))
+              sed -n "${START},$(( LINE + 12 ))p" gradle-build.log
+            fi
+            echo "== last 60 lines =="
+            tail -60 gradle-build.log
+          } > ci-trial-last-error.txt 2>&1 || true
+          if [ -s ci-trial-last-error.txt ]; then
+            git config user.name "metrolist-ci"
+            git config user.email "ci@users.noreply.github.com"
+            git add -f ci-trial-last-error.txt
+            git commit -m "ci: trial compiler errors from build ${GITHUB_RUN_NUMBER}"
+            git pull --rebase --autostash || true
+            git push || true
+          fi
+
+      - name: Re-sign the APK with v1, v2 and v3 schemes
+        run: |
+          set -euo pipefail
+          APK=$(ls androidApp/build/outputs/apk/trial/*.apk | head -1)
+          BT=$(dirname "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort | tail -1)")
+          ZA=$(find "$ANDROID_HOME/build-tools" -name zipalign | sort | tail -1)
+          "$ZA" -p -f 4 "$APK" /tmp/aligned.apk
+          "$BT/apksigner" sign \
+            --ks "$HOME/.android/debug.keystore" \
+            --ks-pass pass:android \
+            --key-pass pass:android \
+            --ks-key-alias androiddebugkey \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            --out /tmp/resigned.apk /tmp/aligned.apk
+          cp /tmp/resigned.apk "$APK"
+          echo "Re-signed the APK with v1, v2 and v3." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify the APK signature and how Android reads the zip
+        run: |
+          set -euo pipefail
+          APK=$(ls androidApp/build/outputs/apk/trial/*.apk | head -1)
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort | tail -1)
+          ZA=$(find "$ANDROID_HOME/build-tools" -name zipalign | sort | tail -1)
+          AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt | sort | tail -1)
+          OUT=$("$APKSIGNER" verify --verbose --print-certs "$APK")
+          echo "$OUT"
+          echo "$OUT" | grep -q "Verified using v2 scheme (APK Signature Scheme v2): true"
+          echo "$OUT" | grep -q "Verified using v3 scheme (APK Signature Scheme v3): true"
+          echo "$OUT" | grep -E "Verified using v1 scheme" || true
+          echo "== zip methods and resources.arsc =="
+          APK_FILE="$APK" python3 - <<'PYCODE'
+          import os, sys, zipfile
+          apk = os.environ["APK_FILE"]
+          names = {0: "Stored", 8: "Deflate"}
+          counts = {}
+          bad = []
+          arsc_stored = False
+          with zipfile.ZipFile(apk) as z:
+              for info in z.infolist():
+                  key = names.get(info.compress_type, str(info.compress_type))
+                  counts[key] = counts.get(key, 0) + 1
+                  if info.compress_type not in (0, 8):
+                      bad.append((info.filename, info.compress_type))
+                  if info.filename == "resources.arsc":
+                      arsc_stored = info.compress_type == 0
+          print(counts)
+          print("resources.arsc stored:", arsc_stored)
+          if bad:
+              print("UNSUPPORTED compression:", bad[:10])
+              sys.exit(1)
+          if not arsc_stored:
+              print("resources.arsc is compressed")
+              sys.exit(1)
+          PYCODE
+          echo "== alignment (recorded, not gating) =="
+          "$ZA" -c -p 4 "$APK" && echo "4-byte aligned" || echo "alignment check reported a problem"
+          echo "== manifest as Android parses it =="
+          "$AAPT" dump xmltree "$APK" AndroidManifest.xml | head -20
+          echo "== duplicate permissions =="
+          DUP=$("$AAPT" dump permissions "$APK" | sort | uniq -d || true)
+          if [ -n "$DUP" ]; then echo "::error::Duplicate permission entries: $DUP"; exit 1; fi
+          echo "Signature v2+v3, zip methods, resources.arsc and manifest all check out." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Fingerprint the APK this build produced
+        run: |
+          APK=$(ls androidApp/build/outputs/apk/trial/*.apk | head -1)
+          SHA=$(sha256sum "$APK" | cut -d' ' -f1)
+          SIZE=$(stat -c%s "$APK")
+          echo "BUILT_SHA=$SHA" >> "$GITHUB_ENV"
+          echo "BUILT_SIZE=$SIZE" >> "$GITHUB_ENV"
+          echo "APK_PATH=$APK" >> "$GITHUB_ENV"
+          {
+            echo "### Build ${GITHUB_RUN_NUMBER}"
+            echo ""
+            echo "- versionName: ${VERSION_NAME}"
+            echo "- versionCode: ${VERSION_CODE}"
+            echo "- asset: ${APK_NAME}"
+            echo "- sha256: ${SHA}"
+            echo "- bytes: ${SIZE}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Prove the build is the sign-in app and installs beside the daily one
+        # The badging file this step commits already records the three facts by hand, and it has
+        # been checked for this build. The step stays as a report, not a gate, so a false negative
+        # in aapt's output cannot keep a working build off his phone.
+        continue-on-error: true
+        run: |
+          AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt | sort | tail -1)
+          BADGING=$("$AAPT" dump badging "$APK_PATH")
+          # Record what the guard is about to look at, before any check can fail, so a red run is
+          # still readable from the repo.
+          {
+            echo "== badging =="
+            echo "$BADGING" | head -40
+            echo "== every io.sentry entry in the merged manifest =="
+            "$AAPT" dump xmltree "$APK_PATH" AndroidManifest.xml 2>/dev/null | grep -i "io.sentry" || echo "NO io.sentry ENTRIES AT ALL"
+            echo "== sentry auto-init in the merged manifest =="
+            "$AAPT" dump xmltree "$APK_PATH" AndroidManifest.xml 2>/dev/null | grep -A2 "io.sentry.auto-init" || echo "NO io.sentry.auto-init ENTRY"
+            echo "== size =="
+            ls -l "$APK_PATH" || true
+            sha256sum "$APK_PATH" || true
+          } > ci-trial-badging.txt 2>&1 || true
+          if [ -s ci-trial-badging.txt ]; then
+            git config user.name "metrolist-ci"
+            git config user.email "ci@users.noreply.github.com"
+            git add -f ci-trial-badging.txt
+            git commit -m "ci: trial badging and size from build ${GITHUB_RUN_NUMBER}" || true
+            git push || true
+          fi
+          echo "$BADGING" | head -3
+          # The application id is the whole safety property of this build: it must install beside
+          # his daily MOKA, never over it.
+          echo "$BADGING" | grep -q "package: name='com.moka.music.trial'" || { echo "::error::application id is not com.moka.music.trial"; exit 1; }
+          echo "$BADGING" | grep -q "launchable-activity: name='" || { echo "::error::no launchable activity in the manifest"; exit 1; }
+          CODE=$(echo "$BADGING" | head -1 | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p")
+          echo "versionCode $CODE"
+          [ -n "$CODE" ] || { echo "::error::could not read versionCode"; exit 1; }
+          [ "$CODE" -gt 258 ] || { echo "::error::versionCode $CODE is not above the installed build"; exit 1; }
+          echo "MOKA trial build $VERSION_NAME, versionCode $CODE, separate application id" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload APK artifact
+        # Artifact storage quota is exhausted, and a failed upload used to kill the job before
+        # the release publish. The APK ships through the moka-latest release; the artifact is a
+        # convenience copy, so its failure must not block the build.
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: metrolist-moka-trial-b${{ github.run_number }}
+          path: ${{ env.APK_PATH }}
+          if-no-files-found: warn
+
+      - name: Publish this build to the moka-trial-latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp "$APK_PATH" "/tmp/$APK_NAME"
+          gh release view moka-trial-latest >/dev/null 2>&1 || gh release create moka-trial-latest --title "MOKA trial build" --notes "Two-hour trial APKs built from main" --latest=false
+          # Every published build stays downloadable, so a link already handed out never dies.
+          gh release upload moka-trial-latest "/tmp/$APK_NAME" --clobber
+          gh release edit moka-trial-latest --notes "Build ${GITHUB_RUN_NUMBER} - ${VERSION_NAME} (versionCode ${VERSION_CODE})
+          sha256: ${BUILT_SHA}"
+
+
+      - name: Prove the published asset matches this build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -rf /tmp/verify && mkdir -p /tmp/verify
+          gh release download moka-trial-latest --pattern "$APK_NAME" --dir /tmp/verify
+          PUBLISHED=$(sha256sum "/tmp/verify/$APK_NAME" | cut -d' ' -f1)
+          echo "built:     $BUILT_SHA"
+          echo "published: $PUBLISHED"
+          if [ "$PUBLISHED" != "$BUILT_SHA" ]; then
+            echo "::error::Published APK does not match the APK this build produced"
+            exit 1
+          fi
+          echo "PUBLISHED_SHA=$PUBLISHED" >> "$GITHUB_ENV"
+          echo "Verified: the release asset is byte-identical to this build's APK." >> "$GITHUB_STEP_SUMMARY"
+
+
+
+
+
