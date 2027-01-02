@@ -342,9 +342,15 @@ class MainActivity : ComponentActivity() {
             ) {
                 val app = application as App
                 var onboardingComplete by remember { mutableStateOf(app.onboardingManager.isComplete) }
+                // The trial build stops here: two hours after its first launch it shows the expiry
+                // page instead of the player, so nothing of the app runs behind it.
+                val trialExpired = BuildConfig.MOKA_TRIAL && MokaTrial.isExpired(this@MainActivity)
                 Box(Modifier.fillMaxSize().onGloballyPositioned { startupPresentation.contentLaidOut = true }) {
                     MokaLaunchOverlay(Modifier.zIndex(10f))
-                    if (onboardingComplete) {
+                    if (trialExpired) {
+                        MokaTrialExpiredScreen(Modifier.zIndex(20f))
+                    }
+                    if (onboardingComplete && !trialExpired) {
                         MetrolistApp(
                             navigationSaveKey = navigationRestoration.saveKey,
                             incomingIntent = incomingIntentState.value,
@@ -440,3 +446,4 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
